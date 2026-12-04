@@ -88,27 +88,48 @@ const year = new Date().getFullYear();
     position: relative;
     z-index: 1;
     display: grid;
-    grid-template-columns: 1.7fr 1fr 1.2fr 1fr;
+    grid-template-columns: 1fr 1.2fr 1fr;
     gap: var(--space-l);
     padding-top: var(--space-xl);
     padding-bottom: var(--space-l);
     border-bottom: 1px solid var(--line-dark);
   }
 
+  /* Brand row: an oversized wordmark cut like a core sample */
+  .brand-col {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-l);
+    flex-wrap: wrap;
+    padding-bottom: var(--space-l);
+    margin-bottom: var(--space-2xs);
+    border-bottom: 1px solid var(--line-dark);
+  }
   .footer-brand {
     font-family: var(--font-display);
-    font-size: var(--step-3);
+    font-size: clamp(4.5rem, 2rem + 13vw, 13rem);
     font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1;
+    letter-spacing: -0.045em;
+    line-height: 0.8;
+    margin: 0 0 -0.04em -0.04em;
+    max-width: none;
     color: var(--on-dark);
-    margin: 0 0 1rem;
+    /* horizontal strata — each band ≥3:1 against slate as large text */
+    background: linear-gradient(
+      var(--on-dark) 0 22%, var(--ochre-light) 22% 38%, var(--on-dark-soft) 38% 52%,
+      var(--rust-bright) 52% 60%, var(--patina-light) 60% 78%, var(--ochre-light) 78% 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
   }
 
   .footer-desc {
     max-width: 36ch;
-    font-size: 0.95rem;
+    font-size: 1rem;
     line-height: 1.6;
+    margin: 0 0 0.4rem;
   }
 
   .footer-heading {
@@ -183,7 +204,6 @@ const year = new Date().getFullYear();
 
   @media (max-width: 900px) {
     .footer-inner { grid-template-columns: 1fr 1fr; }
-    .brand-col { grid-column: 1 / -1; }
   }
   @media (max-width: 480px) {
     .footer-inner { grid-template-columns: 1fr; }

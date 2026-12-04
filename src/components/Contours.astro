@@ -2,13 +2,14 @@
 /**
  * Contours — decorative topographic contour lines.
  * Every fifth line is an "index contour", drawn heavier,
- * as on a real survey map.
+ * as on a real survey map. With `animate`, lines draw themselves in.
  */
 interface Props {
   stroke?: string;
   opacity?: number;
+  animate?: boolean;
 }
-const { stroke = "var(--ink)", opacity = 0.08 } = Astro.props;
+const { stroke = "var(--ink)", opacity = 0.08, animate = false } = Astro.props;
 
 // A hill (closed rings) on the right + valley lines sweeping across.
 const rings = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => {
@@ -25,15 +26,20 @@ const rings = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => {
     index: i % 5 === 0,
   };
 });
+const valleys = [
+  { d: "M-20,470 Q120,500 250,460 T520,470 T800,440", w: 1 },
+  { d: "M-20,430 Q140,470 280,425 T540,435 T800,400", w: 2 },
+  { d: "M-20,385 Q150,430 290,385 T540,395 T800,355", w: 1 },
+];
 ---
-<svg class="contours" aria-hidden="true" focusable="false" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+<svg class:list={["contours", { "contours--draw": animate }]} aria-hidden="true" focusable="false" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
   <g fill="none" stroke={stroke} opacity={opacity}>
-    {rings.map((r) => (
-      <path d={r.d} stroke-width={r.index ? 2 : 1} />
+    {rings.map((r, i) => (
+      <path d={r.d} stroke-width={r.index ? 2 : 1} pathLength="1" style={`--i:${i}`} />
     ))}
-    <path d="M-20,470 Q120,500 250,460 T520,470 T800,440" stroke-width="1" />
-    <path d="M-20,430 Q140,470 280,425 T540,435 T800,400" stroke-width="2" />
-    <path d="M-20,385 Q150,430 290,385 T540,395 T800,355" stroke-width="1" />
+    {valleys.map((v, i) => (
+      <path d={v.d} stroke-width={v.w} pathLength="1" style={`--i:${i + 4}`} />
+    ))}
   </g>
 </svg>
 
@@ -45,5 +51,17 @@ const rings = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => {
     height: 100%;
     z-index: 0;
     pointer-events: none;
+  }
+  .contours--draw path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: contour-draw 2.4s cubic-bezier(0.45, 0, 0.2, 1) forwards;
+    animation-delay: calc(var(--i) * 90ms + 150ms);
+  }
+  @keyframes contour-draw {
+    to { stroke-dashoffset: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .contours--draw path { animation: none; stroke-dashoffset: 0; }
   }
 </style>
