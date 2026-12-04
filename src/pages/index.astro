@@ -1,8 +1,10 @@
 ---
+import { Image } from "astro:assets";
 import Layout from "../layouts/Layout.astro";
 import CoreSample from "../components/CoreSample.astro";
 import Contours from "../components/Contours.astro";
 import FaultLine from "../components/FaultLine.astro";
+import Imagecarousel from "../components/Imagecarousel.astro";
 import "maplibre-gl/dist/maplibre-gl.css";
 import 'swiper/css';
 import 'swiper/css/pagination';
@@ -25,14 +27,14 @@ const log = [
 ];
 
 const logImages = [
-  { src: img1.src},
-  { src: img2.src},
-  { src: img3.src},
-  { src: img4.src},
-  { src: img5.src},
-  { src: img6.src},
-  { src: img7.src},
-  { src: img8.src},
+  { src: img1, alt: "IGYM gallery photo" },
+  { src: img2, alt: "IGYM gallery photo" },
+  { src: img3, alt: "IGYM gallery photo" },
+  { src: img4, alt: "IGYM gallery photo" },
+  { src: img5, alt: "IGYM gallery photo" },
+  { src: img6, alt: "IGYM gallery photo" },
+  { src: img7, alt: "IGYM gallery photo" },
+  { src: img8, alt: "IGYM gallery photo" },
 ];
 
 const reflections = [
@@ -109,11 +111,12 @@ const chapterMarkers = snapshot.docs.map((doc) => {
 <Layout title="Home" description="IGYM is the International Geoscience Youth Movement — student chapters, IGEO olympiad training, and youth advocacy for earth science, in 46 countries.">
 
   <div id="site-content">
+    <!-- ============ HERO ============ -->
     <section class="hero">
-      <Contours opacity={0.09} />
+      <Contours opacity={0.07} />
       <div class="container hero-inner">
-        <div class="hero-copy">
-          <p class="eyebrow--nolinedash"> I-GYM — International Geoscience Youth Movement</p>
+        <div class="hero-copy" data-reveal>
+          <p class="eyebrow--nolinedash hero-eyebrow"> I-GYM — International Geoscience Youth Movement</p>
           <h1>We're the Youth<br /> Leaders of Earth Science Education</h1>
           <p class="hero-lede">
             I-GYM program was launched during IESO 2024, and since then, we have been committed to driving meaningful change in the growth of Earth Science Education System (ESE) through inquiry based learning. We are proud to welcome many more passionate young leaders who share our vision of transforming the future of geosciences.
@@ -122,9 +125,10 @@ const chapterMarkers = snapshot.docs.map((doc) => {
             <a href="/events" class="btn btn-ghost">See upcoming events</a>
           </div>
         </div>
-        <div class="hero-visual">
+        <div class="hero-visual" data-reveal style="--reveal-delay: 120ms">
+          <CoreSample class="hero-core" />
           <div class="core" role="img" aria-label="International Geoscience Youth Movement Logo">
-            <img src={LOGO.src} alt="IGYM Logo" class="core-logo" />
+            <Image src={LOGO} alt="IGYM Logo" class="core-logo" width={760} loading="eager" fetchpriority="high" />
           </div>
         </div>
       </div>
@@ -132,38 +136,34 @@ const chapterMarkers = snapshot.docs.map((doc) => {
 
     <FaultLine from="var(--stone)" to="var(--paper)" />
 
-    <section class="pillars" style="background: var(--paper);">
+    <!-- ============ MAP ============ -->
+    <section class="pillars section surface-paper">
       <div class="container">
-        <p class="eyebrow">Our Presence Around The World</p>
-        <h2>Where Are We Situated</h2>
-        <div
-          id="map"
-          data-markers={JSON.stringify(chapterMarkers)}
-        ></div>
+        <div class="section-head" data-reveal>
+          <p class="eyebrow">Our Presence Around The World</p>
+          <h2>Where Are We Situated</h2>
+        </div>
+        <div class="map-frame frame" data-reveal>
+          <div
+            id="map"
+            data-markers={JSON.stringify(chapterMarkers)}
+          ></div>
+        </div>
       </div>
     </section>
 
     <FaultLine from="var(--paper)" to="var(--slate)" />
 
-    <section class="log dark">
+    <!-- ============ LOG / GALLERY ============ -->
+    <section class="log section dark">
+      <Contours stroke="var(--on-dark)" opacity={0.05} />
       <div class="container log-inner">
-        <div class="log-head">
-          <div class="swiper log-swiper">
-            <div class="swiper-wrapper">
-              {logImages.map((img) => (
-                <div class="swiper-slide">
-                  <img src={img.src} alt="IGYM gallery photo" />
-                </div>
-              ))}
-            </div>
-            <div class="swiper-pagination"></div>
-            <div class="swiper-button-prev"></div>
-            <div class="swiper-button-next"></div>
-          </div>
+        <div class="log-head" data-reveal>
+          <Imagecarousel images={logImages} />
         </div>
 
-        <dl class="log-list">
-          <p style="font-family: var(--font-mono); font-size: 1.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ochre);">
+        <dl class="log-list" data-reveal style="--reveal-delay: 100ms">
+          <p class="log-title">
             Milestones That Matter
           </p>
           {log.map((row) => (
@@ -178,14 +178,15 @@ const chapterMarkers = snapshot.docs.map((doc) => {
 
     <FaultLine from="var(--slate)" to="var(--paper)" flip />
 
-    <section class="reflections">
+    <!-- ============ REFLECTIONS ============ -->
+    <section class="reflections section surface-paper">
       <div class="container">
-        <div class="reflections-header">
+        <div class="reflections-header section-head section-head--center" data-reveal>
           <p class="eyebrow">Voices of IGYM</p>
           <h2>Participant Reflections</h2>
         </div>
 
-        <div class="reflections-wrapper">
+        <div class="reflections-wrapper" data-reveal>
           <div class="swiper reflections-swiper">
             <div class="swiper-wrapper">
               {reflections.map((item) => (
@@ -211,15 +212,16 @@ const chapterMarkers = snapshot.docs.map((doc) => {
 
     <FaultLine from="var(--paper)" to="var(--stone)" />
 
-    <section class="preview">
-      <div class="container preview-inner">
-        <div>
+    <!-- ============ PREVIEW ============ -->
+    <section class="preview section">
+      <div class="container preview-inner" data-reveal-group>
+        <div class="preview-card">
           <p class="eyebrow">Youth leaders</p>
           <h2>Run by students, region by region.</h2>
           <p>Meet the enthusiatic Youth Leaders coordinating chapters from across the globe</p>
           <a href="/youth-leaders" class="btn btn-ghost">Meet the leaders</a>
         </div>
-        <div>
+        <div class="preview-card">
           <p class="eyebrow">Upcoming</p>
           <h2>Next on the calendar.</h2>
           <p>Upcoming workshops, webinars & networking events for the next generation of Earth science leaders.</p>
@@ -231,370 +233,393 @@ const chapterMarkers = snapshot.docs.map((doc) => {
 </Layout>
 
 <style>
+  /* ---------- Hero ---------- */
   .hero {
     position: relative;
-    padding-block: clamp(3rem, 8vw, 6rem);
+    padding-block: clamp(3rem, 7vw, 6.5rem) clamp(3.5rem, 8vw, 7rem);
     overflow: hidden;
   }
   .hero-inner {
     position: relative;
     z-index: 1;
     display: grid;
-    grid-template-columns: 1.3fr 0.7fr;
-    gap: 3rem;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
     align-items: center;
   }
+  .hero-eyebrow { margin-bottom: 1.5rem; }
+  .hero-copy h1 { max-width: 15ch; margin-bottom: 0.55em; }
   .hero-lede {
     font-size: var(--step-1);
-    max-width: 46ch;
+    line-height: 1.6;
+    max-width: 52ch;
   }
   .hero-actions {
     display: flex;
     gap: 1rem;
     flex-wrap: wrap;
-    margin-top: 1.75rem;
+    margin-top: var(--space-l);
   }
+
   .hero-visual {
+    position: relative;
     display: flex;
     justify-content: center;
-    padding-top: 1rem;
+    align-items: center;
+    gap: clamp(1rem, 3vw, 2rem);
+  }
+  .hero-visual :global(.hero-core) {
+    height: clamp(260px, 30vw, 420px);
+    flex: none;
   }
 
   .core {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 380px;
     display: flex;
     justify-content: center;
     align-items: center;
+  }
+  /* survey ring behind the emblem */
+  .core::before {
+    content: "";
+    position: absolute;
+    inset: -6%;
+    border-radius: 50%;
+    border: 1px dashed rgba(164, 71, 42, 0.35);
   }
   .core-logo {
-    width: min(100%, 380px);
+    width: 100%;
     height: auto;
+    aspect-ratio: 1;
     object-fit: contain;
-    filter: drop-shadow(0 12px 20px rgba(27, 44, 54, 0.18));
-  }
-  @media (max-width: 640px) {
-    .core-logo {
-      width: min(100%, 240px);
-    }
+    filter: drop-shadow(0 18px 28px rgba(27, 44, 54, 0.22));
   }
 
-  .log-swiper {
-    --swiper-pagination-color: #fff;
-    --swiper-pagination-bullet-inactive-color: #fff;
-    --swiper-pagination-bullet-inactive-opacity: 0.4;
-  }
-
-  .pillars { padding-block: clamp(3rem, 7vw, 5rem); }
-
+  /* ---------- Map ---------- */
+  .map-frame { margin-top: var(--space-s); }
   #map {
-    height: 420px;
+    height: clamp(340px, 48vw, 540px);
     width: 100%;
-    margin-top: 2rem;
-    border-radius: 8px;
+    border-radius: var(--radius);
     overflow: hidden;
-    background: var(--stone);
+    background-color: color-mix(in srgb, var(--stone) 80%, var(--patina));
+    background-image: var(--grain);
+  }
+  #map :global(.maplibregl-popup-content) {
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: var(--ink);
+    background: var(--chalk);
+    border-radius: var(--radius);
+    border-top: 3px solid var(--rust);
+    padding: 0.75rem 1rem;
+    box-shadow: var(--shadow-md);
+  }
+  #map :global(.maplibregl-popup-content strong) {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+  }
+  #map :global(.maplibregl-popup-close-button) { font-size: 1.1rem; padding: 0 0.4rem; }
+  #map :global(.maplibregl-ctrl-group) {
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
   }
 
-  .log { padding-block: clamp(3rem, 7vw, 5rem); }
+  /* ---------- Log ---------- */
+  .log { overflow: hidden; }
   .log-inner {
+    position: relative;
+    z-index: 1;
     display: grid;
-    grid-template-columns: 0.9fr 1.1fr;
-    gap: 3rem;
-  }
-
-  .log-head { position: relative; }
-  .log-swiper .swiper-wrapper { flex-wrap: nowrap; }
-  .log-swiper .swiper-slide {
-    width: 100% !important;
-    flex-shrink: 0;
-    height: 100%;
-  }
-  .log-swiper {
-    width: 100%;
-    height: 360px;
-    border-radius: 8px;
-    overflow: hidden;
-  }
-  .log-swiper .swiper-slide {
-    display: flex;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2.5rem, 6vw, 5rem);
     align-items: center;
-    justify-content: center;
   }
-  .log-swiper .swiper-slide img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  .log-swiper .swiper-button-prev,
-  .log-swiper .swiper-button-next {
-    color: var(--paper, #fff);
-  }
-  .log-swiper .swiper-pagination-bullet {
-    background: var(--paper, #fff);
-    opacity: 1;
-  }
+  .log-head { position: relative; min-width: 0; }
 
   .log-list {
     margin: 0;
     display: flex;
     flex-direction: column;
-    gap: 0;
+  }
+  .log-title {
+    font-family: var(--font-mono);
+    font-size: var(--step-2);
+    font-weight: 500;
+    line-height: 1.2;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ochre-light);
+    margin: 0 0 var(--space-m);
   }
   .log-row {
     display: grid;
-    grid-template-columns: 1fr 1.4fr;
-    gap: 1rem;
-    padding-block: 1rem;
-    border-bottom: 1px solid var(--line-dark);
+    grid-template-columns: minmax(7rem, 0.7fr) 1.3fr;
+    gap: 1.25rem;
+    align-items: baseline;
+    padding-block: 1.15rem;
+    border-top: 1px solid var(--line-dark);
   }
+  .log-row:last-child { border-bottom: 1px solid var(--line-dark); }
   .log-row dt {
     font-family: var(--font-mono);
-    font-size: 0.8rem;
+    font-size: var(--step--1);
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--ochre);
+    letter-spacing: 0.12em;
+    color: var(--ochre-light);
   }
-  .log-row dd { margin: 0; color: var(--stone); }
-
-  /* --- Reflections Section Styling --- */
-  .reflections {
-    padding-block: clamp(3.5rem, 7vw, 6rem);
-    background-color: var(--paper, #faf8f5);
-    position: relative;
-    width: 100%;
-  }
-
-  .reflections-header {
-    text-align: center;
-    margin-bottom: 2rem;
+  .log-row dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--on-dark);
   }
 
+  /* ---------- Reflections ---------- */
   .reflections-wrapper {
     position: relative;
-    max-width: 960px;
+    max-width: 920px;
     margin: 0 auto;
-    padding: 0 3.5rem;
+    padding: 0 4rem;
   }
 
   .reflections-swiper {
     width: 100%;
     overflow: hidden;
-    padding-bottom: 3rem !important;
-    --swiper-pagination-color: var(--rust, #b5563a);
+    padding: 0.5rem 0.25rem 3.25rem !important;
+    --swiper-pagination-color: var(--rust);
+    --swiper-pagination-bullet-inactive-color: var(--ink-muted);
+    --swiper-pagination-bullet-size: 7px;
   }
+  .reflections-swiper :global(.swiper-pagination-bullet) { border-radius: 4px; transition: width 0.3s var(--ease-out); }
+  .reflections-swiper :global(.swiper-pagination-bullet-active) { width: 22px; }
 
   .reflections-swiper .swiper-slide {
     height: auto;
     display: flex;
-    box-sizing: border-box;
   }
 
+  /* field-notebook page: ruled lines + red margin */
   .journal-card {
     position: relative;
-    background: var(--stone, #f8f6f0);
-    border-radius: 12px;
-    padding: clamp(2rem, 4.5vw, 3.25rem);
-    box-shadow: 0 10px 28px -6px rgba(0, 0, 0, 0.06);
-    box-sizing: border-box;
+    margin: 0;
     width: 100%;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--chalk);
+    background-image:
+      linear-gradient(90deg, transparent calc(2.25rem - 1px), rgba(164, 71, 42, 0.28) calc(2.25rem - 1px) 2.25rem, transparent 2.25rem),
+      repeating-linear-gradient(transparent 0 calc(1.9rem - 1px), rgba(38, 60, 73, 0.07) calc(1.9rem - 1px) 1.9rem);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: clamp(2rem, 4.5vw, 3.25rem) clamp(1.5rem, 4.5vw, 3.25rem) clamp(1.75rem, 4vw, 2.5rem) clamp(3.25rem, 6vw, 4.5rem);
+    box-shadow: var(--shadow-md);
   }
 
   .quote-mark {
     position: absolute;
-    top: 0.5rem;
+    top: 0.25rem;
     right: 1.5rem;
-    font-size: clamp(3.5rem, 6vw, 5rem);
+    font-family: var(--font-display);
+    font-size: clamp(5rem, 9vw, 7.5rem);
+    font-weight: 700;
     line-height: 1;
-    font-family: Georgia, serif;
-    color: var(--rust, #b5563a);
-    opacity: 0.12;
+    color: var(--rust);
+    opacity: 0.14;
     pointer-events: none;
   }
 
   .reflection-text {
-    font-size: clamp(0.92rem, 1.35vw, 1.02rem);
-    line-height: 1.7;
-    color: var(--ink, #1b2c36);
-    margin-bottom: 1.75rem;
-    font-weight: 400;
-    text-align: left;
     position: relative;
     z-index: 1;
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 400;
+    line-height: 1.55;
+    color: var(--ink);
+    margin: 0 0 1.75rem;
+    max-width: none;
+    flex: 1;
   }
 
   .reflection-author {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: 0.3rem;
     font-style: normal;
-    border-top: 1px solid var(--line, rgba(0, 0, 0, 0.1));
+    border-top: 1px solid var(--line-strong);
     padding-top: 1rem;
   }
-
   .author-name {
     font-weight: 700;
     font-size: 1rem;
-    color: var(--ink, #1b2c36);
+    color: var(--ink);
   }
-
   .author-meta {
-    font-family: var(--font-mono, monospace);
-    font-size: 0.8rem;
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--rust, #b5563a);
+    letter-spacing: 0.1em;
+    color: var(--rust);
   }
 
-  /* --- Floating Handles --- */
+  /* circular nav handles */
   .reflections-prev,
   .reflections-next {
-    color: var(--rust, #b5563a) !important;
-    top: 45%;
-    transform: translateY(-50%);
-    width: 40px !important;
-    height: 40px !important;
-    background: transparent !important;
-    box-shadow: none !important;
+    --swiper-navigation-size: 15px;
+    width: 46px !important;
+    height: 46px !important;
+    margin-top: -23px;
+    top: calc(50% - 1.5rem);
     border-radius: 50%;
-    transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), 
-                color 0.25s ease,
-                filter 0.25s ease;
+    color: var(--rust) !important;
+    background: var(--chalk);
+    border: 1px solid var(--line-strong);
+    box-shadow: var(--shadow-sm);
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.25s var(--ease-out);
   }
-
-  .reflections-prev {
-    left: 0.25rem;
-  }
-
-  .reflections-next {
-    right: 0.25rem;
-  }
-
-  .reflections-prev::after,
-  .reflections-next::after {
-    font-size: 1.8rem !important;
-    font-weight: 800;
-  }
-
-  .reflections-prev:hover {
-    transform: translateY(-50%) translateX(-4px) scale(1.15);
-    filter: drop-shadow(-2px 4px 6px rgba(181, 86, 58, 0.3));
-  }
-
+  .reflections-prev { left: 0; }
+  .reflections-next { right: 0; }
+  .reflections-prev:hover,
   .reflections-next:hover {
-    transform: translateY(-50%) translateX(4px) scale(1.15);
-    filter: drop-shadow(2px 4px 6px rgba(181, 86, 58, 0.3));
+    background: var(--rust);
+    border-color: var(--rust);
+    color: var(--paper) !important;
   }
+  .reflections-prev:hover { transform: translateX(-2px); }
+  .reflections-next:hover { transform: translateX(2px); }
+  .reflections-prev:focus-visible,
+  .reflections-next:focus-visible { outline: 2px solid var(--rust); outline-offset: 3px; }
 
-  .reflections-prev:active,
-  .reflections-next:active {
-    transform: translateY(-50%) scale(0.95);
-  }
-
-  .preview { padding-block: clamp(3rem, 7vw, 5rem); }
+  /* ---------- Preview ---------- */
   .preview-inner {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 3rem;
+    gap: 0;
   }
+  .preview-card {
+    padding: var(--space-l) clamp(0rem, 4vw, 3.5rem) var(--space-l) 0;
+    border-top: 1px solid var(--line-strong);
+  }
+  .preview-card + .preview-card {
+    padding-left: clamp(1.5rem, 4vw, 3.5rem);
+    border-left: 1px solid var(--line);
+  }
+  .preview-card h2 { font-size: var(--step-3); }
+  .preview-card p:not(.eyebrow) { margin-bottom: 1.75rem; }
 
-  /* --- Responsive Breakpoints --- */
+  /* ---------- Responsive ---------- */
   @media (max-width: 900px) {
     .hero-inner { grid-template-columns: 1fr; }
     .hero-visual { order: -1; }
-    .log-inner { grid-template-columns: 1fr; }
+    .hero-visual :global(.hero-core) { height: clamp(200px, 50vw, 280px); }
+    .core { max-width: 260px; }
+    .log-inner { grid-template-columns: minmax(0, 1fr); }
     .preview-inner { grid-template-columns: 1fr; }
+    .preview-card { padding-right: 0; }
+    .preview-card + .preview-card { padding-left: 0; border-left: 0; }
   }
 
   @media (max-width: 640px) {
-    .reflections-wrapper {
-      padding: 0;
-    }
-    
+    .core { max-width: 210px; }
+    .log-row { grid-template-columns: 1fr; gap: 0.25rem; }
+
+    .reflections-wrapper { padding: 0 0 0.5rem; }
+    .reflections-swiper { padding-bottom: 4.5rem !important; }
     .reflections-prev,
     .reflections-next {
       top: auto;
       bottom: 0;
-      transform: none;
+      margin-top: 0;
     }
-
-    .reflections-prev {
-      left: 20%;
-    }
-
-    .reflections-next {
-      right: 20%;
-    }
-
-    .reflections-prev:hover {
-      transform: translateX(-3px) scale(1.15);
-    }
-
-    .reflections-next:hover {
-      transform: translateX(3px) scale(1.15);
-    }
-
-    .journal-card {
-      padding: 1.5rem 1.25rem;
-    }
+    .reflections-prev { left: calc(50% - 56px); }
+    .reflections-next { right: calc(50% - 56px); }
+    .reflections-swiper :global(.swiper-pagination) { display: none; }
+    .reflections-prev:hover,
+    .reflections-next:hover { transform: none; }
   }
 </style>
 
 <script>
   import Swiper from 'swiper';
-  import { Navigation, Pagination, Autoplay } from 'swiper/modules';
-  import { Map, Marker, Popup, NavigationControl } from "maplibre-gl";
+  import { Navigation, Pagination, Autoplay, A11y } from 'swiper/modules';
 
-  function initSite() {
-    new Swiper('.log-swiper', {
-      modules: [Navigation, Pagination, Autoplay],
-      loop: true,
-      autoplay: { delay: 4000, disableOnInteraction: false },
-      pagination: { el: '.log-swiper .swiper-pagination', clickable: true },
-      navigation: { nextEl: '.log-swiper .swiper-button-next', prevEl: '.log-swiper .swiper-button-prev' },
-    });
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  function initReflections() {
     new Swiper('.reflections-swiper', {
-      modules: [Navigation, Pagination, Autoplay],
+      modules: [Navigation, Pagination, Autoplay, A11y],
       loop: true,
       spaceBetween: 40,
-      autoplay: { delay: 8000, disableOnInteraction: false },
+      speed: 650,
+      autoHeight: false,
+      autoplay: reduceMotion ? false : { delay: 8000, disableOnInteraction: false, pauseOnMouseEnter: true },
       pagination: { el: '.reflections-swiper .swiper-pagination', clickable: true },
       navigation: { nextEl: '.reflections-next', prevEl: '.reflections-prev' },
     });
+  }
+
+  async function initMap(mapEl: HTMLElement) {
+    // MapLibre is heavy — load it only when the map is about to be seen.
+    const { Map, Marker, Popup, NavigationControl } = await import("maplibre-gl");
+
+    const raw = mapEl.getAttribute("data-markers") ?? "[]";
+    const decoded = raw
+      .replaceAll("&quot;", '"')
+      .replaceAll("&#34;", '"')
+      .replaceAll("&amp;", "&");
+
+    const chapters = JSON.parse(decoded) as Array<{
+      name: string;
+      members: number;
+      lat: number;
+      lng: number;
+    }>;
+
+    const map = new Map({
+      container: mapEl,
+      style: "https://tiles.openfreemap.org/styles/liberty",
+      center: [20, 15],
+      zoom: 1,
+      minZoom: 1,
+      cooperativeGestures: window.matchMedia("(pointer: coarse)").matches,
+    });
+
+    map.addControl(new NavigationControl({ showCompass: false }), "top-right");
+
+    chapters.forEach((chapter) => {
+      const popup = new Popup({ offset: 16 }).setHTML(
+        `<strong>${chapter.name}</strong><br>${chapter.members} ${chapter.members === 1 ? "member" : "members"}`
+      );
+      new Marker({ color: "#A4472A" })
+        .setLngLat([chapter.lng, chapter.lat])
+        .setPopup(popup)
+        .addTo(map);
+    });
+  }
+
+  function initSite() {
+    initReflections();
 
     const mapEl = document.getElementById("map");
     if (mapEl instanceof HTMLElement) {
-      const raw = mapEl.getAttribute("data-markers") ?? "[]";
-      const decoded = raw
-        .replaceAll("&quot;", '"')
-        .replaceAll("&#34;", '"')
-        .replaceAll("&amp;", "&");
-
-      const chapters = JSON.parse(decoded) as Array<{
-        name: string;
-        members: number;
-        lat: number;
-        lng: number;
-      }>;
-
-      const map = new Map({
-        container: mapEl,
-        style: "https://tiles.openfreemap.org/styles/liberty",
-        center: [20, 15],
-        zoom: 1,
-        minZoom: 1,
-      });
-
-      map.addControl(new NavigationControl({ showCompass: false }), "top-right");
-
-      chapters.forEach((chapter) => {
-        const popup = new Popup({ offset: 16 }).setHTML(
-          `<strong>${chapter.name}</strong><br>${chapter.members} ${chapter.members === 1 ? "member" : "members"}`
-        );
-        new Marker({ color: "#b5563a" })
-          .setLngLat([chapter.lng, chapter.lat])
-          .setPopup(popup)
-          .addTo(map);
-      });
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver((entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            io.disconnect();
+            initMap(mapEl);
+          }
+        }, { rootMargin: "400px 0px" });
+        io.observe(mapEl);
+      } else {
+        initMap(mapEl);
+      }
     }
   }
 

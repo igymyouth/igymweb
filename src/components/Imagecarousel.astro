@@ -1,0 +1,134 @@
+---
+/**
+ * Imagecarousel — framed photo carousel (Swiper) with optimised,
+ * responsive images. Autoplay is disabled for reduced-motion users.
+ */
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import "swiper/css";
+import "swiper/css/pagination";
+import "swiper/css/navigation";
+
+interface Props {
+  images: Array<{ src: ImageMetadata; alt: string }>;
+  class?: string;
+}
+const { images, class: className } = Astro.props;
+---
+<div class:list={["carousel frame", className]}>
+  <div class="swiper log-swiper">
+    <div class="swiper-wrapper">
+      {images.map((img, i) => (
+        <div class="swiper-slide">
+          <Image
+            src={img.src}
+            alt={img.alt}
+            widths={[480, 800, 1200]}
+            sizes="(max-width: 900px) 92vw, 560px"
+            loading={i === 0 ? "eager" : "lazy"}
+          />
+        </div>
+      ))}
+    </div>
+    <div class="swiper-pagination"></div>
+    <div class="swiper-button-prev"></div>
+    <div class="swiper-button-next"></div>
+  </div>
+</div>
+
+<style>
+  .carousel {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+  }
+
+  .log-swiper {
+    width: 100%;
+    height: 100%;
+    border-radius: var(--radius);
+    overflow: hidden;
+    --swiper-theme-color: var(--paper);
+    --swiper-pagination-color: var(--paper);
+    --swiper-pagination-bullet-inactive-color: var(--paper);
+    --swiper-pagination-bullet-inactive-opacity: 0.45;
+    --swiper-pagination-bullet-size: 7px;
+    --swiper-pagination-bullet-horizontal-gap: 5px;
+    --swiper-navigation-size: 16px;
+  }
+  /* soft vignette so controls stay legible on bright photos */
+  .log-swiper::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 30%;
+    background: linear-gradient(transparent, rgba(27, 44, 54, 0.55));
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .log-swiper .swiper-slide {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--slate-2);
+  }
+  .log-swiper .swiper-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .log-swiper :global(.swiper-pagination) { z-index: 2; bottom: 14px; }
+  .log-swiper :global(.swiper-pagination-bullet) { transition: width 0.3s var(--ease-out), opacity 0.3s ease; border-radius: 4px; }
+  .log-swiper :global(.swiper-pagination-bullet-active) { width: 22px; }
+
+  .log-swiper .swiper-button-prev,
+  .log-swiper .swiper-button-next {
+    width: 44px;
+    height: 44px;
+    margin-top: -22px;
+    border-radius: 50%;
+    color: var(--paper);
+    background: rgba(27, 44, 54, 0.55);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(247, 242, 228, 0.35);
+    opacity: 0;
+    transition: opacity 0.25s ease, background-color 0.2s ease;
+  }
+  .log-swiper:hover .swiper-button-prev,
+  .log-swiper:hover .swiper-button-next,
+  .log-swiper .swiper-button-prev:focus-visible,
+  .log-swiper .swiper-button-next:focus-visible { opacity: 1; }
+  .log-swiper .swiper-button-prev:hover,
+  .log-swiper .swiper-button-next:hover { background: var(--rust); }
+  .log-swiper .swiper-button-prev:focus-visible,
+  .log-swiper .swiper-button-next:focus-visible { outline: 2px solid var(--ochre-light); outline-offset: 2px; }
+
+  @media (hover: none) {
+    .log-swiper .swiper-button-prev,
+    .log-swiper .swiper-button-next { opacity: 1; }
+  }
+</style>
+
+<script>
+  import Swiper from "swiper";
+  import { Navigation, Pagination, Autoplay, A11y } from "swiper/modules";
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  document.querySelectorAll<HTMLElement>(".log-swiper").forEach((el) => {
+    new Swiper(el, {
+      modules: [Navigation, Pagination, Autoplay, A11y],
+      loop: true,
+      speed: 700,
+      autoplay: reduce ? false : { delay: 4500, disableOnInteraction: false, pauseOnMouseEnter: true },
+      pagination: { el: el.querySelector<HTMLElement>(".swiper-pagination"), clickable: true },
+      navigation: {
+        nextEl: el.querySelector<HTMLElement>(".swiper-button-next"),
+        prevEl: el.querySelector<HTMLElement>(".swiper-button-prev"),
+      },
+    });
+  });
+</script>

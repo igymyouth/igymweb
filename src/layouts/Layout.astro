@@ -55,6 +55,13 @@ const { title, description = "IGYM is the International Geoscience Youth Movemen
       if (reduce || !("IntersectionObserver" in window)) {
         targets.forEach((el) => el.classList.add("is-visible"));
       } else {
+        // Anything already on screen is shown immediately — never wait on the observer.
+        const vh = window.innerHeight;
+        targets.forEach((el) => {
+          const r = el.getBoundingClientRect();
+          if (r.top < vh && r.bottom > 0) el.classList.add("is-visible");
+        });
+
         const io = new IntersectionObserver(
           (entries) => {
             entries.forEach((entry) => {
