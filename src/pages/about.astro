@@ -1,6 +1,8 @@
 ---
+import { Image } from "astro:assets";
 import Layout from "../layouts/Layout.astro";
 import FaultLine from "../components/FaultLine.astro";
+import Contours from "../components/Contours.astro";
 
 const timeline = [
   { year: "2016", title: "Founded in Mie, Japan", copy: "A group of IGEO olympiad alumni, tired of losing touch after the closing ceremony, agreed to keep the network running year-round." },
@@ -20,11 +22,12 @@ const values = [
 ];
 ---
 <Layout title="About us" description="IGYM's mission, history, and structure — a student-led movement built by IGEO olympiad alumni since 2016.">
-  <section class="intro">
-    <div class="container intro-inner">
+  <section class="intro page-intro">
+    <Contours opacity={0.06} />
+    <div class="container intro-inner" data-reveal>
       <p class="eyebrow">About IGYM</p>
       <h1>Grounded in Science and Driven by Youth.</h1>
-      <p class="lede" style="text-align: justify;">
+      <p class="lede">
        The International Geoscience Education Organisation (IGEO), the global organization that hosts the International Earth Science Olympiad (IESO), also leads several flagship initiatives aimed at strengthening Earth Science education worldwide. One of its key initiatives is the International Geoscience Youth Movement (I-GYM), a global program that inspires and empowers young geoscience enthusiasts through inquiry-based, experiential learning. By promoting hands-on scientific exploration, collaboration, and innovation, I-GYM nurtures the next generation of Earth Scientists and Environmental Leaders across the world.
       </p>
     </div>
@@ -32,146 +35,126 @@ const values = [
 
   <FaultLine from="var(--stone)" to="var(--paper)" />
 
-
-  
-
- 
-
-  <section class="mission" style="background: var(--paper);">
-    <div class="container mission-inner">
-      <div>
+  <section class="mission section surface-paper">
+    <div class="container split">
+      <div class="split-copy" data-reveal>
         <p class="eyebrow">Our Global Mission</p>
         <h2>Promoting Inquiry-Based Earth Science Learning</h2>
         <p>To spread inquiry-based Cognitive learning in Earth Science education built upon the Earth Systems Approach, ensuring access to environmental education at all school levels and in all parts of the world. Creating transformative opportunities for young individuals to engage with nature, cultures and people in such a way as to promote care and responsibility towards Earth Science Education System. </p>
       </div>
-      <div class="mission-photo">
-        <img src={img8.src} alt="I-GYM students in the field" />
+      <div class="split-media frame" data-reveal style="--reveal-delay: 120ms">
+        <Image src={img8} alt="I-GYM students in the field" widths={[480, 800, 1099]} sizes="(max-width: 900px) 92vw, 560px" />
       </div>
     </div>
   </section>
 
-<section class="coming-soon" style="background: var(--paper);">
-    <div class="container coming-soon-inner">
-      <p class="eyebrow">Coming soon</p>
-      <h2>Newsletter & Stories</h2>
-      <p style="text-align: justify;">
+  <section class="coming-soon surface-paper">
+    <div class="container">
+      <div class="coming-soon-inner" data-reveal>
+        <p class="eyebrow">Coming soon</p>
+        <h2>Newsletter & Stories</h2>
+        <p>
 Stay connected with the latest from IGYM. Discover inspiring stories from our members, explore blogs on Earth science and outreach, and be the first to hear about new initiatives, events, and opportunities through our newsletter.      </p>
-      <span class="coming-soon-badge">In progress</span>
+        <span class="coming-soon-badge">In progress</span>
+      </div>
     </div>
-  </section> 
+  </section>
 
-  <section class="values" style="background: var(--paper);">
-    <div class="container values-inner">
-      <div>
+  <section class="values section surface-paper">
+    <div class="container split split--reverse">
+      <div class="split-copy" data-reveal>
         <p class="eyebrow">What we hold to</p>
         <h2>Our values, in practice.</h2>
-        <p style="text-align: justify;">At I-GYM, we inspire curiosity through the Earth Systems Approach and the "Stimulating the Learning Instinct" technique. Our youth leaders engage in various outreach programs and hands-on workshops that prepare them to become ambassadors of Earth Science Education. Through interactive learning experiences in schools, universities, and educational institutions, we nurture informed, empathetic, and responsible global citizens with a strong appreciation for our planet.</p>
+        <p>At I-GYM, we inspire curiosity through the Earth Systems Approach and the "Stimulating the Learning Instinct" technique. Our youth leaders engage in various outreach programs and hands-on workshops that prepare them to become ambassadors of Earth Science Education. Through interactive learning experiences in schools, universities, and educational institutions, we nurture informed, empathetic, and responsible global citizens with a strong appreciation for our planet.</p>
       </div>
-      <div class="values-photo">
-        <img src={img99.src} alt="I-GYM youth leaders in a workshop" />
+      <div class="split-media frame" data-reveal style="--reveal-delay: 120ms">
+        <Image src={img99} alt="I-GYM youth leaders in a workshop" widths={[480, 651]} sizes="(max-width: 900px) 92vw, 560px" />
       </div>
     </div>
   </section>
 </Layout>
 
 <style>
-  .intro { padding-block: clamp(3rem, 7vw, 5rem); }
-  .intro-inner .lede { font-size: var(--step-1); max-width: 60ch; }
+  /* ---------- Intro ---------- */
+  .intro {
+    padding-block: clamp(3rem, 7vw, 6rem) clamp(3.5rem, 8vw, 6.5rem);
+    overflow: hidden;
+  }
+  .intro-inner { position: relative; z-index: 1; }
+  .intro-inner h1 { max-width: 16ch; }
+  .intro-inner .lede {
+    max-width: var(--measure);
+    padding-left: var(--space-m);
+    border-left: 3px solid var(--rust);
+  }
 
-  .coming-soon { padding-block: clamp(2.5rem, 6vw, 4rem); }
+  /* ---------- Split (copy + framed photo) ---------- */
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: center;
+  }
+  .split--reverse .split-media { order: -1; }
+  .split-copy h2 { max-width: 18ch; }
+  .split-media { aspect-ratio: 4 / 3; }
+  .split-media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: var(--radius);
+  }
+
+  .values { border-top: 1px solid var(--line); }
+
+  /* ---------- Coming soon: a labelled sample box ---------- */
+  .coming-soon { padding-block: 0 var(--section-pad); }
   .coming-soon-inner {
-    max-width: 60ch;
-    text-align: center;
+    position: relative;
+    max-width: 760px;
     margin-inline: auto;
+    padding: var(--space-xl) var(--space-l);
+    text-align: center;
     display: flex;
     flex-direction: column;
     align-items: center;
+    background: var(--chalk);
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius-lg);
   }
-  .coming-soon-inner h2 { margin-top: 0.25rem; }
+  .coming-soon-inner h2 { font-size: var(--step-3); margin-top: 0.1rem; }
+  .coming-soon-inner p:not(.eyebrow) { margin-inline: auto; max-width: 56ch; }
   .coming-soon-badge {
-    display: inline-block;
-    margin-top: 1rem;
-    padding: 0.35rem 0.9rem;
-    border: 1px solid var(--ochre);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55em;
+    margin-top: 0.75rem;
+    padding: 0.4rem 0.95rem;
+    border: 1px solid var(--ochre-ink);
     border-radius: 999px;
     font-family: var(--font-mono);
-    font-size: 0.8rem;
-    letter-spacing: 0.03em;
-    color: var(--ochre);
+    font-size: var(--step--2);
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    color: var(--ochre-ink);
     text-transform: uppercase;
   }
-
-  .mission { padding-block: clamp(3rem, 7vw, 5rem); }
-  .mission-inner {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 3rem;
-    align-items: center;
+  .coming-soon-badge::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ochre);
+    animation: pulse 2.4s ease-in-out infinite;
   }
-  .mission-photo {
-    min-height: 320px;
-    border-radius: var(--radius);
-    background: var(--stone);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-  }
-  .mission-photo img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .timeline { padding-block: clamp(3rem, 7vw, 5rem); }
-  .timeline-list {
-    list-style: none;
-    margin: 2.5rem 0 0;
-    padding: 0;
-  }
-  .timeline-row {
-    display: grid;
-    grid-template-columns: 100px 1fr;
-    gap: 1.5rem;
-    padding-block: 1.5rem;
-    border-top: 1px solid var(--line-dark);
-  }
-  .timeline-row:last-child { border-bottom: 1px solid var(--line-dark); }
-  .timeline-year {
-    font-family: var(--font-mono);
-    font-size: var(--step-1);
-    color: var(--ochre);
-  }
-  .timeline-row h3 { font-size: var(--step-1); margin-bottom: 0.35rem; }
-  .timeline-row p { margin: 0; max-width: 58ch; }
-
-  .values { padding-block: clamp(3rem, 7vw, 5rem); }
-  .values-inner {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 3rem;
-    align-items: center;
-  }
-  .values-photo {
-    min-height: 320px;
-    border-radius: var(--radius);
-    background: var(--stone);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-  }
-  .values-photo img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
   }
 
   @media (max-width: 900px) {
-    .mission-inner { grid-template-columns: 1fr; }
-    .mission-photo { order: -1; min-height: 240px; }
-    .values-inner { grid-template-columns: 1fr; }
-    .values-photo { order: -1; min-height: 240px; }
-    .timeline-row { grid-template-columns: 70px 1fr; }
+    .split { grid-template-columns: minmax(0, 1fr); }
+    .split-media,
+    .split--reverse .split-media { order: -1; }
   }
 </style>
