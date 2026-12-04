@@ -1,0 +1,70 @@
+---
+/**
+ * CoreSample — a purely decorative stratigraphic column:
+ * a drilled core with alternating sediment layers and depth ticks.
+ * Hidden from assistive tech; carries no content.
+ */
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+
+// [height %, colour, pattern]
+const layers: Array<[number, string, "plain" | "dots" | "dash" | "wave"]> = [
+  [9, "var(--paper)", "dots"],
+  [6, "var(--ochre)", "plain"],
+  [14, "var(--stone)", "dash"],
+  [5, "var(--rust)", "plain"],
+  [12, "color-mix(in srgb, var(--stone) 60%, var(--ochre))", "dots"],
+  [8, "var(--patina)", "wave"],
+  [16, "color-mix(in srgb, var(--paper) 70%, var(--ink-muted))", "dash"],
+  [6, "var(--rust-dark)", "plain"],
+  [11, "var(--stone)", "dots"],
+  [13, "var(--slate)", "wave"],
+];
+let y = 0;
+const rects = layers.map(([h, fill, pattern]) => {
+  const r = { y, h, fill, pattern };
+  y += h;
+  return r;
+});
+---
+<svg class:list={["core-sample", className]} viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="cs-dots" width="4" height="3" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.35" fill="rgba(33,30,25,0.35)" />
+    </pattern>
+    <pattern id="cs-dash" width="8" height="2.5" patternUnits="userSpaceOnUse">
+      <path d="M0,1 H4" stroke="rgba(33,30,25,0.25)" stroke-width="0.3" />
+    </pattern>
+    <pattern id="cs-wave" width="8" height="3" patternUnits="userSpaceOnUse">
+      <path d="M0,1.5 Q2,0.5 4,1.5 T8,1.5" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="0.3" />
+    </pattern>
+    <clipPath id="cs-clip"><rect x="6" y="0" width="28" height="100" rx="3" /></clipPath>
+  </defs>
+  <g clip-path="url(#cs-clip)">
+    {rects.map((r) => (
+      <>
+        <rect x="6" y={r.y} width="28" height={r.h} style={`fill:${r.fill}`} />
+        {r.pattern !== "plain" && <rect x="6" y={r.y} width="28" height={r.h} fill={`url(#cs-${r.pattern})`} />}
+      </>
+    ))}
+    <!-- cylindrical shading -->
+    <rect x="6" y="0" width="7" height="100" fill="rgba(255,255,255,0.18)" />
+    <rect x="27" y="0" width="7" height="100" fill="rgba(0,0,0,0.12)" />
+  </g>
+  <!-- depth ticks -->
+  <g stroke="var(--ink-muted)" stroke-width="0.4">
+    {Array.from({ length: 11 }, (_, i) => (
+      <line x1={i % 5 === 0 ? 0 : 2.5} x2="5" y1={i * 10} y2={i * 10} />
+    ))}
+  </g>
+</svg>
+
+<style>
+  .core-sample {
+    width: 40px;
+    height: 100%;
+    filter: drop-shadow(0 10px 16px rgba(27, 44, 54, 0.18));
+  }
+</style>

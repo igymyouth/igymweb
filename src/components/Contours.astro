@@ -1,19 +1,39 @@
 ---
+/**
+ * Contours — decorative topographic contour lines.
+ * Every fifth line is an "index contour", drawn heavier,
+ * as on a real survey map.
+ */
 interface Props {
   stroke?: string;
   opacity?: number;
 }
 const { stroke = "var(--ink)", opacity = 0.08 } = Astro.props;
+
+// A hill (closed rings) on the right + valley lines sweeping across.
+const rings = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => {
+  const rx = 40 + i * 34;
+  const ry = 28 + i * 24;
+  // slightly irregular ring built from 4 cubic segments
+  const cx = 610, cy = 210;
+  const w = (n: number) => (n % 2 ? 1.06 : 0.94);
+  return {
+    d: `M${cx - rx},${cy} C${cx - rx},${cy - ry * w(i)} ${cx - rx * 0.35},${cy - ry} ${cx + rx * 0.1},${cy - ry * 1.02}
+        C${cx + rx * 0.7},${cy - ry * 0.98} ${cx + rx * w(i + 1)},${cy - ry * 0.45} ${cx + rx},${cy + ry * 0.05}
+        C${cx + rx},${cy + ry * 0.7} ${cx + rx * 0.4},${cy + ry * w(i)} ${cx - rx * 0.15},${cy + ry}
+        C${cx - rx * 0.75},${cy + ry} ${cx - rx},${cy + ry * 0.5} ${cx - rx},${cy} Z`,
+    index: i % 5 === 0,
+  };
+});
 ---
-<svg class="contours" aria-hidden="true" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-  <g fill="none" stroke={stroke} stroke-width="1" opacity={opacity}>
-    <path d="M-20,420 Q120,470 250,430 T520,440 T800,410" />
-    <path d="M-20,380 Q140,430 280,385 T540,395 T800,360" />
-    <path d="M-20,335 Q160,385 300,335 T560,345 T800,305" />
-    <path d="M-20,285 Q180,330 320,280 T580,290 T800,250" />
-    <path d="M-20,230 Q200,270 340,220 T600,225 T800,195" />
-    <path d="M-20,175 Q220,205 360,160 T620,160 T800,140" />
-    <path d="M-20,120 Q240,140 380,105 T640,100 T800,90" />
+<svg class="contours" aria-hidden="true" focusable="false" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <g fill="none" stroke={stroke} opacity={opacity}>
+    {rings.map((r) => (
+      <path d={r.d} stroke-width={r.index ? 2 : 1} />
+    ))}
+    <path d="M-20,470 Q120,500 250,460 T520,470 T800,440" stroke-width="1" />
+    <path d="M-20,430 Q140,470 280,425 T540,435 T800,400" stroke-width="2" />
+    <path d="M-20,385 Q150,430 290,385 T540,395 T800,355" stroke-width="1" />
   </g>
 </svg>
 
@@ -24,5 +44,6 @@ const { stroke = "var(--ink)", opacity = 0.08 } = Astro.props;
     width: 100%;
     height: 100%;
     z-index: 0;
+    pointer-events: none;
   }
 </style>
