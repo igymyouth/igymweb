@@ -315,10 +315,37 @@ const chapterMarkers = snapshot.docs.map((doc) => {
     height: 126%;
     max-width: none;
     color: var(--ink-muted);
-    animation: bezel-turn 140s linear infinite;
     pointer-events: none;
   }
   @keyframes bezel-turn { to { transform: rotate(360deg); } }
+
+  /* Hero entrance: core drills down, bezel spins in & settles north,
+     emblem lands — then the bezel drifts very slowly. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-visual :global(.hero-core) {
+      animation: core-drill 1.6s var(--ease-out-expo) 0.25s both;
+    }
+    .bezel {
+      animation:
+        bezel-settle 2.2s var(--ease-out-expo) 0.2s both,
+        bezel-turn 160s linear 2.4s infinite;
+    }
+    .core-logo {
+      animation: emblem-land 1.2s var(--ease-out-expo) 0.45s both;
+    }
+  }
+  @keyframes core-drill {
+    from { clip-path: inset(0 0 100% 0); }
+    to   { clip-path: inset(0 0 0 0); }
+  }
+  @keyframes bezel-settle {
+    from { transform: rotate(-120deg) scale(0.92); opacity: 0; }
+    to   { transform: rotate(0) scale(1); opacity: 1; }
+  }
+  @keyframes emblem-land {
+    from { transform: scale(0.86) rotate(-8deg); opacity: 0; }
+    to   { transform: none; opacity: 1; }
+  }
   .core-logo {
     width: 100%;
     height: auto;
@@ -339,6 +366,18 @@ const chapterMarkers = snapshot.docs.map((doc) => {
   }
   /* tint basemap tiles toward the sandstone palette (markers are DOM, unaffected) */
   #map :global(.maplibregl-canvas) { filter: sepia(0.22) saturate(0.85) contrast(0.98); }
+  @media (prefers-reduced-motion: no-preference) {
+    #map :global(.marker-drop svg) {
+      transform-origin: 50% 100%;
+      animation: marker-drop 0.8s var(--ease-out-expo) both;
+      animation-delay: calc(var(--i, 0) * 45ms + 250ms);
+    }
+  }
+  @keyframes marker-drop {
+    from { transform: translateY(-28px) scale(0.6); opacity: 0; }
+    60%  { opacity: 1; }
+    to   { transform: none; opacity: 1; }
+  }
   #map :global(.maplibregl-popup-content) {
     font-family: var(--font-body);
     font-size: 0.9rem;
@@ -450,8 +489,15 @@ const chapterMarkers = snapshot.docs.map((doc) => {
     border: 1px solid var(--line);
     border-radius: var(--radius);
     padding: clamp(1.75rem, 3vw, 2.5rem) clamp(1.25rem, 2.5vw, 2rem) clamp(1.5rem, 3vw, 2rem) 3.5rem;
+    box-shadow: var(--shadow-sm);
+    transition: translate var(--dur-med) var(--ease-out-expo), box-shadow var(--dur-med) ease;
+  }
+  .journal-card:hover {
+    translate: 0 -4px;
     box-shadow: var(--shadow-md);
   }
+  .journal-card .quote-mark { transition: transform 0.6s var(--ease-out-expo), opacity 0.3s ease; }
+  .journal-card:hover .quote-mark { transform: translateY(-4px) rotate(-6deg); opacity: 0.22; }
 
   .quote-mark {
     position: absolute;
@@ -629,14 +675,18 @@ const chapterMarkers = snapshot.docs.map((doc) => {
 
     map.addControl(new NavigationControl({ showCompass: false }), "top-right");
 
-    chapters.forEach((chapter) => {
+    chapters.forEach((chapter, i) => {
       const popup = new Popup({ offset: 16 }).setHTML(
         `<strong>${chapter.name}</strong><br>${chapter.members} ${chapter.members === 1 ? "member" : "members"}`
       );
-      new Marker({ color: "#A4472A" })
+      const marker = new Marker({ color: "#A4472A" })
         .setLngLat([chapter.lng, chapter.lat])
         .setPopup(popup)
         .addTo(map);
+      // presentation only: staggered drop-in (animates the inner SVG, not the positioned element)
+      const el = marker.getElement();
+      el.classList.add("marker-drop");
+      el.style.setProperty("--i", String(i));
     });
   }
 

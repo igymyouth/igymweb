@@ -48,17 +48,18 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
 
     <nav aria-label="Primary" id="primary-nav" class="primary-nav">
       <ul class="nav-links">
-        {links.map((l) => {
+        {links.map((l, idx) => {
           const href = l.href.replace(/\/$/, "") || "/";
           const isCurrent = current === href;
 
           return (
-            <li>
+            <li style={`--i:${idx}`}>
               <a
                 href={l.href}
                 aria-current={isCurrent ? "page" : undefined}
               >
                 {l.label}
+                {isCurrent && <span class="nav-indicator" aria-hidden="true"></span>}
               </a>
             </li>
           );
@@ -110,6 +111,7 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
 
 <style>
   .site-nav {
+    view-transition-name: site-header;
     position: sticky;
     top: 0;
     z-index: 50;
@@ -232,8 +234,13 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
   .nav-links a[aria-current="page"] {
     color: var(--rust);
   }
-  .nav-links a[aria-current="page"]::after {
-    transform: scaleX(1);
+  .nav-links a[aria-current="page"]::after { display: none; }
+  .nav-indicator {
+    view-transition-name: nav-indicator;
+    position: absolute;
+    left: 0.6rem;
+    right: 0.6rem;
+    bottom: 0.3rem;
     height: 3px;
     background: linear-gradient(var(--rust) 0 2px, var(--ochre) 2px 3px);
   }
@@ -368,10 +375,30 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
       transform: translateY(-50%) scale(0);
     }
     .nav-links a:hover::after { transform: translateY(-50%) scale(0.6); }
-    .nav-links a[aria-current="page"]::after {
+    .nav-indicator {
+      left: auto;
+      right: 0.25rem;
+      bottom: auto;
+      top: 50%;
+      width: 8px;
       height: 8px;
+      border-radius: 50%;
       background: var(--rust);
-      transform: translateY(-50%) scale(1);
+      transform: translateY(-50%);
+    }
+
+    /* menu items cascade in when the panel opens */
+    @media (prefers-reduced-motion: no-preference) {
+      :global(.js) .site-nav.is-open .nav-links li {
+        animation: menu-in 0.5s var(--ease-out-expo) both;
+        animation-delay: calc(var(--i) * 40ms + 60ms);
+      }
+      :global(.js) .site-nav.is-open .partner-badge-mobile {
+        animation: menu-in 0.5s var(--ease-out-expo) 0.32s both;
+      }
+    }
+    @keyframes menu-in {
+      from { opacity: 0; transform: translateY(-10px); }
     }
 
     .partner-badge-mobile {

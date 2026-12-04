@@ -64,4 +64,19 @@ const valleys = [
   @media (prefers-reduced-motion: reduce) {
     .contours--draw path { animation: none; stroke-dashoffset: 0; }
   }
+
+  /* Scroll-linked parallax: the terrain drifts as its section passes
+     (progressive — only where scroll-driven animations exist) */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .contours {
+        animation: contour-drift linear both;
+        animation-timeline: view();
+      }
+    }
+  }
+  @keyframes contour-drift {
+    from { transform: translateY(-4%) scale(1.06); }
+    to   { transform: translateY(4%) scale(1.06); }
+  }
 </style>

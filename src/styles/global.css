@@ -76,6 +76,11 @@
   --shadow-lg: 0 24px 48px -18px rgba(27, 44, 54, 0.35);
 
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);   /* entrances */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);    /* page wipes */
+  --dur-fast: 0.2s;
+  --dur-med: 0.45s;
+  --dur-slow: 0.9s;
   --focus-ring: 0 0 0 3px var(--paper), 0 0 0 5px var(--rust);
 
   /* Paper grain — tiny inline SVG noise, tiled */
@@ -284,13 +289,17 @@ section { position: relative; }
   cursor: pointer;
   text-decoration: none;
   position: relative;
+  background-repeat: no-repeat;
+  background-position: left center;
+  background-size: 0% 100%;
   transition:
-    transform 0.2s var(--ease-out),
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease,
-    box-shadow 0.2s ease;
+    transform var(--dur-fast) var(--ease-out),
+    background-size var(--dur-med) var(--ease-out-expo),
+    border-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    box-shadow var(--dur-fast) ease;
 }
+.btn:hover { background-size: 100% 100%; }
 .btn::after {
   content: "→";
   font-family: var(--font-body);
@@ -305,25 +314,26 @@ section { position: relative; }
 button.btn[type="submit"]::after { content: "→"; }
 
 .btn-primary {
-  background: var(--rust);
+  background-color: var(--rust);
+  background-image: linear-gradient(var(--rust-dark), var(--rust-dark));
   color: var(--paper);
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15), 0 6px 16px -8px rgba(164, 71, 42, 0.7);
 }
-.btn-primary:hover { background: var(--rust-dark); }
+
 
 .btn-ghost {
-  background: transparent;
+  background-color: transparent;
+  background-image: linear-gradient(var(--ink), var(--ink));
   border-color: var(--line-strong);
   color: var(--ink);
 }
 .btn-ghost:hover {
-  background: var(--ink);
   border-color: var(--ink);
   color: var(--paper);
 }
 
-.dark .btn-ghost { color: var(--on-dark); border-color: rgba(234, 225, 200, 0.45); }
-.dark .btn-ghost:hover { background: var(--on-dark); border-color: var(--on-dark); color: var(--slate); }
+.dark .btn-ghost { color: var(--on-dark); border-color: rgba(234, 225, 200, 0.45); background-image: linear-gradient(var(--on-dark), var(--on-dark)); }
+.dark .btn-ghost:hover { border-color: var(--on-dark); color: var(--slate); }
 .dark .btn:focus-visible { box-shadow: 0 0 0 3px var(--slate), 0 0 0 5px var(--ochre-light); }
 
 /* =========================================================
@@ -405,8 +415,8 @@ button.btn[type="submit"]::after { content: "→"; }
 
 .js [data-reveal] {
   opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out);
+  transform: translateY(24px);
+  transition: opacity var(--dur-slow) var(--ease-out-expo), transform var(--dur-slow) var(--ease-out-expo);
   transition-delay: var(--reveal-delay, 0s);
 }
 .js [data-reveal].is-visible {
@@ -466,12 +476,109 @@ h1:empty, h2:empty, h3:empty { display: none; }
    ========================================================= */
 
 @view-transition { navigation: auto; }
-::view-transition-old(root) { animation: vt-out 0.25s ease both; }
-::view-transition-new(root) { animation: vt-in 0.4s var(--ease-out) both; }
-@keyframes vt-out { to { opacity: 0; } }
-@keyframes vt-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* The new page is uncovered by a jagged fault edge sweeping downward;
+   the old page sinks slightly beneath it. Header & gauge stay put. */
+::view-transition-old(root) {
+  animation: vt-sink 0.7s var(--ease-in-out) both;
+}
+::view-transition-new(root) {
+  animation: vt-fault-wipe 0.7s var(--ease-in-out) both;
+}
+@keyframes vt-sink {
+  to { opacity: 0.35; transform: translateY(-1.5%) scale(0.985); }
+}
+@keyframes vt-fault-wipe {
+  from {
+    clip-path: polygon(0 0, 100% 0, 100% -4%, 88% -1%, 76% -5%, 63% -2%, 50% -6%, 38% -2%, 26% -5%, 13% -1%, 0 -4%);
+  }
+  to {
+    clip-path: polygon(0 0, 100% 0, 100% 104%, 88% 107%, 76% 103%, 63% 106%, 50% 102%, 38% 106%, 26% 103%, 13% 107%, 0 104%);
+  }
+}
+/* active nav indicator glides from the old link to the new one */
+::view-transition-group(nav-indicator) {
+  animation-duration: 0.6s;
+  animation-timing-function: var(--ease-out-expo);
+}
+::view-transition-old(site-header),
+::view-transition-new(site-header) { animation: none; mix-blend-mode: normal; }
+
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none; }
+}
+
+/* =========================================================
+   Headline choreography — words rise from a mask
+   (words are wrapped by the Layout script; text is unchanged)
+   ========================================================= */
+
+.split-w {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  /* room for descenders and italic overhang inside the mask */
+  padding: 0 0.06em 0.14em 0.02em;
+  margin: 0 -0.06em -0.14em -0.02em;
+}
+.split-w > span { display: inline-block; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* hide until split, with a failsafe so text can never stay hidden */
+  .js :is(.page-intro, .hero-copy) h1:not(.is-split) {
+    visibility: hidden;
+    animation: split-failsafe 0s 1.2s forwards;
+  }
+  .split-w > span {
+    transform: translateY(108%) rotate(2deg);
+    animation: word-rise 1s var(--ease-out-expo) forwards;
+    animation-delay: calc(var(--wi, 0) * 55ms + 120ms);
+  }
+}
+/* supporting copy follows the headline, in order */
+@media (prefers-reduced-motion: no-preference) {
+  .js :is(.page-intro .lede, .hero-lede) {
+    animation: intro-follow 1.1s var(--ease-out-expo) 0.55s both;
+  }
+  .js .hero-actions {
+    animation: intro-follow 1.1s var(--ease-out-expo) 0.75s both;
+  }
+}
+@keyframes intro-follow {
+  from { opacity: 0; transform: translateY(18px); }
+}
+@keyframes split-failsafe { to { visibility: visible; } }
+@keyframes word-rise { to { transform: none; } }
+
+/* =========================================================
+   Specimen frames — "core extraction" reveal
+   ========================================================= */
+
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal].frame > img,
+  .js [data-reveal] .frame > img {
+    clip-path: inset(100% 0 0 0 round var(--radius));
+    transition: clip-path 1.3s var(--ease-out-expo) 0.1s;
+  }
+  .js .is-visible.frame > img,
+  .js .is-visible .frame > img {
+    clip-path: inset(0 0 0 0 round var(--radius));
+  }
+
+  /* registration marks snap into place */
+  .js [data-reveal].frame::before,
+  .js [data-reveal] .frame::before { transform: translate(-14px, -14px); opacity: 0; }
+  .js [data-reveal].frame::after,
+  .js [data-reveal] .frame::after { transform: translate(14px, 14px); opacity: 0; }
+  .js [data-reveal].frame::before, .js [data-reveal] .frame::before,
+  .js [data-reveal].frame::after, .js [data-reveal] .frame::after {
+    transition: transform 0.9s var(--ease-out-expo) 0.35s, opacity 0.4s ease 0.35s;
+  }
+  .js .is-visible.frame::before, .js .is-visible .frame::before,
+  .js .is-visible.frame::after, .js .is-visible .frame::after {
+    transform: none;
+    opacity: 1;
+  }
 }
 
 /* =========================================================
@@ -479,6 +586,7 @@ h1:empty, h2:empty, h3:empty { display: none; }
    ========================================================= */
 
 .depth-gauge {
+  view-transition-name: depth-gauge;
   position: fixed;
   right: clamp(10px, 1.2vw, 22px);
   top: 50%;

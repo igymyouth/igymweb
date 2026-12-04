@@ -79,6 +79,17 @@ const { images, class: className } = Astro.props;
     object-fit: cover;
   }
 
+  /* slow Ken Burns drift on the visible photo */
+  @media (prefers-reduced-motion: no-preference) {
+    .log-swiper :global(.swiper-slide-active) img {
+      animation: ken-burns 7s ease-out both;
+    }
+  }
+  @keyframes ken-burns {
+    from { transform: scale(1.1) translate(1.5%, 1%); }
+    to   { transform: scale(1) translate(0, 0); }
+  }
+
   .log-swiper :global(.swiper-pagination) { z-index: 2; bottom: 14px; }
   .log-swiper :global(.swiper-pagination-bullet) { transition: width 0.3s var(--ease-out), opacity 0.3s ease; border-radius: 4px; }
   .log-swiper :global(.swiper-pagination-bullet-active) { width: 22px; }

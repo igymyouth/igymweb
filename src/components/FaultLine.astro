@@ -39,6 +39,20 @@ const edge =
   }
   .fault-line--flip svg { transform: scaleX(-1); }
 
+  /* the seam "slips" along the fault as it scrolls past */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .seam, .seam-2 {
+        animation: fault-slip linear both;
+        animation-timeline: view();
+      }
+    }
+  }
+  @keyframes fault-slip {
+    from { translate: -14px -3px; }
+    to   { translate: 14px 1px; }
+  }
+
   .seam   { fill: color-mix(in srgb, var(--to) 55%, var(--ochre)); }
   .seam-2 { fill: color-mix(in srgb, var(--to) 70%, var(--rust)); }
   .body   { fill: var(--to); }
