@@ -19,6 +19,13 @@ import img6 from "../media/img6.jpeg"
 import img7 from "../media/img7.jpeg"
 import img8 from "../media/img8.jpeg"
 
+// Compass-bezel ticks for the hero emblem (decorative)
+const bezelTicks = Array.from({ length: 120 }, (_, i) => ({
+  a: i * 3,
+  major: i % 10 === 0,
+  cardinal: i % 30 === 0,
+}));
+
 const log = [
   { k: "Founded", v: "2023" },
   { k: "Launched", v: "August 2024" },
@@ -113,21 +120,35 @@ const chapterMarkers = snapshot.docs.map((doc) => {
   <div id="site-content">
     <!-- ============ HERO ============ -->
     <section class="hero">
-      <Contours opacity={0.07} />
+      <Contours opacity={0.08} animate />
       <div class="container hero-inner">
         <div class="hero-copy" data-reveal>
           <p class="eyebrow--nolinedash hero-eyebrow"> I-GYM — International Geoscience Youth Movement</p>
-          <h1>We're the Youth<br /> Leaders of Earth Science Education</h1>
+          <h1>We're the Youth<br /> Leaders of <span class="accent">Earth Science Education</span></h1>
           <p class="hero-lede">
             I-GYM program was launched during IESO 2024, and since then, we have been committed to driving meaningful change in the growth of Earth Science Education System (ESE) through inquiry based learning. We are proud to welcome many more passionate young leaders who share our vision of transforming the future of geosciences.
           </p>
           <div class="hero-actions">
-            <a href="/events" class="btn btn-ghost">See upcoming events</a>
+            <a href="/events" class="btn btn-primary">See upcoming events</a>
           </div>
         </div>
         <div class="hero-visual" data-reveal style="--reveal-delay: 120ms">
           <CoreSample class="hero-core" />
           <div class="core" role="img" aria-label="International Geoscience Youth Movement Logo">
+            <svg class="bezel" viewBox="-110 -110 220 220" aria-hidden="true" focusable="false">
+              <circle r="104" fill="none" stroke="currentColor" stroke-width="0.6" opacity="0.5" />
+              <circle r="92" fill="none" stroke="currentColor" stroke-width="0.4" opacity="0.35" stroke-dasharray="1 3" />
+              {bezelTicks.map((t) => (
+                <line
+                  x1="0" x2="0"
+                  y1={-104} y2={t.cardinal ? -94 : t.major ? -97 : -100.5}
+                  stroke-width={t.cardinal ? 1.4 : t.major ? 0.9 : 0.5}
+                  transform={`rotate(${t.a})`}
+                  stroke="currentColor"
+                />
+              ))}
+              <path d="M0,-109 L3.2,-103 L-3.2,-103 Z" fill="var(--rust)" />
+            </svg>
             <Image src={LOGO} alt="IGYM Logo" class="core-logo" width={760} loading="eager" fetchpriority="high" />
           </div>
         </div>
@@ -248,7 +269,11 @@ const chapterMarkers = snapshot.docs.map((doc) => {
     align-items: center;
   }
   .hero-eyebrow { margin-bottom: 1.5rem; }
-  .hero-copy h1 { max-width: 15ch; margin-bottom: 0.55em; }
+  .hero-copy h1 {
+    font-size: var(--step-6);
+    max-width: 13ch;
+    margin-bottom: 0.5em;
+  }
   .hero-lede {
     font-size: var(--step-1);
     line-height: 1.6;
@@ -266,7 +291,7 @@ const chapterMarkers = snapshot.docs.map((doc) => {
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: clamp(1rem, 3vw, 2rem);
+    gap: clamp(2.5rem, 5vw, 4.5rem);
   }
   .hero-visual :global(.hero-core) {
     height: clamp(260px, 30vw, 420px);
@@ -277,19 +302,23 @@ const chapterMarkers = snapshot.docs.map((doc) => {
     position: relative;
     flex: 1 1 0;
     min-width: 0;
-    max-width: 380px;
+    max-width: 340px;
     display: flex;
     justify-content: center;
     align-items: center;
   }
-  /* survey ring behind the emblem */
-  .core::before {
-    content: "";
+  /* compass bezel around the emblem, turning very slowly */
+  .bezel {
     position: absolute;
-    inset: -6%;
-    border-radius: 50%;
-    border: 1px dashed rgba(164, 71, 42, 0.35);
+    inset: -13%;
+    width: 126%;
+    height: 126%;
+    max-width: none;
+    color: var(--ink-muted);
+    animation: bezel-turn 140s linear infinite;
+    pointer-events: none;
   }
+  @keyframes bezel-turn { to { transform: rotate(360deg); } }
   .core-logo {
     width: 100%;
     height: auto;
@@ -308,6 +337,8 @@ const chapterMarkers = snapshot.docs.map((doc) => {
     background-color: color-mix(in srgb, var(--stone) 80%, var(--patina));
     background-image: var(--grain);
   }
+  /* tint basemap tiles toward the sandstone palette (markers are DOM, unaffected) */
+  #map :global(.maplibregl-canvas) { filter: sepia(0.22) saturate(0.85) contrast(0.98); }
   #map :global(.maplibregl-popup-content) {
     font-family: var(--font-body);
     font-size: 0.9rem;
@@ -384,7 +415,7 @@ const chapterMarkers = snapshot.docs.map((doc) => {
   /* ---------- Reflections ---------- */
   .reflections-wrapper {
     position: relative;
-    max-width: 920px;
+    max-width: 1280px;
     margin: 0 auto;
     padding: 0 4rem;
   }
@@ -418,7 +449,7 @@ const chapterMarkers = snapshot.docs.map((doc) => {
       repeating-linear-gradient(transparent 0 calc(1.9rem - 1px), rgba(38, 60, 73, 0.07) calc(1.9rem - 1px) 1.9rem);
     border: 1px solid var(--line);
     border-radius: var(--radius);
-    padding: clamp(2rem, 4.5vw, 3.25rem) clamp(1.5rem, 4.5vw, 3.25rem) clamp(1.75rem, 4vw, 2.5rem) clamp(3.25rem, 6vw, 4.5rem);
+    padding: clamp(1.75rem, 3vw, 2.5rem) clamp(1.25rem, 2.5vw, 2rem) clamp(1.5rem, 3vw, 2rem) 3.5rem;
     box-shadow: var(--shadow-md);
   }
 
@@ -439,7 +470,7 @@ const chapterMarkers = snapshot.docs.map((doc) => {
     position: relative;
     z-index: 1;
     font-family: var(--font-display);
-    font-size: var(--step-1);
+    font-size: clamp(1.1rem, 1rem + 0.35vw, 1.3rem);
     font-weight: 400;
     line-height: 1.55;
     color: var(--ink);
@@ -556,7 +587,12 @@ const chapterMarkers = snapshot.docs.map((doc) => {
     new Swiper('.reflections-swiper', {
       modules: [Navigation, Pagination, Autoplay, A11y],
       loop: true,
-      spaceBetween: 40,
+      spaceBetween: 24,
+      slidesPerView: 1,
+      breakpoints: {
+        900: { slidesPerView: 2, spaceBetween: 28 },
+        1240: { slidesPerView: 3, spaceBetween: 28 },
+      },
       speed: 650,
       autoHeight: false,
       autoplay: reduceMotion ? false : { delay: 8000, disableOnInteraction: false, pauseOnMouseEnter: true },
