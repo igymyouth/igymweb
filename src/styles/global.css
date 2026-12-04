@@ -305,10 +305,11 @@ button.btn[type="submit"]::after { content: "→"; }
 }
 
 .card--lift {
-  transition: transform 0.3s var(--ease-out), box-shadow 0.3s ease, border-color 0.3s ease;
+  /* uses `translate` (not transform) so it composes with scroll-reveal */
+  transition: translate 0.3s var(--ease-out), box-shadow 0.3s ease, border-color 0.3s ease;
 }
 .card--lift:hover {
-  transform: translateY(-3px);
+  translate: 0 -3px;
   box-shadow: var(--shadow-md);
   border-color: var(--line-strong);
 }
