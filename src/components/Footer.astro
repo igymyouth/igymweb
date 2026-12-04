@@ -1,25 +1,34 @@
 ---
-import IGEO_LOGO from "../media/igeo-logo.jpeg"; // Ensure path matches your setup
+import { Image } from "astro:assets";
+import Contours from "./Contours.astro";
+import IGEO_LOGO from "../media/igeo-logo.jpeg";
 
 const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer dark">
+  <!-- stratigraphic band: the bottom of the core -->
+  <div class="footer-strata" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <Contours stroke="var(--on-dark)" opacity={0.05} />
+
   <div class="container footer-inner">
     <div class="footer-col brand-col">
       <p class="footer-brand">I-GYM</p>
       <p class="footer-desc">International Geoscience Youth Movement — a global network of student chapters mapping, measuring, and speaking up for the planet.</p>
     </div>
 
-    <div class="footer-col">
-      <p class="footer-heading">Explore</p>
+    <nav class="footer-col" aria-labelledby="footer-explore">
+      <p class="footer-heading" id="footer-explore">Explore</p>
       <ul>
         <li><a href="/about">About us</a></li>
         <li><a href="/youth-leaders">Youth Leaders</a></li>
         <li><a href="/events">Events</a></li>
         <li><a href="/get-involved">Get Involved</a></li>
       </ul>
-    </div>
+    </nav>
 
     <div class="footer-col">
       <p class="footer-heading">Connect</p>
@@ -33,17 +42,19 @@ const year = new Date().getFullYear();
     <!-- Supported By / IGEO Column -->
     <div class="footer-col partner-col">
       <p class="footer-heading">Supported By</p>
-      <a 
-        href="https://www.igeoscied.org/" 
-        target="_blank" 
-        rel="noopener noreferrer" 
+      <a
+        href="https://www.igeoscied.org/"
+        target="_blank"
+        rel="noopener noreferrer"
         class="footer-partner-link"
         aria-label="Supported by International GeoScience Education Organisation"
       >
-        <img 
-          src={IGEO_LOGO.src} 
-          alt="International GeoScience Education Organisation Logo" 
-          class="footer-partner-logo" 
+        <Image
+          src={IGEO_LOGO}
+          alt="International GeoScience Education Organisation Logo"
+          class="footer-partner-logo"
+          width={260}
+          loading="lazy"
         />
       </a>
     </div>
@@ -56,37 +67,60 @@ const year = new Date().getFullYear();
 
 <style>
   .site-footer {
-    background: var(--slate-2);
-    padding-top: 3.5rem;
+    position: relative;
+    overflow: hidden;
+    background-color: var(--slate-2);
+    padding-top: 0;
   }
-  
-  .footer-inner {
+
+  .footer-strata {
     display: grid;
-    grid-template-columns: 1.6fr 1fr 1fr 1fr;
-    gap: 2rem;
-    padding-bottom: 2.5rem;
+    grid-template-columns: 3fr 1fr 2fr 5fr 1.5fr;
+    height: 6px;
+  }
+  .footer-strata span:nth-child(1) { background: var(--rust); }
+  .footer-strata span:nth-child(2) { background: var(--ochre); }
+  .footer-strata span:nth-child(3) { background: var(--patina); }
+  .footer-strata span:nth-child(4) { background: var(--slate); }
+  .footer-strata span:nth-child(5) { background: var(--rust-dark); }
+
+  .footer-inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1.7fr 1fr 1.2fr 1fr;
+    gap: var(--space-l);
+    padding-top: var(--space-xl);
+    padding-bottom: var(--space-l);
     border-bottom: 1px solid var(--line-dark);
   }
 
   .footer-brand {
     font-family: var(--font-display);
-    font-size: 1.5rem;
-    font-weight: 600;
-    margin: 0 0 0.75rem;
+    font-size: var(--step-3);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    color: var(--on-dark);
+    margin: 0 0 1rem;
   }
 
-  .footer-desc { 
-    max-width: 34ch; 
-    font-size: 0.92rem; 
+  .footer-desc {
+    max-width: 36ch;
+    font-size: 0.95rem;
+    line-height: 1.6;
   }
 
   .footer-heading {
     font-family: var(--font-mono);
+    font-weight: 500;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
-    font-size: 0.75rem;
-    color: var(--ochre);
-    margin: 0 0 1rem;
+    letter-spacing: 0.14em;
+    font-size: 0.72rem;
+    color: var(--ochre-light);
+    margin: 0 0 1.1rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--line-dark);
   }
 
   .footer-col ul {
@@ -95,57 +129,63 @@ const year = new Date().getFullYear();
     margin: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.65rem;
+    gap: 0.35rem;
   }
 
   .footer-col a {
+    display: inline-block;
+    padding-block: 0.3rem;
     text-decoration: none;
-    color: rgba(234, 225, 200, 0.78);
-    font-size: 0.92rem;
+    color: var(--on-dark-soft);
+    font-size: 0.95rem;
+    overflow-wrap: anywhere;
+    background: linear-gradient(var(--ochre-light), var(--ochre-light)) left bottom / 0 1px no-repeat;
+    transition: color 0.2s ease, background-size 0.3s var(--ease-out);
+  }
+  .footer-col a:hover {
+    color: var(--on-dark);
+    background-size: 100% 1px;
   }
 
-  .footer-col a:hover { 
-    color: var(--stone); 
-  }
-
-  /* Partner Column Specific Styles */
   .footer-partner-link {
     display: inline-block;
-    transition: opacity 0.2s ease;
+    padding: 0 !important;
+    background: none !important;
+    border-radius: var(--radius);
+    transition: transform 0.3s var(--ease-out);
   }
-
-  .footer-partner-link:hover {
-    opacity: 0.8;
-  }
+  .footer-partner-link:hover { transform: translateY(-2px); }
 
   .footer-partner-logo {
-    height: 52px;
+    height: 64px;
     width: auto;
     object-fit: contain;
-    background: rgba(255, 255, 255, 0.95); /* Lightweight backing for visibility on dark theme */
-    padding: 0.35rem 0.6rem;
-    border-radius: 4px;
-    display: block;
+    background: #fff;
+    padding: 0.4rem 0.7rem;
+    border-radius: var(--radius);
+    box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.6);
   }
 
   .footer-bottom {
-    padding-block: 1.25rem;
+    position: relative;
+    z-index: 1;
+    padding-block: 1.4rem;
   }
-
   .footer-bottom p {
     font-family: var(--font-mono);
-    font-size: 0.72rem;
-    color: rgba(234, 225, 200, 0.55);
+    font-size: 0.74rem;
+    letter-spacing: 0.02em;
+    line-height: 1.6;
+    color: var(--on-dark-soft);
     margin: 0;
+    max-width: none;
   }
 
-  @media (max-width: 780px) {
-    .footer-inner { 
-      grid-template-columns: 1fr 1fr; 
-    }
-
-    .brand-col {
-      grid-column: 1 / -1; /* Spans full width on mobile top */
-    }
+  @media (max-width: 900px) {
+    .footer-inner { grid-template-columns: 1fr 1fr; }
+    .brand-col { grid-column: 1 / -1; }
+  }
+  @media (max-width: 480px) {
+    .footer-inner { grid-template-columns: 1fr; }
   }
 </style>

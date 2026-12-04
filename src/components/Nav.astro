@@ -1,4 +1,8 @@
 ---
+import { Image } from "astro:assets";
+import LOGO from "../media/logo.png";
+import IGEO_LOGO from "../media/igeo-logo.png";
+
 const links = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About us" },
@@ -8,19 +12,19 @@ const links = [
   { href: "/get-involved", label: "Get Involved" },
 ];
 
-import LOGO from "../media/logo.png";
-import IGEO_LOGO from "../media/igeo-logo.png";
-
 const current = Astro.url.pathname.replace(/\/$/, "") || "/";
 ---
 
-<header class="site-nav">
-  <div class="container nav-inner">
+<header class="site-nav" data-nav>
+  <div class="nav-inner">
     <a href="/" class="brand" aria-label="International Geoscience Youth Movement">
-      <img
-        src={LOGO.src}
+      <Image
+        src={LOGO}
         alt="IGYM Logo"
         class="brand-logo"
+        height={112}
+        loading="eager"
+        decoding="async"
       />
 
       <span class="brand-text">
@@ -31,13 +35,18 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
       </span>
     </a>
 
-    <input type="checkbox" id="nav-toggle" class="nav-toggle-input" />
+    <button
+      type="button"
+      class="nav-toggle"
+      aria-label="Toggle menu"
+      aria-expanded="false"
+      aria-controls="primary-nav"
+      data-nav-toggle
+    >
+      <span class="nav-toggle-bars" aria-hidden="true"></span>
+    </button>
 
-    <label for="nav-toggle" class="nav-toggle" aria-label="Toggle menu">
-      <span></span>
-    </label>
-
-    <nav aria-label="Primary">
+    <nav aria-label="Primary" id="primary-nav" class="primary-nav">
       <ul class="nav-links">
         {links.map((l) => {
           const href = l.href.replace(/\/$/, "") || "/";
@@ -59,17 +68,19 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
       <!-- Mobile IGEO Badge -->
       <div class="partner-badge partner-badge-mobile">
         <span class="partner-label">Supported by</span>
-        <a 
-          href="https://www.igeoscied.org/" 
-          target="_blank" 
-          rel="noopener noreferrer" 
+        <a
+          href="https://www.igeoscied.org/"
+          target="_blank"
+          rel="noopener noreferrer"
           class="partner-link"
           aria-label="Supported by International GeoScience Education Organisation"
         >
-          <img 
-            src={IGEO_LOGO.src} 
-            alt="International GeoScience Education Organisation Logo" 
-            class="partner-logo-xl" 
+          <Image
+            src={IGEO_LOGO}
+            alt="International GeoScience Education Organisation Logo"
+            class="partner-logo-xl"
+            width={160}
+            loading="lazy"
           />
         </a>
       </div>
@@ -78,17 +89,19 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
     <!-- Desktop IGEO Badge -->
     <div class="partner-badge partner-badge-desktop">
       <span class="partner-label">Supported by</span>
-      <a 
-        href="https://www.igeoscied.org/" 
-        target="_blank" 
-        rel="noopener noreferrer" 
+      <a
+        href="https://www.igeoscied.org/"
+        target="_blank"
+        rel="noopener noreferrer"
         class="partner-link"
         aria-label="Supported by International GeoScience Education Organisation"
       >
-        <img 
-          src={IGEO_LOGO.src} 
-          alt="International GeoScience Education Organisation Logo" 
-          class="partner-logo-xl" 
+        <Image
+          src={IGEO_LOGO}
+          alt="International GeoScience Education Organisation Logo"
+          class="partner-logo-xl"
+          width={200}
+          loading="eager"
         />
       </a>
     </div>
@@ -100,10 +113,26 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
     position: sticky;
     top: 0;
     z-index: 50;
-    background: rgba(234, 225, 200, 0.95);
-    backdrop-filter: blur(6px);
-    border-bottom: 1px solid var(--line);
     width: 100%;
+    background: rgba(234, 225, 200, 0.9);
+    -webkit-backdrop-filter: saturate(1.2) blur(10px);
+    backdrop-filter: saturate(1.2) blur(10px);
+    border-bottom: 1px solid var(--line);
+    transition: box-shadow 0.3s ease, background-color 0.3s ease;
+  }
+  /* thin strata rule along the very top */
+  .site-nav::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: linear-gradient(90deg,
+      var(--rust) 0 18%, var(--ochre) 18% 34%, var(--patina) 34% 52%,
+      var(--slate) 52% 70%, var(--rust-dark) 70% 82%, var(--ochre) 82% 100%);
+  }
+  .site-nav.is-scrolled {
+    background: rgba(247, 242, 228, 0.94);
+    box-shadow: 0 8px 24px -16px rgba(27, 44, 54, 0.45);
   }
 
   .nav-inner {
@@ -111,12 +140,13 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-block: 0.8rem; /* Balanced, comfortable padding */
-    max-width: 1400px;
+    gap: 1.5rem;
+    max-width: 1440px;
     margin: 0 auto;
-    padding-inline: 2rem;
+    padding: 0.7rem var(--gutter) 0.6rem;
   }
 
+  /* ---------- Brand ---------- */
   .brand {
     display: flex;
     align-items: center;
@@ -124,202 +154,280 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
     text-decoration: none;
     color: var(--ink);
     flex-shrink: 0;
+    border-radius: var(--radius);
   }
-
   .brand-logo {
-    height: 52px;
-    width: auto;
+    height: 56px;
+    width: 56px;
     object-fit: contain;
     flex-shrink: 0;
-    display: block;
+    transition: transform 0.4s var(--ease-out);
   }
+  .brand:hover .brand-logo { transform: rotate(-6deg); }
 
   .brand-text {
     font-family: var(--font-display);
-    font-weight: 600;
-    font-size: 1.2rem;
+    font-weight: 700;
+    font-size: 1.3rem;
+    letter-spacing: -0.01em;
     line-height: 1.1;
     display: flex;
     flex-direction: column;
+    gap: 0.2rem;
   }
-
   .brand-sub {
     font-family: var(--font-mono);
-    font-size: 0.58rem;
-    letter-spacing: 0.04em;
+    font-size: 0.6rem;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--ink-soft);
-    font-weight: 400;
+    color: var(--ink-muted);
+    font-weight: 500;
+    max-width: 20ch;
+    line-height: 1.35;
   }
+
+  /* ---------- Links ---------- */
+  .primary-nav { margin-left: auto; }
 
   .nav-links {
     list-style: none;
     display: flex;
-    gap: 2rem;
+    align-items: center;
+    gap: clamp(0.25rem, 1vw, 0.75rem);
     margin: 0;
     padding: 0;
     font-family: var(--font-mono);
-    font-size: 0.85rem;
+    font-size: 0.78rem;
+    font-weight: 500;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.08em;
   }
 
   .nav-links a {
+    position: relative;
+    display: block;
+    padding: 0.7rem 0.6rem;
     text-decoration: none;
     color: var(--ink-soft);
-    padding-bottom: 4px;
-    border-bottom: 2px solid transparent;
-    transition: color 0.15s ease, border-color 0.15s ease;
+    white-space: nowrap;
+    border-radius: var(--radius);
+    transition: color 0.2s ease, background-color 0.2s ease;
   }
+  /* "core marker" underline — grows from centre */
+  .nav-links a::after {
+    content: "";
+    position: absolute;
+    left: 0.6rem;
+    right: 0.6rem;
+    bottom: 0.3rem;
+    height: 2px;
+    background: var(--rust);
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 0.25s var(--ease-out);
+  }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-links a:hover::after { transform: scaleX(0.5); }
 
-  .nav-links a:hover,
   .nav-links a[aria-current="page"] {
     color: var(--rust);
-    border-color: var(--rust);
+  }
+  .nav-links a[aria-current="page"]::after {
+    transform: scaleX(1);
+    height: 3px;
+    background: linear-gradient(var(--rust) 0 2px, var(--ochre) 2px 3px);
   }
 
-  /* Partner Badge Layout */
+  /* ---------- Partner badge ---------- */
   .partner-badge {
     display: flex;
     align-items: center;
-    gap: 0.85rem;
+    gap: 0.6rem;
     flex-shrink: 0;
   }
-
   .partner-badge-desktop {
-    padding-left: 1.5rem;
+    padding-left: 1.25rem;
     border-left: 1px solid var(--line);
   }
-
-  .partner-badge-mobile {
-    display: none;
-  }
+  .partner-badge-mobile { display: none; }
 
   .partner-label {
     font-family: var(--font-mono);
     font-size: 0.62rem;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--ink-soft);
-    line-height: 1.2;
-    white-space: nowrap;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    line-height: 1.25;
+    max-width: 9ch;
   }
-
   .partner-link {
     display: flex;
     align-items: center;
-    transition: opacity 0.2s ease;
+    border-radius: var(--radius);
+    transition: opacity 0.2s ease, transform 0.3s var(--ease-out);
   }
+  .partner-link:hover { opacity: 0.85; }
 
-  .partner-link:hover {
-    opacity: 0.85;
-  }
-
-  /* Retains large logo scale (100px) with balanced vertical pulling */
+  /* IGEO artwork carries its own whitespace, so pull it into the bar */
   .partner-logo-xl {
-    height: 100px;
-    width: auto;
+    height: 92px;
+    width: 92px;
     object-fit: contain;
-    display: block;
-    margin-block: -20px;
+    margin-block: -18px;
   }
 
-  .nav-toggle-input {
-    display: none;
-  }
-
+  /* ---------- Toggle ---------- */
   .nav-toggle {
     display: none;
-    width: 28px;
-    height: 22px;
     position: relative;
+    width: 48px;
+    height: 48px;
+    margin-right: -0.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--ink);
     cursor: pointer;
   }
-
-  .nav-toggle span,
-  .nav-toggle span::before,
-  .nav-toggle span::after {
+  .nav-toggle-bars,
+  .nav-toggle-bars::before,
+  .nav-toggle-bars::after {
     content: "";
     position: absolute;
-    left: 0;
-    width: 100%;
+    left: 12px;
+    width: 24px;
     height: 2px;
-    background: var(--ink);
-    transition: transform 0.2s ease;
+    background: currentColor;
+    transition: transform 0.25s var(--ease-out), opacity 0.2s ease, top 0.25s var(--ease-out);
   }
+  .nav-toggle-bars { top: 23px; }
+  .nav-toggle-bars::before { left: 0; top: -7px; }
+  .nav-toggle-bars::after { left: 0; top: 7px; width: 16px; }
 
-  .nav-toggle span {
-    top: 10px;
-  }
+  .nav-toggle[aria-expanded="true"] .nav-toggle-bars { background: transparent; }
+  .nav-toggle[aria-expanded="true"] .nav-toggle-bars::before { top: 0; transform: rotate(45deg); }
+  .nav-toggle[aria-expanded="true"] .nav-toggle-bars::after { top: 0; width: 24px; transform: rotate(-45deg); }
 
-  .nav-toggle span::before {
-    top: -8px;
-  }
+  /* ---------- Tablet & mobile ---------- */
+  @media (max-width: 1100px) {
+    .partner-badge-desktop { display: none; }
+    .brand-logo { height: 46px; width: 46px; }
+    .brand-sub { display: none; }
+    .nav-toggle { display: block; }
 
-  .nav-toggle span::after {
-    top: 8px;
-  }
-
-  @media (max-width: 1024px) {
-    .partner-badge-desktop {
-      display: none;
-    }
-
-    .partner-badge-mobile {
-      display: flex;
-      padding: 1rem 1.25rem;
-      border-top: 1px solid var(--line);
-      margin-top: 0.5rem;
-      background: rgba(0, 0, 0, 0.02);
-    }
-
-    .partner-logo-xl {
-      height: 70px;
-      margin-block: 0;
-    }
-
-    .nav-inner {
-      padding-block: 0.7rem;
-    }
-
-    .brand-logo {
-      height: 44px;
-    }
-
-    .brand-sub {
-      display: none;
-    }
-
-    .nav-toggle {
-      display: block;
-    }
-
-    nav[aria-label="Primary"] {
+    .primary-nav {
       position: absolute;
       top: 100%;
       left: 0;
       right: 0;
+      margin: 0;
       background: var(--paper);
       border-bottom: 1px solid var(--line);
-      max-height: 0;
-      overflow: hidden;
-      transition: max-height 0.25s ease;
+      box-shadow: 0 24px 40px -24px rgba(27, 44, 54, 0.45);
+      max-height: calc(100dvh - 70px);
+      overflow-y: auto;
+    }
+
+    /* Collapsed only when JS can open it again */
+    :global(.js) .primary-nav {
+      visibility: hidden;
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: opacity 0.22s ease, transform 0.22s var(--ease-out), visibility 0s linear 0.22s;
+    }
+    :global(.js) .site-nav.is-open .primary-nav {
+      visibility: visible;
+      opacity: 1;
+      transform: none;
+      transition: opacity 0.22s ease, transform 0.22s var(--ease-out), visibility 0s;
     }
 
     .nav-links {
       flex-direction: column;
+      align-items: stretch;
       gap: 0;
-      padding: 0.5rem 0;
+      padding: 0.5rem var(--gutter);
+      font-size: 0.9rem;
+    }
+    .nav-links li + li { border-top: 1px solid var(--line); }
+    .nav-links a {
+      padding: 1rem 0.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-links a::after {
+      left: auto;
+      right: 0.25rem;
+      bottom: auto;
+      top: 50%;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      transform: translateY(-50%) scale(0);
+    }
+    .nav-links a:hover::after { transform: translateY(-50%) scale(0.6); }
+    .nav-links a[aria-current="page"]::after {
+      height: 8px;
+      background: var(--rust);
+      transform: translateY(-50%) scale(1);
     }
 
-    .nav-links li a {
-      display: block;
-      padding: 0.85rem 1.25rem;
-      border-bottom: 1px solid var(--line);
+    .partner-badge-mobile {
+      display: flex;
+      padding: 1rem var(--gutter) 1.25rem;
+      border-top: 1px solid var(--line);
+      background: var(--stone);
     }
-
-    .nav-toggle-input:checked ~ nav[aria-label="Primary"] {
-      max-height: 600px;
+    .partner-badge-mobile .partner-label { max-width: none; }
+    .partner-badge-mobile .partner-logo-xl {
+      height: 72px;
+      width: 72px;
+      margin-block: -8px;
     }
   }
 </style>
+
+<script>
+  const header = document.querySelector<HTMLElement>("[data-nav]");
+  const toggle = document.querySelector<HTMLButtonElement>("[data-nav-toggle]");
+  const panel = document.getElementById("primary-nav");
+
+  if (header && toggle && panel) {
+    const setOpen = (open: boolean) => {
+      header.classList.toggle("is-open", open);
+      toggle.setAttribute("aria-expanded", String(open));
+    };
+
+    toggle.addEventListener("click", () => {
+      setOpen(toggle.getAttribute("aria-expanded") !== "true");
+    });
+
+    // Escape closes and returns focus to the toggle
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && header.classList.contains("is-open")) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+
+    // Close when clicking outside, or when following a link
+    document.addEventListener("click", (e) => {
+      if (header.classList.contains("is-open") && !header.contains(e.target as Node)) setOpen(false);
+    });
+    panel.addEventListener("click", (e) => {
+      if ((e.target as HTMLElement).closest("a")) setOpen(false);
+    });
+
+    // Reset when resizing up to desktop
+    window.matchMedia("(min-width: 1101px)").addEventListener("change", (mq) => {
+      if (mq.matches) setOpen(false);
+    });
+
+    // Condensed shadow once the page scrolls
+    const onScroll = () => header.classList.toggle("is-scrolled", window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+  }
+</script>
