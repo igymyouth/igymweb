@@ -22,11 +22,11 @@ const totalMembers = chapters.reduce((sum, c) => sum + c.members.length, 0);
 ---
 
 <Layout title="Youth Leaders" description="Meet the students coordinating I-GYM chapters around the world.">
-  <section class="intro">
-    <Contours opacity={0.06} />
+  <section class="intro page-intro">
+    <Contours opacity={0.07} animate />
     <div class="container intro-inner" data-reveal>
       <p class="eyebrow">Youth Leaders</p>
-      <h1>Run by students, chapter by chapter.</h1>
+      <h1>Run by students, <span class="accent">chapter by chapter.</span></h1>
       <p class="lede">
         I-GYM is coordinated entirely by its own members. {totalMembers} students across {chapters.length}
         chapters and countries keep the movement running — here's who's involved right now.
@@ -86,14 +86,6 @@ const totalMembers = chapters.reduce((sum, c) => sum + c.members.length, 0);
 </Layout>
 
 <style>
-  /* ---------- Intro ---------- */
-  .intro {
-    padding-block: clamp(3rem, 7vw, 6rem) clamp(3.5rem, 8vw, 6.5rem);
-    overflow: hidden;
-  }
-  .intro-inner { position: relative; z-index: 1; }
-  .intro-inner h1 { max-width: 15ch; }
-
   /* ---------- Chapter cards: specimen labels ---------- */
   .chapter-grid {
     display: grid;

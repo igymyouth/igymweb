@@ -20,11 +20,11 @@ const typeColor: Record<string, string> = {
 };
 ---
 <Layout title="Events" description="IGYM's calendar of mapping camps, olympiad selection trials, workshops, and the annual assembly.">
-  <section class="intro">
-    <Contours opacity={0.06} />
+  <section class="intro page-intro">
+    <Contours opacity={0.07} animate />
     <div class="container intro-inner" data-reveal>
       <p class="eyebrow">Events</p>
-      <h1>Next on the calendar.</h1>
+      <h1>Next on the <span class="accent">calendar.</span></h1>
       <p class="lede">
        Explore workshops, outreach programs, field excursions, webinars, chapter activities, expert talks, and international collaborations that bring young Earth scientists together to learn, lead, and inspire change.
       </p>
@@ -120,13 +120,6 @@ const typeColor: Record<string, string> = {
 </Layout>
 
 <style>
-  /* ---------- Intro ---------- */
-  .intro {
-    padding-block: clamp(3rem, 7vw, 6rem) clamp(3.5rem, 8vw, 6.5rem);
-    overflow: hidden;
-  }
-  .intro-inner { position: relative; z-index: 1; }
-
   /* ---------- Upcoming: empty state as a field note ---------- */
   .empty-state {
     position: relative;

@@ -23,10 +23,10 @@ const values = [
 ---
 <Layout title="About us" description="IGYM's mission, history, and structure — a student-led movement built by IGEO olympiad alumni since 2016.">
   <section class="intro page-intro">
-    <Contours opacity={0.06} />
+    <Contours opacity={0.07} animate />
     <div class="container intro-inner" data-reveal>
       <p class="eyebrow">About IGYM</p>
-      <h1>Grounded in Science and Driven by Youth.</h1>
+      <h1>Grounded in Science and <span class="accent">Driven by Youth.</span></h1>
       <p class="lede">
        The International Geoscience Education Organisation (IGEO), the global organization that hosts the International Earth Science Olympiad (IESO), also leads several flagship initiatives aimed at strengthening Earth Science education worldwide. One of its key initiatives is the International Geoscience Youth Movement (I-GYM), a global program that inspires and empowers young geoscience enthusiasts through inquiry-based, experiential learning. By promoting hands-on scientific exploration, collaboration, and innovation, I-GYM nurtures the next generation of Earth Scientists and Environmental Leaders across the world.
       </p>
@@ -75,19 +75,6 @@ Stay connected with the latest from IGYM. Discover inspiring stories from our me
 </Layout>
 
 <style>
-  /* ---------- Intro ---------- */
-  .intro {
-    padding-block: clamp(3rem, 7vw, 6rem) clamp(3.5rem, 8vw, 6.5rem);
-    overflow: hidden;
-  }
-  .intro-inner { position: relative; z-index: 1; }
-  .intro-inner h1 { max-width: 16ch; }
-  .intro-inner .lede {
-    max-width: var(--measure);
-    padding-left: var(--space-m);
-    border-left: 3px solid var(--rust);
-  }
-
   /* ---------- Split (copy + framed photo) ---------- */
   .split {
     display: grid;

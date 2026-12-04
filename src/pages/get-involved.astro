@@ -35,12 +35,12 @@ const paths = [
 ];
 ---
 <Layout title="Get Involved" description="Join or start an I-GYM chapter, volunteer as a regional coordinator, or partner with the movement.">
-  <section class="intro">
-    <Contours opacity={0.06} />
+  <section class="intro page-intro">
+    <Contours opacity={0.07} animate />
     <div class="container intro-inner" data-reveal>
      <p class="eyebrow">Join I-GYM</p>
 
-<h1>Take the first step.</h1>
+<h1>Take the <span class="accent">first step.</span></h1>
 
 <p class="lede">
   Whether you're a student, educator, or Earth enthusiast, there's a place for you at I-GYM.
@@ -208,38 +208,6 @@ const paths = [
 </Layout>
 
 <style>
-  /* ---------- Intro ---------- */
-  .intro {
-    padding-block: clamp(3rem, 7vw, 6rem) clamp(3.5rem, 8vw, 6.5rem);
-    overflow: hidden;
-  }
-  .intro-inner { position: relative; z-index: 1; }
-
-  /* Path cards (section currently not rendered) */
-  .paths { padding-block: var(--section-pad); }
-  .path-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--space-m);
-  }
-  .path-card { position: relative; }
-  .path-id {
-    font-family: var(--font-mono);
-    font-size: var(--step--1);
-    color: var(--ochre-ink);
-    display: block;
-    margin-bottom: 0.75rem;
-  }
-  .path-who {
-    font-family: var(--font-mono);
-    font-size: var(--step--1);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--rust);
-    margin-bottom: 0.75rem;
-  }
-  .path-card .btn { margin-top: 0.5rem; }
-
   /* ---------- Signup ---------- */
   .signup-inner {
     display: grid;
