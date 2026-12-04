@@ -1,5 +1,7 @@
 ---
+import { Image } from "astro:assets";
 import Layout from "../layouts/Layout.astro";
+import Contours from "../components/Contours.astro";
 import FaultLine from "../components/FaultLine.astro";
 
 import mentor1 from "../media/mentor1.jpeg";
@@ -17,7 +19,8 @@ import mentor3 from "../media/mentor1.jpeg";
        ========================= -->
 
   <section class="intro">
-    <div class="container intro-inner">
+    <Contours opacity={0.06} />
+    <div class="container intro-inner" data-reveal>
 
       <p class="eyebrow">Our Mentors</p>
 
@@ -44,7 +47,7 @@ import mentor3 from "../media/mentor1.jpeg";
   <section class="mentor">
     <div class="container mentor-container">
 
-      <div class="mentor-heading">
+      <div class="mentor-heading" data-reveal>
         <p class="eyebrow">Mentor</p>
 
         <h2>Prof. Nir Orion</h2>
@@ -57,14 +60,18 @@ import mentor3 from "../media/mentor1.jpeg";
 
       <div class="mentor-bio-layout">
 
-        <div class="mentor-photo">
-          <img
-            src={mentor1.src}
-            alt="Prof. Nir Orion"
-          />
+        <div class="mentor-photo" data-reveal>
+          <figure class="frame">
+            <Image
+              src={mentor1}
+              alt="Prof. Nir Orion"
+              widths={[480, 800, 1000]}
+              sizes="(max-width: 850px) 92vw, 500px"
+            />
+          </figure>
         </div>
 
-        <div class="mentor-bio">
+        <div class="mentor-bio" data-reveal>
 
           <p>
             Prof. Nir Orion is a Full Professor in the Department of Science Teaching at the Weizmann Institute of Science and founder of its Earth and Environmental Sciences Education Group. He holds a BSc in Earth Sciences from the Hebrew University of Jerusalem and MSc and PhD degrees from the Weizmann Institute of Science.
@@ -95,7 +102,7 @@ import mentor3 from "../media/mentor1.jpeg";
 <section class="mentor mentor-alt mentor-reverse">
   <div class="container mentor-container">
 
-    <div class="mentor-heading">
+    <div class="mentor-heading" data-reveal>
       <p class="eyebrow">Mentor</p>
 
       <h2>Prof. R. Shankar</h2>
@@ -107,14 +114,18 @@ import mentor3 from "../media/mentor1.jpeg";
 
     <div class="mentor-bio-layout">
 
-      <div class="mentor-photo">
-        <img
-          src={mentor2.src}
-          alt="Prof. R. Shankar"
-        />
+      <div class="mentor-photo" data-reveal>
+        <figure class="frame">
+          <Image
+            src={mentor2}
+            alt="Prof. R. Shankar"
+            widths={[480, 800, 1000]}
+            sizes="(max-width: 850px) 92vw, 500px"
+          />
+        </figure>
       </div>
 
-      <div class="mentor-bio">
+      <div class="mentor-bio" data-reveal>
 
         <p>
           Prof. R. Shankar hails from Chitradurga, southern India, and
@@ -172,7 +183,7 @@ import mentor3 from "../media/mentor1.jpeg";
   <!-- <section class="mentor">
     <div class="container mentor-container">
 
-      <div class="mentor-heading">
+      <div class="mentor-heading" data-reveal>
         <p class="eyebrow">Mentor</p>
 
         <h2>Mentor Name</h2>
@@ -227,7 +238,7 @@ import mentor3 from "../media/mentor1.jpeg";
        ========================= -->
 
   <section class="closing">
-    <div class="container closing-inner">
+    <div class="container closing-inner" data-reveal>
 
       <p class="eyebrow">Learning beyond the classroom</p>
 
@@ -245,293 +256,124 @@ import mentor3 from "../media/mentor1.jpeg";
 
 
 <style>
-
-  /* =========================
-     HERO
-     ========================= */
-
+  /* ---------- Intro ---------- */
   .intro {
-    padding-block: clamp(4rem, 8vw, 7rem);
+    padding-block: clamp(3rem, 7vw, 6rem) clamp(3.5rem, 8vw, 6.5rem);
+    overflow: hidden;
   }
-
-  .intro-inner {
-    width: 100%;
-    max-width: 1100px;
-    margin-inline: auto;
-  }
-
-  .intro-inner h1 {
-    max-width: 1050px;
-    margin-top: 0.4rem;
-    margin-bottom: 2rem;
-  }
-
+  .intro-inner { position: relative; z-index: 1; }
+  .intro-inner h1 { max-width: 18ch; margin-bottom: 0.6em; }
   .intro-inner .lede {
-    max-width: 800px;
-    font-size: var(--step-1);
-    line-height: 1.55;
+    max-width: var(--measure);
+    padding-left: var(--space-m);
+    border-left: 3px solid var(--rust);
   }
 
-
-  /* =========================
-     MENTOR SECTION
-     ========================= */
-
+  /* ---------- Mentor section ---------- */
   .mentor {
-    padding-block: clamp(4rem, 7vw, 6rem);
-    background: var(--paper);
+    padding-block: var(--section-pad);
+    background-color: var(--paper);
+    background-image: var(--grain);
   }
-
   .mentor-alt {
-    background: var(--stone);
+    background-color: var(--stone);
+    border-top: 1px solid var(--line);
   }
-
-  .mentor-container {
-    max-width: 1300px;
-    margin-inline: auto;
-  }
-
-
-  /* =========================
-     MENTOR HEADING
-     ========================= */
 
   .mentor-heading {
-    margin-bottom: 2.75rem;
+    margin-bottom: var(--space-xl);
+    padding-bottom: var(--space-m);
+    border-bottom: 1px solid var(--line-strong);
   }
-
   .mentor-heading h2 {
-    margin-top: 0.25rem;
-    margin-bottom: 0.4rem;
+    font-size: var(--step-4);
+    margin: 0 0 0.35rem;
   }
-
   .mentor-role {
     margin: 0;
     font-family: var(--font-mono);
-    font-size: 0.8rem;
-    line-height: 1.5;
-    color: var(--ochre);
+    font-size: var(--step--1);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    line-height: 1.55;
+    color: var(--ochre-ink);
+    max-width: none;
   }
 
-
-  /* =========================
-     IMAGE + BIOGRAPHY
-     ========================= */
-
+  /* Portrait plate + long-read biography */
   .mentor-bio-layout {
     display: grid;
-
-    /*
-      Image width | Biography width
-    */
-    grid-template-columns: 500px minmax(0, 1fr);
-
-    gap: clamp(3rem, 5vw, 5rem);
-
-    /*
-      IMPORTANT:
-      This centers the image against
-      the biography only.
-    */
-    align-items: center;
-
-    width: 100%;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: start;
   }
+  .mentor-reverse .mentor-bio-layout { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .mentor-reverse .mentor-photo { order: 2; }
+  .mentor-reverse .mentor-bio { order: 1; }
 
-
-  /* =========================
-     IMAGE
-     ========================= */
-
+  /* Photo stays in view while the biography scrolls */
   .mentor-photo {
-    width: 100%;
-    display: flex;
-    align-items: center;
+    position: sticky;
+    top: 7rem;
   }
-
-  .mentor-photo img {
+  .mentor-photo figure { margin: 0; }
+  .mentor-photo :global(img) {
     width: 100%;
     height: auto;
-    display: block;
-
-    /*
-      Do NOT crop the photograph.
-    */
-    object-fit: contain;
-
-    border-radius: var(--radius);
+    object-fit: contain; /* never crop the photograph */
   }
 
-
-  /* =========================
-     BIOGRAPHY
-     ========================= */
-
-  .mentor-bio {
-    width: 100%;
-    max-width: 760px;
-  }
-
+  .mentor-bio { max-width: var(--measure); }
   .mentor-bio p {
-    margin-top: 0;
-    margin-bottom: 1.2rem;
-
-    line-height: 1.55;
-
-    text-align: justify;
+    margin: 0 0 1.25em;
+    line-height: 1.75;
+    color: var(--ink-soft);
   }
-
-  .mentor-bio p:last-child {
-    margin-bottom: 0;
+  .mentor-bio p:first-child {
+    font-size: var(--step-1);
+    line-height: 1.6;
+    color: var(--ink);
   }
-
-
-  /* =========================
-     ALTERNATE LAYOUT
-     ========================= */
-
-  /*
-    Default:
-
-    IMAGE | BIO
-
-    mentor-reverse:
-
-    BIO | IMAGE
-  */
-
-  .mentor-reverse .mentor-bio-layout {
-    grid-template-columns: minmax(0, 1fr) 500px;
+  /* editorial drop cap */
+  .mentor-bio p:first-child::first-letter {
+    float: left;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 3.4em;
+    line-height: 0.85;
+    padding: 0.08em 0.1em 0 0;
+    color: var(--rust);
   }
+  .mentor-bio p:last-child { margin-bottom: 0; }
 
-  .mentor-reverse .mentor-photo {
-    order: 2;
-  }
-
-  .mentor-reverse .mentor-bio {
-    order: 1;
-  }
-
-
-  /* =========================
-     CLOSING
-     ========================= */
-
+  /* ---------- Closing ---------- */
   .closing {
-    padding-block: clamp(4rem, 7vw, 6rem);
-    background: var(--paper);
+    padding-block: var(--section-pad);
+    background-color: var(--paper);
+    background-image: var(--grain);
+    border-top: 1px solid var(--line);
   }
-
   .closing-inner {
-    max-width: 700px;
+    max-width: 720px;
     margin-inline: auto;
     text-align: center;
   }
-
-  .closing-inner h2 {
-    margin-top: 0.25rem;
-    margin-bottom: 1rem;
-  }
-
-  .closing-inner p:last-child {
+  .closing-inner h2 { margin: 0.1rem 0 0.5em; }
+  .closing-inner p:not(.eyebrow) {
+    margin-inline: auto;
+    font-size: var(--step-1);
     line-height: 1.6;
   }
 
-
-  /* =========================
-     LAPTOP
-     ========================= */
-
-  @media (max-width: 1100px) {
-
-    .mentor-container {
-      max-width: 900px;
-    }
-
-    .mentor-bio-layout {
-      grid-template-columns: 400px minmax(0, 1fr);
-      gap: 3rem;
-    }
-
-    .mentor-reverse .mentor-bio-layout {
-      grid-template-columns: minmax(0, 1fr) 400px;
-    }
-
-  }
-
-
-  /* =========================
-     TABLET
-     ========================= */
-
+  /* ---------- Tablet & mobile ---------- */
   @media (max-width: 850px) {
-
-    .intro-inner {
-      max-width: 100%;
-    }
-
-    .intro-inner h1 {
-      max-width: 800px;
-    }
-
     .mentor-bio-layout,
-    .mentor-reverse .mentor-bio-layout {
-      grid-template-columns: 1fr;
-      gap: 2.5rem;
-    }
+    .mentor-reverse .mentor-bio-layout { grid-template-columns: minmax(0, 1fr); }
 
-    /*
-      On mobile, always show image first.
-    */
-    .mentor-reverse .mentor-photo {
-      order: 1;
-    }
+    /* image first on small screens */
+    .mentor-reverse .mentor-photo { order: 1; }
+    .mentor-reverse .mentor-bio { order: 2; }
 
-    .mentor-reverse .mentor-bio {
-      order: 2;
-    }
-
-    .mentor-photo {
-      max-width: 550px;
-    }
-
-    .mentor-bio {
-      max-width: 100%;
-    }
-
+    .mentor-photo { position: static; max-width: 560px; }
   }
-
-
-  /* =========================
-     MOBILE
-     ========================= */
-
-  @media (max-width: 600px) {
-
-    .intro {
-      padding-block: 3.5rem;
-    }
-
-    .mentor {
-      padding-block: 3.5rem;
-    }
-
-    .mentor-heading {
-      margin-bottom: 2rem;
-    }
-
-    .mentor-role {
-      font-size: 0.72rem;
-    }
-
-    .mentor-bio p {
-      text-align: left;
-    }
-
-    .closing {
-      padding-block: 3.5rem;
-    }
-
-  }
-
 </style>
