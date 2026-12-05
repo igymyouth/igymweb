@@ -122,6 +122,7 @@ const chapterMarkers = snapshot.docs.map((doc) => {
   <div id="site-content">
     <section class="hero" id="hero">
       <canvas class="topo-canvas" aria-hidden="true"></canvas>
+      <div class="topo-read" aria-hidden="true" hidden></div>
       <div class="topo-north" aria-hidden="true">
         <svg width="22" height="30" viewBox="0 0 22 30"><path d="M11 1 19 27 11 21 3 27Z" fill="currentColor" /></svg>
         <span>N</span>
@@ -293,8 +294,18 @@ const chapterMarkers = snapshot.docs.map((doc) => {
   }
   .topo-scale i { display: block; width: 90px; height: 6px; border: 1px solid var(--ink); border-top: 0; margin-bottom: 2px; }
 
+  /* elevation readout: shown only while the mouse is over the map */
+  .topo-read {
+    position: absolute; z-index: 2; left: 30px; top: 30px;
+    background: rgba(255, 251, 243, 0.94); border: 1px solid var(--line);
+    padding: 8px 12px; font-size: 0.88rem; font-variant-numeric: tabular-nums;
+    color: var(--ink); pointer-events: none;
+  }
+  .topo-read[hidden] { display: none; }
+
   @media (hover: none) {
     .hero { cursor: auto; }
+    .topo-read { display: none; }
   }
   @media (max-width: 700px) {
     .hero { padding: 84px 22px 22px; min-height: 0; }
@@ -302,7 +313,7 @@ const chapterMarkers = snapshot.docs.map((doc) => {
     .hero-logo { order: -1; flex-basis: 100%; margin-right: 0; }
     .hero-logo img { width: min(100%, 240px); }
     .topo-north { right: 20px; top: 20px; }
-    .topo-scale { display: none; }
+    .topo-scale, .topo-read { display: none; }
   }
 
   /* ---------- Shared section rhythm ---------- */
