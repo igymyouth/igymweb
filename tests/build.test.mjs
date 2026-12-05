@@ -110,12 +110,15 @@ test("built HTML uses optimized images, descriptive alt text, accessible control
 
 test("heavy globe bundle is dynamically imported rather than statically linked in index.html entry", () => {
   const indexHtml = readDist("index.html");
-  const entryScripts = indexHtml.match(/\/_astro\/hoisted\.[^"'\s>]+\.js/g) ?? [];
-  assert.ok(entryScripts.length >= 1, "Expected hoisted entry module script on index.html");
+  const entryScripts = [...indexHtml.matchAll(/<script[^>]+src="(\/_astro\/[^"]+\.js)"/g)].map((m) => m[1]);
+  assert.ok(entryScripts.length >= 1, "Expected module script entry on index.html");
 
-  for (const src of entryScripts) {
-    const content = fs.readFileSync(path.join(distDir, src.replace(/^\//, "")), "utf8");
-    assert.match(content, /import\(["']\.\/chapter-globe\.[^"']+\.js["']\)/, "Expected dynamic import for chapter-globe");
+  const contents = entryScripts.map((src) => fs.readFileSync(path.join(distDir, src.replace(/^\//, "")), "utf8"));
+  assert.ok(
+    contents.some((c) => /import\(["']\.\/chapter-globe\.[^"']+\.js["']\)/.test(c)),
+    "Expected dynamic import for chapter-globe in index.html entry script",
+  );
+  for (const content of contents) {
     assert.doesNotMatch(content, /Natural Earth/, "chapter-globe should not be statically inlined in entry chunk");
   }
 });
@@ -134,6 +137,15 @@ test("firebase.json security headers and firestore.rules stay aligned with app r
   assert.ok(headerMap["Permissions-Policy"], "Expected Permissions-Policy header");
   assert.match(headerMap["Content-Security-Policy"] ?? "", /frame-ancestors 'self'/);
   assert.match(headerMap["Content-Security-Policy"] ?? "", /worker-src 'self' blob:/);
+  assert.equal(headerMap["Cache-Control"], "no-cache");
+
+  const astroAssetRule = firebaseCfg.hosting?.headers?.find((h) => h.source === "/_astro/**");
+  assert.equal(
+    astroAssetRule?.headers?.find((h) => h.key === "Cache-Control")?.value,
+    "public, max-age=31536000, immutable",
+  );
+  const caPhotosRule = firebaseCfg.hosting?.headers?.find((h) => h.source === "/ca/photos/**");
+  assert.equal(caPhotosRule?.headers?.find((h) => h.key === "Cache-Control")?.value, "public, max-age=86400");
 
   const rules = fs.readFileSync(path.join(root, "firestore.rules"), "utf8");
   assert.match(rules, /match \/Chapters\/\{chapterId\}[\s\S]*allow write:\s*if false;/);
