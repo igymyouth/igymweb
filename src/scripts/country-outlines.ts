@@ -6,6 +6,7 @@ import countriesRaw from "../data/countries.geojson?raw";
 // to read at the default scale, e.g. Singapore and Hong Kong. These take priority.
 import detailRaw from "../data/countries-detail.geojson?raw";
 import { countryKey, normName } from "./country-names";
+import { outlineArt } from "../data/outline-art.js";
 
 type Position = [number, number];
 type Feature = {
@@ -112,4 +113,9 @@ export function countryOutline(chapterName: string): string | null {
     }
   }
   return parts.join("") || null;
+}
+
+/** Line-drawing outline for a chapter's country, if one has been drawn (see outline-art.js). */
+export function countryLineArt(chapterName: string): string | null {
+  return (outlineArt as Record<string, string>)[countryKey(chapterName)] ?? null;
 }

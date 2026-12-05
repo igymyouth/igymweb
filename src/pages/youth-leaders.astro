@@ -21,7 +21,7 @@ const totalMembers = chapters.reduce((sum, c) => sum + c.members.length, 0);
 
 // ---- Presentation only: flags, slugs and optional member details ----
 import { memberDetails } from "../data/member-details.js";
-import { countryOutline } from "../scripts/country-outlines";
+import { countryOutline, countryLineArt } from "../scripts/country-outlines";
 
 const slugify = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -41,7 +41,8 @@ const chapterCards = chapters.map((c) => ({
   ...c,
   id: `chapter-${slugify(c.name)}`,
   code: flagCode(c.flag),
-  outline: countryOutline(c.name), // SVG path of the country's shape, drawn at build time
+  lineArt: countryLineArt(c.name), // hand-drawn style outline, where one exists
+  outline: countryLineArt(c.name) ? null : countryOutline(c.name), // SVG path of the country's shape, drawn at build time
   members: c.members.map((m) => ({ ...m, ...(memberDetails[c.name]?.[m.name] ?? {}) })),
 }));
 ---
@@ -68,6 +69,11 @@ const chapterCards = chapters.map((c) => ({
         {chapterCards.map((c) => (
           <li id={slugify(c.name)}>
             <button type="button" class="chapter-tile" data-open={c.id} aria-haspopup="dialog">
+              {c.lineArt && (
+                <svg class="tile-map tile-map--art" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+                  <path d={c.lineArt} vector-effect="non-scaling-stroke" />
+                </svg>
+              )}
               {c.outline && (
                 <svg class="tile-map" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
                   <path d={c.outline} vector-effect="non-scaling-stroke" />
@@ -249,6 +255,13 @@ const chapterCards = chapters.map((c) => ({
   }
   .chapter-tile:hover .tile-map { transform: scale(1.04); }
   .chapter-tile:hover .tile-map path { fill: rgba(224, 122, 46, 0.3); }
+  /* line-drawing outlines (e.g. Singapore): strokes only, no fill */
+  .tile-map--art path,
+  .chapter-tile:hover .tile-map--art path {
+    fill: none;
+    stroke-width: 1.1;
+    stroke-linecap: round;
+  }
 
   .tile-top,
   .tile-bottom { position: relative; z-index: 1; }
