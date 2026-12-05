@@ -4,7 +4,7 @@ Website for the **International Geoscience Youth Movement (I-GYM)**, built with 
 
 ## Tech Stack
 
-- **Framework:** Astro (`^4.16.0`, static output to `dist/`) with TypeScript (`astro/tsconfigs/strict`, `@astrojs/check`)
+- **Framework:** Astro (`^7.4.14`, static output to `dist/`) with TypeScript (`astro/tsconfigs/strict`, `@astrojs/check`)
 - **Backend / Hosting:** Firebase (`^12.16.0`) — Cloud Firestore (`Chapters` and `Applications` collections) & Firebase Hosting (`igymweb`)
 - **Maps & Carousels:** `maplibre-gl` (`^6.0.0`) with bundled Natural Earth GeoJSON (`src/data/countries.geojson`) and 3D globe/flat-map styles; `swiper` (`^14.0.6`)
 - **Typography & Flags:** Google Fonts (`Fraunces`, `Figtree`, `IBM Plex Mono`) and `flag-icons` SVGs on chapter tiles and country pages
@@ -103,7 +103,7 @@ Firebase configuration lives in `src/lib/firebase.js`.
   - Stores `{ name, email, location, interest, message, timestamp }` on form submission.
 - **Security & Rules (`firestore.rules` & `firebase.json`):**
   - `firestore.rules` locks `Chapters` to read-only (`allow write: if false`) and makes `Applications` a write-only drop-box (`allow read, update, delete: if false`) with strict field/size/allowlist checks.
-  - `firebase.json` configures Hosting security headers (`X-Content-Type-Options`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, `Permissions-Policy`, `Content-Security-Policy`).
+  - `firebase.json` configures Hosting security headers (`X-Content-Type-Options`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, `Permissions-Policy`, `Content-Security-Policy`) plus tiered caching (`no-cache` for HTML/metadata, 1-year `immutable` for `/_astro/**`, and 24-hour cache for `/ca/photos/**` and root `.svg` assets).
   - Optional **Firebase App Check (reCAPTCHA v3)** activates on `/get-involved` submission when `PUBLIC_FIREBASE_APP_CHECK_SITE_KEY` is configured (see `.env.example`).
 
 ## Adding Country Custom Content
