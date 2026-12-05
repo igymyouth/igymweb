@@ -18,6 +18,30 @@ const chapters = snapshot.docs.map((doc) => {
 });
 
 const totalMembers = chapters.reduce((sum, c) => sum + c.members.length, 0);
+
+// ---- Presentation only: flags, slugs and optional member details ----
+import { memberDetails } from "../data/member-details.js";
+
+const slugify = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+// Emoji flags don't render on Windows, so turn the emoji (two regional-indicator
+// letters) into its ISO country code and use a real flag image instead.
+const flagCode = (emoji) => {
+  const cps = [...(emoji || "")].map((ch) => ch.codePointAt(0));
+  if (cps.length !== 2 || !cps.every((cp) => cp >= 0x1f1e6 && cp <= 0x1f1ff)) return null;
+  return cps.map((cp) => String.fromCharCode(cp - 0x1f1e6 + 97)).join("");
+};
+const flagSrc = (code) => `https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/flags/4x3/${code}.svg`;
+
+const initials = (name) =>
+  String(name).trim().split(/\s+/).filter(Boolean).map((w) => w[0]).filter((_, i, a) => i === 0 || i === a.length - 1).join("").toUpperCase();
+
+const chapterCards = chapters.map((c) => ({
+  ...c,
+  id: `chapter-${slugify(c.name)}`,
+  code: flagCode(c.flag),
+  members: c.members.map((m) => ({ ...m, ...(memberDetails[c.name]?.[m.name] ?? {}) })),
+}));
 ---
 
 <Layout title="Youth Leaders" description="Meet the students coordinating I-GYM chapters around the world.">
@@ -37,25 +61,63 @@ const totalMembers = chapters.reduce((sum, c) => sum + c.members.length, 0);
   <section class="chapters" style="background: var(--paper);">
     <div class="container">
       <p class="eyebrow">Chapters</p>
-      <div class="chapter-grid">
-        {chapters.map((c) => (
-          <article class="card chapter-card">
-            <div class="chapter-head">
-              <h3><span class="flag" aria-hidden="true">{c.flag}</span> {c.name}</h3>
-              <span class="tag">{c.members.length} {c.members.length === 1 ? "member" : "members"}</span>
-            </div>
-            <ul class="member-list">
-              {c.members.map((m) => (
-                <li>
-                  <span class="member-name">{m.name}</span>
-                  {m.bio && <p class="member-bio">{m.bio}</p>}
-                </li>
-              ))}
-            </ul>
-          </article>
+      <p class="chapters-hint">Select a country to meet its Youth Leaders.</p>
+      <ul class="chapter-grid">
+        {chapterCards.map((c) => (
+          <li>
+            <button type="button" class="chapter-tile" data-open={c.id} aria-haspopup="dialog">
+              <span class="tile-flag">
+                {c.code
+                  ? <img src={flagSrc(c.code)} alt="" width="88" height="66" loading="lazy" decoding="async" />
+                  : <span class="tile-flag-emoji" aria-hidden="true">{c.flag}</span>}
+              </span>
+              <span class="tile-body">
+                <span class="tile-name">{c.name}</span>
+                <span class="tile-count">{c.members.length} {c.members.length === 1 ? "member" : "members"}</span>
+              </span>
+              <span class="tile-arrow" aria-hidden="true">&rarr;</span>
+            </button>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
+
+    {chapterCards.map((c) => (
+      <dialog class="chapter-dialog" id={c.id} aria-labelledby={`${c.id}-title`}>
+        <div class="dialog-inner">
+          <header class="dialog-head">
+            <span class="dialog-flag">
+              {c.code
+                ? <img src={flagSrc(c.code)} alt="" width="64" height="48" loading="lazy" decoding="async" />
+                : <span class="tile-flag-emoji" aria-hidden="true">{c.flag}</span>}
+            </span>
+            <div class="dialog-title">
+              <p class="eyebrow">Chapter</p>
+              <h2 id={`${c.id}-title`}>{c.name}</h2>
+              <p class="dialog-count">{c.members.length} Youth {c.members.length === 1 ? "Leader" : "Leaders"}</p>
+            </div>
+            <button type="button" class="dialog-close" aria-label={`Close ${c.name}`}>
+              <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+            </button>
+          </header>
+          <ul class="member-grid">
+            {c.members.map((m) => (
+              <li class="member-card">
+                {m.photo
+                  ? <img class="avatar" src={m.photo} alt="" width="56" height="56" loading="lazy" />
+                  : <span class="avatar" aria-hidden="true">{initials(m.name)}</span>}
+                <div class="member-info">
+                  <h3 class="member-name">{m.name}</h3>
+                  {m.role && <p class="member-role">{m.role}</p>}
+                  {m.institution && <p class="member-institution">{m.institution}</p>}
+                  {m.bio && <p class="member-bio">{m.bio}</p>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </dialog>
+    ))}
   </section>
 
 
@@ -80,6 +142,32 @@ const totalMembers = chapters.reduce((sum, c) => sum + c.members.length, 0);
     <a href="/get-involved" class="btn btn-primary">Get Started</a>
   </div>
 </section>
+<script>
+  const dialogs = document.querySelectorAll<HTMLDialogElement>(".chapter-dialog");
+
+  const openChapter = (id: string) => {
+    const dialog = document.getElementById(id) as HTMLDialogElement | null;
+    if (!dialog || dialog.open) return;
+    dialog.showModal();
+    history.replaceState(null, "", `#${id.replace(/^chapter-/, "")}`);
+  };
+
+  document.querySelectorAll<HTMLButtonElement>(".chapter-tile").forEach((tile) => {
+    tile.addEventListener("click", () => openChapter(tile.dataset.open!));
+  });
+
+  dialogs.forEach((dialog) => {
+    dialog.querySelector(".dialog-close")?.addEventListener("click", () => dialog.close());
+    // click on the dimmed backdrop (outside the panel) closes it
+    dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+    dialog.addEventListener("close", () => {
+      history.replaceState(null, "", location.pathname + location.search);
+    });
+  });
+
+  // Shareable links: /youth-leaders#india opens the India chapter
+  if (location.hash) openChapter(`chapter-${decodeURIComponent(location.hash.slice(1))}`);
+</script>
 </Layout>
 
 <style>
@@ -88,52 +176,182 @@ const totalMembers = chapters.reduce((sum, c) => sum + c.members.length, 0);
 
   .chapters { padding-block: clamp(3rem, 7vw, 5rem); }
 
+  .chapters-hint { color: var(--ink-soft); margin: 0.25rem 0 0; }
+
   .chapter-grid {
+    list-style: none;
+    padding: 0;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 1.5rem;
-    margin-top: 2rem;
+    gap: 1rem;
+    margin: 2rem 0 0;
   }
 
-  .chapter-card { display: flex; flex-direction: column; }
-  .chapter-head {
+  .chapter-tile {
+    width: 100%;
     display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 0.75rem;
-    margin-bottom: 1rem;
+    align-items: center;
+    gap: 1.1rem;
+    padding: 1rem 1.25rem 1rem 1rem;
+    background: var(--stone);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
   }
-  .chapter-head h3 { font-size: var(--step-1); margin: 0; }
-  .flag { font-size: 1.05em; }
-  .chapter-head .tag {
-    white-space: nowrap;
-    font-size: 0.75rem;
-    color: var(--rust);
+  .chapter-tile:hover {
+    transform: translateY(-2px);
     border-color: var(--rust);
+    background: #efe7d0;
+    box-shadow: 0 10px 22px -16px rgba(27, 44, 54, 0.45);
   }
+  .chapter-tile:focus-visible { outline: 2px solid var(--rust); outline-offset: 3px; }
 
-  .member-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
+  .tile-flag,
+  .dialog-flag {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 3px;
+    box-shadow: 0 0 0 1px rgba(33, 30, 25, 0.12), 0 2px 6px -2px rgba(33, 30, 25, 0.25);
+    background: var(--paper);
   }
-  .member-list li {
-    padding-block: 0.25rem;
-    border-bottom: 1px solid var(--stone);
+  .tile-flag { width: 88px; height: 66px; }
+  .tile-flag img,
+  .dialog-flag img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tile-flag-emoji { font-size: 2.4rem; line-height: 1; }
+
+  .tile-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+  .tile-name {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 600;
+    line-height: 1.15;
   }
-  .member-list li:last-child { border-bottom: none; }
-  .member-name {
+  .tile-count {
     font-family: var(--font-mono);
-    font-size: 0.9rem;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--rust);
   }
-  .member-bio {
-    margin: 0.25rem 0 0;
-    font-size: 0.85rem;
+  .tile-arrow {
+    color: var(--ink-soft);
+    transition: transform 0.15s ease, color 0.15s ease;
+  }
+  .chapter-tile:hover .tile-arrow { transform: translateX(3px); color: var(--rust); }
+
+  /* ---- Chapter panel ---- */
+  .chapter-dialog {
+    width: min(760px, calc(100vw - 2rem));
+    max-height: min(85vh, 900px);
+    padding: 0;
+    border: 0;
+    border-top: 3px solid var(--rust);
+    border-radius: var(--radius);
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 30px 60px -20px rgba(27, 44, 54, 0.55);
+    overflow: hidden;
+  }
+  .chapter-dialog[open] { display: flex; animation: dialog-in 0.2s ease-out; }
+  .chapter-dialog::backdrop { background: rgba(27, 44, 54, 0.55); }
+  .chapter-dialog[open]::backdrop { animation: backdrop-in 0.2s ease-out; }
+  @keyframes dialog-in { from { opacity: 0; transform: translateY(10px) scale(0.98); } }
+  @keyframes backdrop-in { from { opacity: 0; } }
+  :global(html:has(.chapter-dialog[open])) { overflow: hidden; }
+
+  .dialog-inner { display: flex; flex-direction: column; width: 100%; min-height: 0; }
+  .dialog-head {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.5rem 1.5rem 1.25rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .dialog-flag { width: 64px; height: 48px; }
+  .dialog-title { flex: 1; min-width: 0; }
+  .dialog-title .eyebrow { margin-bottom: 0.3rem; }
+  .dialog-title h2 { font-size: var(--step-2); margin: 0; }
+  .dialog-count {
+    margin: 0.3rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
     color: var(--ink-soft);
   }
+  .dialog-close {
+    align-self: flex-start;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .dialog-close svg { width: 14px; height: 14px; }
+  .dialog-close:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .dialog-close:focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; }
+
+  .member-grid {
+    list-style: none;
+    margin: 0;
+    padding: 1.25rem 1.5rem 1.5rem;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .member-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    padding: 0.9rem 1rem;
+    background: var(--stone);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .avatar {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--slate);
+    color: var(--stone);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+    object-fit: cover;
+  }
+  .member-info { min-width: 0; align-self: center; }
+  .member-name {
+    font-family: var(--font-body);
+    font-size: 0.98rem;
+    font-weight: 600;
+    line-height: 1.3;
+    margin: 0;
+  }
+  .member-role {
+    margin: 0.2rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--rust);
+  }
+  .member-institution { margin: 0.2rem 0 0; font-size: 0.85rem; color: var(--ink-soft); }
+  .member-bio { margin: 0.45rem 0 0; font-size: 0.85rem; line-height: 1.5; color: var(--ink-soft); }
 
   .stories-teaser {
     position: relative;
@@ -190,6 +408,10 @@ const totalMembers = chapters.reduce((sum, c) => sum + c.members.length, 0);
   }
   @media (max-width: 700px) {
     .chapter-grid { grid-template-columns: 1fr; }
+    .member-grid { grid-template-columns: 1fr; padding: 1rem; }
+    .dialog-head { padding: 1.1rem 1rem 1rem; gap: 0.9rem; }
+    .dialog-flag { width: 52px; height: 39px; }
+    .chapter-dialog { max-height: 88vh; }
   }
   .stories-teaser {
   position: relative;
