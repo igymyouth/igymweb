@@ -50,7 +50,7 @@ const mix = (a: string, b: string, t: number) => {
     return [0, 2, 4].map((i) => parseInt(x.slice(i, i + 2), 16));
   };
   const [ca, cb] = [p(a), p(b)];
-  return `rgb(${ca.map((v, i) => Math.round(v + (cb[i] - v) * t)).join(",")})`;
+  return "#" + ca.map((v, i) => Math.round(v + (cb[i] - v) * t).toString(16).padStart(2, "0")).join("");
 };
 
 // ---- geometry helpers ----
@@ -85,6 +85,25 @@ const countryBounds = (f: CountryFeature): LngLatBounds => {
   return new LngLatBounds([b.w, b.s], [b.e, b.n]);
 };
 
+// Faint latitude/longitude lines every 30°
+const graticule = () => {
+  const lines: Position[][] = [];
+  for (let lng = -180; lng < 180; lng += 30) {
+    lines.push(Array.from({ length: 37 }, (_, i) => [lng, -90 + i * 5] as Position));
+  }
+  for (let lat = -60; lat <= 60; lat += 30) {
+    lines.push(Array.from({ length: 73 }, (_, i) => [-180 + i * 5, lat] as Position));
+  }
+  return {
+    type: "FeatureCollection" as const,
+    features: lines.map((coordinates) => ({
+      type: "Feature" as const,
+      properties: {},
+      geometry: { type: "LineString" as const, coordinates },
+    })),
+  };
+};
+
 export function initChapterGlobe(mapEl: HTMLElement, chapters: Chapter[]) {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
@@ -96,6 +115,17 @@ export function initChapterGlobe(mapEl: HTMLElement, chapters: Chapter[]) {
   const rustDark = cssVar("--rust-dark", "#8F3D20");
   const ochre = cssVar("--ochre", "#C6982E");
   const ink = cssVar("--ink", "#211E19");
+  const verdigris = cssVar("--verdigris", "#4E7C6C");
+
+  // Colours drawn from the site's "sediment core" palette
+  const ocean = mix(mix(verdigris, slate, 0.3), paper, 0.42);
+  const landTones = [
+    mix(stone, ochre, 0.22), // sand
+    mix(stone, verdigris, 0.2), // patina
+    mix(paper, ochre, 0.32), // ochre
+    mix(stone, rust, 0.1), // clay
+    mix(stone, slate, 0.14), // slate
+  ];
 
   // Zoom at which the whole globe fits the box (globe radius = 512 * 2^z / 2π px)
   const fitZoom = () => {
@@ -108,9 +138,22 @@ export function initChapterGlobe(mapEl: HTMLElement, chapters: Chapter[]) {
     version: 8,
     sources: {
       countries: { type: "geojson", data: { type: "FeatureCollection", features: [] } },
+      graticule: { type: "geojson", data: graticule() },
+    },
+    sky: {
+      "sky-color": paper,
+      "horizon-color": mix(paper, verdigris, 0.35),
+      "fog-color": paper,
+      "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, 0.8, 4, 0.5, 6, 0],
     },
     layers: [
-      { id: "ocean", type: "background", paint: { "background-color": mix(paper, slate, 0.22) } },
+      { id: "ocean", type: "background", paint: { "background-color": ocean } },
+      {
+        id: "graticule",
+        type: "line",
+        source: "graticule",
+        paint: { "line-color": paper, "line-width": 0.6, "line-opacity": 0.35 },
+      },
       {
         id: "land",
         type: "fill",
@@ -120,7 +163,7 @@ export function initChapterGlobe(mapEl: HTMLElement, chapters: Chapter[]) {
             "case",
             ["boolean", ["feature-state", "selected"], false], rustDark,
             ["==", ["get", "chapter"], 1], rust,
-            stone,
+            ["match", ["get", "tone"], 0, landTones[0], 1, landTones[1], 2, landTones[2], 3, landTones[3], 4, landTones[4], stone],
           ],
           "fill-opacity": [
             "case",
@@ -315,6 +358,9 @@ export function initChapterGlobe(mapEl: HTMLElement, chapters: Chapter[]) {
       geo.features.forEach((f, i) => {
         f.id = i;
         f.properties.chapter = 0;
+        // stable "random" earth tone per country
+        const key = f.properties.iso_a3 && f.properties.iso_a3 !== "-99" ? f.properties.iso_a3 : f.properties.name;
+        (f.properties as Record<string, unknown>).tone = [...key].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % 5;
         features.push(f);
         for (const key of [f.properties.name, f.properties.admin]) {
           if (key && !lookup.has(norm(key))) lookup.set(norm(key), i);
