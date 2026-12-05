@@ -426,3 +426,93 @@ export function initChapterGlobe(mapEl: HTMLElement, chapters: Chapter[]) {
 
   return map;
 }
+
+// ---------------------------------------------------------------------------
+// Chapter page location map (/<country code>): a flat map in the same style as
+// the globe, framed on the chapter's country, which is drawn in the accent colour.
+// ---------------------------------------------------------------------------
+export type ChapterLocation = { name: string; lat: number; lng: number; members: number };
+
+export function initChapterLocator(mapEl: HTMLElement, chapter: ChapterLocation) {
+  const paper = cssVar("--paper", "#FFFBF3");
+  const stone = cssVar("--stone", "#F8F1E3");
+  const rust = cssVar("--rust", "#B04E17");
+  const ink = cssVar("--ink", "#2B1D12");
+  const brown = cssVar("--brown", "#8A6A45");
+  const yellow = cssVar("--yellow", "#F2C14E");
+  const orangeLight = cssVar("--orange-light", "#F6C08E");
+  const brownLight = cssVar("--brown-light", "#D8BE9C");
+  const ochre = cssVar("--ochre", "#E3A52B");
+  const landTones = [
+    mix(paper, yellow, 0.3),
+    mix(paper, orangeLight, 0.38),
+    mix(stone, ochre, 0.18),
+    mix(paper, brownLight, 0.45),
+    mix(stone, yellow, 0.18),
+  ];
+
+  const map = new Map({
+    container: mapEl,
+    center: [chapter.lng, chapter.lat],
+    zoom: 3.5,
+    minZoom: 1,
+    maxZoom: 7,
+    pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+    cooperativeGestures: window.matchMedia("(pointer: coarse)").matches,
+    attributionControl: { compact: false, customAttribution: "Map data: Natural Earth" },
+    style: {
+      version: 8,
+      sources: {
+        countries: { type: "geojson", data: { type: "FeatureCollection", features: [] }, tolerance: 0.4, buffer: 32, maxzoom: 7 },
+      },
+      layers: [
+        { id: "ocean", type: "background", paint: { "background-color": mix(stone, brown, 0.42) } },
+        {
+          id: "land",
+          type: "fill",
+          source: "countries",
+          paint: {
+            "fill-color": [
+              "case",
+              ["==", ["get", "chapter"], 1], rust,
+              ["match", ["get", "tone"], 0, landTones[0], 1, landTones[1], 2, landTones[2], 3, landTones[3], 4, landTones[4], stone],
+            ],
+            "fill-opacity": ["case", ["==", ["get", "chapter"], 1], 0.85, 1],
+          },
+        },
+        { id: "borders", type: "line", source: "countries", paint: { "line-color": mix(stone, ink, 0.35), "line-width": 0.6 } },
+        {
+          id: "chapter-outline",
+          type: "line",
+          source: "countries",
+          filter: ["==", ["get", "chapter"], 1],
+          paint: { "line-color": ochre, "line-width": 1.6 },
+        },
+      ],
+    },
+  });
+  map.addControl(new NavigationControl({ showCompass: false }), "top-right");
+  new Marker({ color: rust }).setLngLat([chapter.lng, chapter.lat]).addTo(map);
+
+  fetch(countriesUrl)
+    .then((r) => r.json())
+    .then((geo: { type: "FeatureCollection"; features: CountryFeature[] }) => {
+      const key = countryKey(chapter.name);
+      let match: CountryFeature | undefined;
+      geo.features.forEach((f) => {
+        const p = f.properties as CountryFeature["properties"] & { tone?: number };
+        const toneKey = p.iso_a3 && p.iso_a3 !== "-99" ? p.iso_a3 : p.name; // same tones as the globe
+        p.tone = [...toneKey].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % 5;
+        const hit = norm(p.name) === key || norm(p.admin) === key;
+        p.chapter = hit ? 1 : 0;
+        if (hit && !match) match = f;
+      });
+      const apply = () => {
+        (map.getSource("countries") as GeoJSONSource).setData(geo as unknown as GeoJSON.FeatureCollection);
+        if (match) map.fitBounds(countryBounds(match), { padding: 40, maxZoom: 5.5, duration: 0 });
+      };
+      if (map.getSource("countries")) apply();
+      else map.once("style.load", apply);
+    })
+    .catch((err) => console.warn("Chapter map: could not load country shapes", err));
+}

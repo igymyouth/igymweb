@@ -1,0 +1,443 @@
+Photo credits
+
+Every photo in the photos folder comes from Wikimedia Commons and is used under the licence listed for it.
+Files whose names start with "feature-" are larger copies of the same photo.
+
+Acasta Gneiss
+  Files: acasta-gneiss-sm.jpg, acasta-gneiss.jpg
+  Photo: Pedroalexandrade
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:Acasta_gneiss.jpg
+
+Athabasca Glacier
+  Files: athabasca-glacier-sm.jpg, athabasca-glacier.jpg, feature-athabasca-glacier.jpg
+  Photo: Ethan Sahagun
+  Licence: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Athabasca_Glacier_from_the_valley_floor,_Jasper_National_Park,_Alberta,_Canada.jpg
+
+Athabasca Oil Sands
+  Files: athabasca-oil-sands-sm.jpg, athabasca-oil-sands.jpg
+  Photo: NASA Earth Observatory
+  Licence: Public domain
+  Source: https://commons.wikimedia.org/wiki/File:Athabasca_oil_sands.jpg
+
+Athabasca Sand Dunes
+  Files: athabasca-sand-dunes-sm.jpg, athabasca-sand-dunes.jpg
+  Photo: Tim Beckett
+  Licence: CC BY 2.0 (https://creativecommons.org/licenses/by/2.0)
+  Source: https://commons.wikimedia.org/wiki/File:Athbasca-Sand_dunes.jpg
+
+Axel Heiberg Fossil Forest
+  Files: axel-heiberg-forest-sm.jpg, axel-heiberg-forest.jpg
+  Photo: Matti&amp;Keti lorenz.king@geogr.uni-giessen.de
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Axel_Heiberg_Island_01.jpg
+
+Bancroft
+  Files: bancroft-sm.jpg, bancroft.jpg
+  Photo: James St. John
+  Licence: CC BY 2.0 (https://creativecommons.org/licenses/by/2.0)
+  Source: https://commons.wikimedia.org/wiki/File:Sodalite_in_nepheline_syenite_(Precambrian;_Bancroft,_Ontario,_Canada).jpg
+
+Basin Head Singing Sands
+  Files: basin-head-sm.jpg, basin-head.jpg
+  Photo: William Matheson from Bedford, Nova Scotia, Canada
+  Licence: CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0)
+  Source: https://commons.wikimedia.org/wiki/File:Basin_Head_IMG_7500_(1848042307).jpg
+
+Big Muddy Badlands
+  Files: big-muddy-sm.jpg, big-muddy.jpg
+  Photo: Grahampurse
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Castle_butte-1001.jpg
+
+The Black Tusk
+  Files: black-tusk-sm.jpg, black-tusk.jpg
+  Photo: Andysonic777 (talk · contribs)
+  Licence: CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/)
+  Source: https://commons.wikimedia.org/wiki/File:Black_Tusk_4.jpg
+
+Burgess Shale
+  Files: burgess-shale-sm.jpg, burgess-shale.jpg
+  Photo: Martin R. Smith
+  Licence: CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+  Source: https://commons.wikimedia.org/wiki/File:Ottoia_tricuspida_ROM_63057.jpg
+
+Burntcoat Head
+  Files: burntcoat-head-sm.jpg, burntcoat-head.jpg
+  Photo: Shawn M. Kent
+  Licence: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:BurntCoat_Head_Park.jpg
+
+Canadian Fossil Discovery Centre
+  Files: fossil-discovery-centre-sm.jpg, fossil-discovery-centre.jpg
+  Photo: Shahnoor Habib Munmun
+  Licence: CC BY 3.0 (https://creativecommons.org/licenses/by/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:Bruce_in_Canadian_Fossil_Discovery_Centre_Morden_Manitoba_Canada.JPG
+
+Canadian Museum of Nature
+  Files: canadian-museum-of-nature-sm.jpg, canadian-museum-of-nature.jpg
+  Photo: RealGrouchy
+  Licence: Public domain
+  Source: https://commons.wikimedia.org/wiki/File:CanadianMuseumofNature2010-05-19.JPG
+
+Carcross Desert
+  Files: carcross-desert-sm.jpg, carcross-desert.jpg
+  Photo: Jakub Fryš
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Carcross_Desert_and_Nares_Lake.jpg
+
+Charlevoix Crater
+  Files: charlevoix-sm.jpg, charlevoix.jpg
+  Photo: Veillg1
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Baie_St-Paul_(Charlevoix-QC)-Vue_de_la_baie_%C3%A0_partir_du_belv%C3%A9daire_Est-2014-07-21.jpg
+
+Churchill and Hudson Bay
+  Files: churchill-sm.jpg, churchill.jpg
+  Photo: Travel Manitoba
+  Licence: CC BY 2.0 (https://creativecommons.org/licenses/by/2.0)
+  Source: https://commons.wikimedia.org/wiki/File:Churchill,_Manitoba_(2010).jpg
+
+Cliffs of Fundy Geopark
+  Files: cliffs-of-fundy-sm.jpg, cliffs-of-fundy.jpg
+  Photo: Fralambert
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Five_Islands_Provincial_Park_02.jpg
+
+Cobalt
+  Files: cobalt-sm.jpg, cobalt.jpg
+  Photo: ZULU1101
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Cobalt_Ontario.jpg
+
+Cypress Hills
+  Files: cypress-hills-sm.jpg, cypress-hills.jpg
+  Photo: Erik Lizee / Eriklizee at English Wikipedia
+  Licence: Public domain
+  Source: https://commons.wikimedia.org/wiki/File:CypressHills1.JPG
+
+Dinosaur Provincial Park
+  Files: dinosaur-provincial-park-sm.jpg, dinosaur-provincial-park.jpg
+  Photo: Aacounthingy
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Rock_formations_in_Dinosaur_Provincial_Park_near_an_Albertan_river_-_July_2014.jpg
+
+Discovery Geopark
+  Files: discovery-geopark-sm.jpg, discovery-geopark.jpg
+  Photo: Ryan Hodnett
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Dungeon_Provincial_Park_-_Bonavista,_Newfoundland_2019-08-13.jpg
+
+Flowerpot Island
+  Files: flowerpot-island-sm.jpg, flowerpot-island.jpg
+  Photo: Thesofa
+  Licence: CC BY 3.0 (https://creativecommons.org/licenses/by/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:FlowerpotIslandFlowerpots.jpg
+
+Fortune Head
+  Files: fortune-head-sm.jpg, fortune-head.jpg
+  Photo: Liam Herringshaw
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:Fortune_Head_GSSP,_Newfoundland.jpg
+
+Frank Slide
+  Files: frank-slide-sm.jpg, frank-slide.jpg
+  Photo: Unknown authorUnknown author
+  Licence: Public domain
+  Source: https://commons.wikimedia.org/wiki/File:Frank_Slide_4-30-1903.jpg
+
+Fundy Geological Museum
+  Files: fundy-geological-museum-sm.jpg, fundy-geological-museum.jpg
+  Photo: Lisa Millar
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:World%27s_smallest_dinosaur_tracks_found_at_Wasson_Bluff,_Nova_Scotia,_Canada_in_1984.jpg
+
+Grasslands National Park
+  Files: grasslands-sm.jpg, grasslands.jpg
+  Photo: 1brettsnyder
+  Licence: Public domain
+  Source: https://commons.wikimedia.org/wiki/File:Saskatchewan_-_Grasslands_National_Park_02.JPG
+
+Great Sand Hills
+  Files: great-sand-hills-sm.jpg, great-sand-hills.jpg
+  Photo: Masterhatch
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Great_Sand_Hills_02.jpg
+
+Green Point
+  Files: green-point-sm.jpg, green-point.jpg
+  Photo: Kcgrant
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:Green_Point_Newfoundland.jpg
+
+Haughton Crater
+  Files: haughton-crater-sm.jpg, haughton-crater.jpg
+  Photo: NASA
+  Licence: Public domain
+  Source: https://commons.wikimedia.org/wiki/File:Rovers_Red_and_Black_at_Houghton_Crater_Devon_Island_Canada.jpg
+
+Helmcken Falls
+  Files: helmcken-falls-sm.jpg, helmcken-falls.jpg
+  Photo: William Redmond
+  Licence: CC BY 3.0 (https://creativecommons.org/licenses/by/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:Helmcken_Falls_Soft_(189128621).jpeg
+
+Hopewell Rocks
+  Files: feature-hopewell-rocks.jpg, hopewell-rocks-sm.jpg, hopewell-rocks.jpg
+  Photo: Maciej
+  Licence: CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0)
+  Source: https://commons.wikimedia.org/wiki/File:Sandstone_in_Canada_-_IMG_0791_(11385934064).jpg
+
+Joggins Fossil Cliffs
+  Files: joggins-sm.jpg, joggins.jpg
+  Photo: Cornellier
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Joggins-fossil-cliffs.jpg
+
+Klondike Goldfields
+  Files: klondike-sm.jpg, klondike.jpg
+  Photo: JKBrooks85
+  Licence: Public domain
+  Source: https://commons.wikimedia.org/wiki/File:Discovery_Claim_Bonanza_Creek.jpg
+
+Kluane
+  Files: kluane-sm.jpg, kluane.jpg
+  Photo: Wikibunt
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:Quill_Creek,_Kluane_National_Park,_Yukon,_Canada.jpg
+
+Labradorite at Nain
+  Files: nain-labradorite-sm.jpg, nain-labradorite.jpg
+  Photo: Dave Dyet http://www.shutterstone.com http://www.dyet.com
+  Licence: Public domain
+  Source: https://commons.wikimedia.org/wiki/File:Feldspar_-_Labradorite_Sodium_calcium_aluminum_silicate_Nain_Labrador_2427.jpg
+
+Manicouagan Crater
+  Files: feature-manicouagan.jpg, manicouagan-sm.jpg, manicouagan.jpg
+  Photo: Copernicus Sentinel-2, ESA
+  Licence: CC BY-SA 3.0 igo (https://creativecommons.org/licenses/by-sa/3.0/igo/deed.en)
+  Source: https://commons.wikimedia.org/wiki/File:Manicouagan_Reservoir_by_Sentinel-2.jpg
+
+McAbee Fossil Beds
+  Files: mcabee-sm.jpg, mcabee.jpg
+  Photo: Ironwoodcall
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Quarry_at_McAbee_Fossil_Beds.jpg
+
+Miguasha National Park
+  Files: miguasha-sm.jpg, miguasha.jpg
+  Photo: Neumeier
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:Miguasha_panorama_1.jpg
+
+Mistaken Point
+  Files: mistaken-point-sm.jpg, mistaken-point.jpg
+  Photo: Alicejmichel
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Ediacaran_fossils_Mistaken_Point_Newfoundland.jpg
+
+Mont Saint-Hilaire
+  Files: mont-saint-hilaire-sm.jpg, mont-saint-hilaire.jpg
+  Photo: Hayden Soloviev
+  Licence: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Mont_Saint-Hilaire_2.jpg
+
+Mount Thor
+  Files: feature-mount-thor.jpg, mount-thor-sm.jpg, mount-thor.jpg
+  Photo: Paul Gierszewski
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:Mount_Thor,_Akshayuk_Pass,_Baffin_Island.jpg
+
+Nahanni
+  Files: nahanni-sm.jpg, nahanni.jpg
+  Photo: Paul Gierszewski (Gierszep)
+  Licence: Public domain
+  Source: https://commons.wikimedia.org/wiki/File:Nahanni_-VirginiaFalls2.jpg
+
+Niagara Falls
+  Files: niagara-falls-sm.jpg, niagara-falls.jpg
+  Photo: Saffron Blaze
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:3Falls_Niagara.jpg
+
+Nisga'a Memorial Lava Bed
+  Files: nisgaa-lava-bed-sm.jpg, nisgaa-lava-bed.jpg
+  Photo: Darren Kirby
+  Licence: CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0)
+  Source: https://commons.wikimedia.org/wiki/File:Lava_Beds_of_Nass_Valley,_British_Columbia.jpg
+
+Nuvvuagittuq Greenstone Belt
+  Files: nuvvuagittuq-sm.jpg, nuvvuagittuq.jpg
+  Photo: NASA
+  Licence: Public domain
+  Source: https://commons.wikimedia.org/wiki/File:Nuvvuagittuq_belt_rocks.jpg
+
+Ouimet Canyon
+  Files: ouimet-canyon-sm.jpg, ouimet-canyon.jpg
+  Photo: Optionbooter
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:Ouimet_Canyon_Canada_Ontario_taken_by_photographer_David_Sullivan.jpg
+
+Pacific Museum of Earth
+  Files: pacific-museum-of-earth-sm.jpg, pacific-museum-of-earth.jpg
+  Photo: IJReid
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Lambeosaurus_Pacific_Museum_of_Earth.jpg
+
+PEI's Red Cliffs
+  Files: pei-red-cliffs-sm.jpg, pei-red-cliffs.jpg
+  Photo: Ryan Tir from Vaughan, ON, Canada
+  Licence: CC BY 2.0 (https://creativecommons.org/licenses/by/2.0)
+  Source: https://commons.wikimedia.org/wiki/File:Red_Earth_Prince_Edward_Island_2010.jpg
+
+Percé Rock
+  Files: perce-rock-sm.jpg, perce-rock.jpg
+  Photo: Hayden Soloviev
+  Licence: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Perc%C3%A9,_Quebec,_Canada_2.jpg
+
+Philip J. Currie Dinosaur Museum
+  Files: currie-museum-sm.jpg, currie-museum.jpg
+  Photo: Ribbet32
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Philip_J._Currie_Dinosaur_Museum_exterior.jpg
+
+Pingo Canadian Landmark
+  Files: pingo-landmark-sm.jpg, pingo-landmark.jpg
+  Photo: Adam Jones
+  Licence: CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0)
+  Source: https://commons.wikimedia.org/wiki/File:Ibyuk_-_Canada%27s_Tallest_Pingo.jpg
+
+Pingualuit Crater
+  Files: pingualuit-sm.jpg, pingualuit.jpg
+  Photo: NASA/Jesse Allen/University of Maryland Global Land Cover Facility
+  Licence: Public domain
+  Source: https://commons.wikimedia.org/wiki/File:Pingualuit_Crater.jpg
+
+Redpath Museum
+  Files: redpath-museum-sm.jpg, redpath-museum.jpg
+  Photo: D. Benjamin Miller
+  Licence: Public domain
+  Source: https://commons.wikimedia.org/wiki/File:Redpath_Museum,_August_1,_2022.jpg
+
+Riding Mountain
+  Files: riding-mountain-sm.jpg, riding-mountain.jpg
+  Photo: JPark99 (talk)
+  Licence: Public domain
+  Source: https://commons.wikimedia.org/wiki/File:Clearlake.JPG
+
+Royal Ontario Museum
+  Files: royal-ontario-museum-sm.jpg, royal-ontario-museum.jpg
+  Photo: Maksim Sokolov (Maxergon)
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Royal_Ontario_Museum_in_Fall_2021.jpg
+
+Royal Tyrrell Museum
+  Files: royal-tyrrell-sm.jpg, royal-tyrrell.jpg
+  Photo: Ymblanter
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Royal_Tyrrell_Museum_from_the_staircase.jpg
+
+Scarborough Bluffs
+  Files: scarborough-bluffs-sm.jpg, scarborough-bluffs.jpg
+  Photo: Dillan Payne
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Scarborough_Bluffs,_May_4_2026_(07).jpg
+
+Sleeping Giant
+  Files: sleeping-giant-sm.jpg, sleeping-giant.jpg
+  Photo: Mhsheikholeslami
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Sleeping_Giant_Provincial_Park-_Rock_Formation-Sea_Lion-Thunder_Bay-_Ontario.jpg
+
+Spotted Lake
+  Files: spotted-lake-sm.jpg, spotted-lake.jpg
+  Photo: AndrewEnns
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:Spotted_Lake.jpg
+
+Stawamus Chief
+  Files: stawamus-chief-sm.jpg, stawamus-chief.jpg
+  Photo: Trougnouf
+  Licence: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Stawamus_Chief_Provincial_Park,_BC_(DSCF7743).jpg
+
+Stonehammer Geopark
+  Files: stonehammer-sm.jpg, stonehammer.jpg
+  Photo: Leonora (Ellie) Enking from East Preston, United Kingdom
+  Licence: CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0)
+  Source: https://commons.wikimedia.org/wiki/File:Saint_John_-_Reversing_Falls_(3746816417).jpg
+
+Sudbury Basin
+  Files: sudbury-basin-sm.jpg, sudbury-basin.jpg
+  Photo: Mike Beauregard from Nunavut, Canada
+  Licence: CC BY 2.0 (https://creativecommons.org/licenses/by/2.0)
+  Source: https://commons.wikimedia.org/wiki/File:Melted_Chaos_from_Sudbury_Impact_Crater_.jpg
+
+T.rex Discovery Centre
+  Files: trex-centre-sm.jpg, trex-centre.jpg
+  Photo: Muhsatteb
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:TrexDiscoveryCentre_RSM.jpg
+
+The Tablelands
+  Files: tablelands-sm.jpg, tablelands.jpg
+  Photo: Dunmaghlas
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Tablelands_-_Gros_Morne_National_Park.jpg
+
+Thetford Mines
+  Files: thetford-mines-sm.jpg, thetford-mines.jpg
+  Photo: LHOON from Mechelen, Belgium
+  Licence: CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0)
+  Source: https://commons.wikimedia.org/wiki/File:Asbestos_-_Thetford_Mines_-_Qu%C3%A9bec,_Canada.jpg
+
+Tombstone Territorial Park
+  Files: tombstone-sm.jpg, tombstone.jpg
+  Photo: Please attribute as: "Wikipedia / Tobias Klenze" (user page link optional). Reme
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:2015-08-25_Tombstone_Territorial_Park_1795.jpg
+
+Torngat Mountains
+  Files: feature-torngat-mountains.jpg, torngat-mountains-sm.jpg, torngat-mountains.jpg
+  Photo: Paul Gierszewski
+  Licence: Public domain
+  Source: https://commons.wikimedia.org/wiki/File:Nachvak_Fjord_Labrador_2008.JPG
+
+Tumbler Ridge Geopark
+  Files: tumbler-ridge-sm.jpg, tumbler-ridge.jpg
+  Photo: Happendstoday
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Kinuseo_Falls_BC_Canada.jpg
+
+Tyndall Stone
+  Files: tyndall-stone-sm.jpg, tyndall-stone.jpg
+  Photo: Montanabw
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Cephalopods_in_Edmonton_City_Hall_building.jpg
+
+Western Brook Pond
+  Files: western-brook-pond-sm.jpg, western-brook-pond.jpg
+  Photo: Jcmurphy at English Wikipedia
+  Licence: Public domain
+  Source: https://commons.wikimedia.org/wiki/File:Western_Brook_Pond.JPG
+
+Whiteshell Provincial Park
+  Files: whiteshell-sm.jpg, whiteshell.jpg
+  Photo: Ethan Sahagun
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:Open_view_of_Whiteshell_River,_to_the_left_a_rocky_granite_shore.jpg
+
+Writing-on-Stone / Áísínai'pi
+  Files: writing-on-stone-sm.jpg, writing-on-stone.jpg
+  Photo: Matthias Süßen
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:Writing_on_stone990.jpg
+
+Yukon Beringia Interpretive Centre
+  Files: beringia-centre-sm.jpg, beringia-centre.jpg
+  Photo: Hans-Jürgen Hübner
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:Whitehorse_entrance_Yukon_Beringia.JPG
+

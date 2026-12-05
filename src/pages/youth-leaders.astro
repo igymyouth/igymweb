@@ -1,22 +1,11 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import FaultLine from "../components/FaultLine.astro";
+import { getChapters } from "../lib/chapters";
 
 // Each member optionally supports a bio field for chapters that want to add
 // short profiles later, e.g. { name: "...", bio: "..." }
-import { db } from "../lib/firebase.js";
-import { collection, getDocs } from "firebase/firestore";
-
-const snapshot = await getDocs(collection(db, "Chapters"));
-const chapters = snapshot.docs.map((doc) => {
-  const data = doc.data();
-  return {
-    name: data.name,
-    flag: data.flag,
-    members: data.memberList.map((m) => ({ name: m })),
-  };
-});
-
+const chapters = await getChapters();
 const totalMembers = chapters.reduce((sum, c) => sum + c.members.length, 0);
 
 // ---- Presentation only: flags, slugs and optional member details ----
@@ -25,13 +14,7 @@ import { countryOutline, countryLineArt } from "../scripts/country-outlines";
 
 const slugify = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-// Emoji flags don't render on Windows, so turn the emoji (two regional-indicator
-// letters) into its ISO country code and use a real flag image instead.
-const flagCode = (emoji) => {
-  const cps = [...(emoji || "")].map((ch) => ch.codePointAt(0));
-  if (cps.length !== 2 || !cps.every((cp) => cp >= 0x1f1e6 && cp <= 0x1f1ff)) return null;
-  return cps.map((cp) => String.fromCharCode(cp - 0x1f1e6 + 97)).join("");
-};
+// Flag images (by the chapter's ISO code from getChapters) render the same on every system
 const flagSrc = (code) => `https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/flags/4x3/${code}.svg`;
 
 const initials = (name) =>
@@ -40,7 +23,7 @@ const initials = (name) =>
 const chapterCards = chapters.map((c) => ({
   ...c,
   id: `chapter-${slugify(c.name)}`,
-  code: flagCode(c.flag),
+  href: c.code ? `/${c.code}` : null, // the chapter's own page
   // SVG path of the country's shape, drawn at build time (a supplied drawing where one exists)
   outline: countryLineArt(c.name) ?? countryOutline(c.name),
   members: c.members.map((m) => ({ ...m, ...(memberDetails[c.name]?.[m.name] ?? {}) })),
@@ -80,11 +63,15 @@ const chapterCards = chapters.map((c) => ({
                     ? <img src={flagSrc(c.code)} alt="" width="48" height="36" loading="lazy" decoding="async" />
                     : <span class="tile-flag-emoji" aria-hidden="true">{c.flag}</span>}
                 </span>
-                <span class="tile-count">{c.members.length} {c.members.length === 1 ? "member" : "members"}</span>
+                <span class="tile-count">
+                  {c.members.length > 0
+                    ? `${c.members.length} ${c.members.length === 1 ? "member" : "members"}`
+                    : c.custom ? "Chapter showcase" : "Chapter"}
+                </span>
               </span>
               <span class="tile-bottom">
                 <span class="tile-name">{c.name}</span>
-                <span class="tile-cta">View members <span class="tile-arrow" aria-hidden="true">&rarr;</span></span>
+                <span class="tile-cta">{c.members.length > 0 ? "View members" : "View chapter"} <span class="tile-arrow" aria-hidden="true">&rarr;</span></span>
               </span>
             </button>
           </li>
@@ -104,27 +91,39 @@ const chapterCards = chapters.map((c) => ({
             <div class="dialog-title">
               <p class="eyebrow">Chapter</p>
               <h2 id={`${c.id}-title`}>{c.name}</h2>
-              <p class="dialog-count">{c.members.length} Youth {c.members.length === 1 ? "Leader" : "Leaders"}</p>
+              {c.members.length > 0 && <p class="dialog-count">{c.members.length} Youth {c.members.length === 1 ? "Leader" : "Leaders"}</p>}
             </div>
             <button type="button" class="dialog-close" aria-label={`Close ${c.name}`}>
               <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
             </button>
           </header>
-          <ul class="member-grid">
-            {c.members.map((m) => (
-              <li class="member-card">
-                {m.photo
-                  ? <img class="avatar" src={m.photo} alt="" width="56" height="56" loading="lazy" />
-                  : <span class="avatar" aria-hidden="true">{initials(m.name)}</span>}
-                <div class="member-info">
-                  <h3 class="member-name">{m.name}</h3>
-                  {m.role && <p class="member-role">{m.role}</p>}
-                  {m.institution && <p class="member-institution">{m.institution}</p>}
-                  {m.bio && <p class="member-bio">{m.bio}</p>}
-                </div>
-              </li>
-            ))}
-          </ul>
+          {c.members.length > 0 && (
+            <ul class="member-grid">
+              {c.members.map((m) => (
+                <li class="member-card">
+                  {m.photo
+                    ? <img class="avatar" src={m.photo} alt="" width="56" height="56" loading="lazy" />
+                    : <span class="avatar" aria-hidden="true">{initials(m.name)}</span>}
+                  <div class="member-info">
+                    <h3 class="member-name">{m.name}</h3>
+                    {m.role && <p class="member-role">{m.role}</p>}
+                    {m.institution && <p class="member-institution">{m.institution}</p>}
+                    {m.bio && <p class="member-bio">{m.bio}</p>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+          {c.members.length === 0 && c.custom && (
+            <p class="dialog-summary">{c.custom.title} — {c.custom.description}</p>
+          )}
+          {c.href && (
+            <footer class="dialog-foot">
+              <a href={c.href} class="btn btn-primary">
+                View chapter page <span aria-hidden="true">&rarr;</span>
+              </a>
+            </footer>
+          )}
         </div>
       </dialog>
     ))}
@@ -411,6 +410,17 @@ const chapterCards = chapters.map((c) => ({
   }
   .member-institution { margin: 0.2rem 0 0; font-size: 0.85rem; color: var(--ink-soft); }
   .member-bio { margin: 0.45rem 0 0; font-size: 0.85rem; line-height: 1.5; color: var(--ink-soft); }
+  .dialog-summary { margin: 0; padding: 1.25rem 1.5rem 0; font-size: 0.95rem; color: var(--ink-soft); }
+  .dialog-foot {
+    padding: 1rem 1.5rem 1.25rem;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: flex-end;
+  }
+  .dialog-summary + .dialog-foot { border-top: 0; }
+  @media (max-width: 640px) {
+    .dialog-foot .btn { width: 100%; justify-content: center; }
+  }
 
   .stories-teaser {
     position: relative;
