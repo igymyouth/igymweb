@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { generateKeyPairSync, createVerify } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -117,4 +118,91 @@ test("heavy globe bundle is dynamically imported rather than statically linked i
     assert.match(content, /import\(["']\.\/chapter-globe\.[^"']+\.js["']\)/, "Expected dynamic import for chapter-globe");
     assert.doesNotMatch(content, /Natural Earth/, "chapter-globe should not be statically inlined in entry chunk");
   }
+});
+
+test("firebase.json security headers and firestore.rules stay aligned with app routes and forms", () => {
+  const firebaseCfg = JSON.parse(fs.readFileSync(path.join(root, "firebase.json"), "utf8"));
+  assert.equal(firebaseCfg.firestore?.rules, "firestore.rules");
+
+  const globalHeaderRule = firebaseCfg.hosting?.headers?.find((h) => h.source === "**");
+  assert.ok(globalHeaderRule, "Expected global hosting headers rule in firebase.json");
+  const headerMap = Object.fromEntries(globalHeaderRule.headers.map((h) => [h.key, h.value]));
+
+  assert.equal(headerMap["X-Content-Type-Options"], "nosniff");
+  assert.equal(headerMap["X-Frame-Options"], "SAMEORIGIN");
+  assert.ok(headerMap["Referrer-Policy"], "Expected Referrer-Policy header");
+  assert.ok(headerMap["Permissions-Policy"], "Expected Permissions-Policy header");
+  assert.match(headerMap["Content-Security-Policy"] ?? "", /frame-ancestors 'self'/);
+  assert.match(headerMap["Content-Security-Policy"] ?? "", /worker-src 'self' blob:/);
+
+  const rules = fs.readFileSync(path.join(root, "firestore.rules"), "utf8");
+  assert.match(rules, /match \/Chapters\/\{chapterId\}[\s\S]*allow write:\s*if false;/);
+  assert.match(rules, /match \/Applications\/\{applicationId\}[\s\S]*allow read, update, delete:\s*if false;/);
+
+  const getInvolvedSource = fs.readFileSync(path.join(root, "src/pages/get-involved.astro"), "utf8");
+  const selectMatch = getInvolvedSource.match(/<select[^>]*id="interest"[^>]*>([\s\S]*?)<\/select>/);
+  assert.ok(selectMatch, "Expected #interest <select> in src/pages/get-involved.astro");
+  const optionValues = [...selectMatch[1].matchAll(/<option(?:\s+value="([^"]*)")?>([^<]+)<\/option>/g)]
+    .filter((m) => m[1] !== "")
+    .map((m) => m[1] ?? m[2].trim());
+  assert.ok(optionValues.length > 0, "Expected non-empty interest options");
+  for (const opt of optionValues) {
+    assert.ok(rules.includes(`'${opt}'`), `Expected firestore.rules Applications interest allowlist to contain '${opt}'`);
+  }
+});
+
+test("service-account Firestore REST decoder and JWT assertion helper work cleanly", async () => {
+  const {
+    createServiceAccountJwt,
+    decodeFirestoreDocument,
+    parseServiceAccount,
+  } = await import(pathToFileURL(path.join(root, "src/lib/firestore-rest.js")).href);
+
+  const decoded = decodeFirestoreDocument({
+    name: "projects/igymweb/databases/(default)/documents/Chapters/india",
+    fields: {
+      name: { stringValue: "India" },
+      flag: { stringValue: "🇮🇳" },
+      lat: { doubleValue: 20.5937 },
+      lng: { integerValue: "78" },
+      memberList: {
+        arrayValue: {
+          values: [
+            { stringValue: "Ada" },
+            { mapValue: { fields: { name: { stringValue: "Grace" }, bio: { stringValue: "Geologist" } } } },
+          ],
+        },
+      },
+    },
+  });
+
+  assert.equal(decoded.id, "india");
+  assert.deepEqual(decoded.data, {
+    name: "India",
+    flag: "🇮🇳",
+    lat: 20.5937,
+    lng: 78,
+    memberList: ["Ada", { name: "Grace", bio: "Geologist" }],
+  });
+
+  const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+  const pem = privateKey.export({ type: "pkcs8", format: "pem" }).toString();
+  const sa = parseServiceAccount(JSON.stringify({
+    project_id: "igymweb",
+    client_email: "test@igymweb.iam.gserviceaccount.com",
+    private_key: pem,
+  }));
+  const jwt = createServiceAccountJwt(sa, 1_700_000_000);
+  const parts = jwt.split(".");
+  assert.equal(parts.length, 3);
+
+  const claims = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8"));
+  assert.equal(claims.iss, "test@igymweb.iam.gserviceaccount.com");
+  assert.equal(claims.scope, "https://www.googleapis.com/auth/datastore");
+  assert.equal(claims.exp - claims.iat, 3600);
+
+  const verifier = createVerify("RSA-SHA256");
+  verifier.update(`${parts[0]}.${parts[1]}`);
+  verifier.end();
+  assert.equal(verifier.verify(publicKey, Buffer.from(parts[2], "base64url")), true);
 });

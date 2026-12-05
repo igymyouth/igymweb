@@ -1,5 +1,6 @@
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "./firebase.js";
+import { fetchCollectionWithServiceAccount } from "./firestore-rest.js";
 import { memberDetails } from "../data/member-details.js";
 
 export interface ChapterMember {
@@ -138,33 +139,46 @@ function normalizeMember(entry: unknown): ChapterMember | null {
   return null;
 }
 
-/** Fetch all I-GYM chapters from Firestore with normalized ISO codes, member lists, and custom chapter sections. */
+function toChapter(id: string, data: Record<string, unknown>): Chapter {
+  const flag = typeof data.flag === "string" ? data.flag : "";
+  const explicitCode =
+    typeof data.code === "string" && /^[a-z]{2}$/i.test(data.code.trim())
+      ? data.code.trim().toLowerCase()
+      : null;
+  const code = explicitCode ?? flagToIsoCode(flag);
+  const rawMembers = Array.isArray(data.memberList) ? data.memberList : [];
+
+  return {
+    id,
+    name: typeof data.name === "string" ? data.name : id,
+    flag,
+    code,
+    lat: typeof data.lat === "number" ? data.lat : null,
+    lng: typeof data.lng === "number" ? data.lng : null,
+    members: rawMembers
+      .map(normalizeMember)
+      .filter((m): m is ChapterMember => m !== null),
+    custom: code ? CHAPTER_CUSTOM_CONTENT[code] : undefined,
+  };
+}
+
+/**
+ * Fetch all I-GYM chapters from Firestore with normalized ISO codes, member lists, and custom chapter sections.
+ * Uses Service Account credentials in CI when FIREBASE_SERVICE_ACCOUNT or GOOGLE_APPLICATION_CREDENTIALS is set.
+ */
 export async function getChapters(): Promise<Chapter[]> {
-  const snapshot = await getDocs(collection(db, "Chapters"));
+  const saInput =
+    process.env.FIREBASE_SERVICE_ACCOUNT?.trim() ||
+    process.env.GOOGLE_APPLICATION_CREDENTIALS?.trim();
 
-  const chapters: Chapter[] = snapshot.docs.map((doc) => {
-    const data = doc.data();
-    const flag = typeof data.flag === "string" ? data.flag : "";
-    const explicitCode =
-      typeof data.code === "string" && /^[a-z]{2}$/i.test(data.code.trim())
-        ? data.code.trim().toLowerCase()
-        : null;
-    const code = explicitCode ?? flagToIsoCode(flag);
-    const rawMembers = Array.isArray(data.memberList) ? data.memberList : [];
+  const rawDocs = saInput
+    ? await fetchCollectionWithServiceAccount(saInput, "Chapters")
+    : (await getDocs(collection(db, "Chapters"))).docs.map((doc) => ({
+        id: doc.id,
+        data: doc.data() as Record<string, unknown>,
+      }));
 
-    return {
-      id: doc.id,
-      name: typeof data.name === "string" ? data.name : doc.id,
-      flag,
-      code,
-      lat: typeof data.lat === "number" ? data.lat : null,
-      lng: typeof data.lng === "number" ? data.lng : null,
-      members: rawMembers
-        .map(normalizeMember)
-        .filter((m): m is ChapterMember => m !== null),
-      custom: code ? CHAPTER_CUSTOM_CONTENT[code] : undefined,
-    };
-  });
+  const chapters: Chapter[] = rawDocs.map((doc) => toChapter(doc.id, doc.data));
 
   if (!chapters.some((c) => c.code === "ca")) {
     chapters.push({

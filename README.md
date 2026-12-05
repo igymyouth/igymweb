@@ -41,7 +41,8 @@ Website for the **International Geoscience Youth Movement (I-GYM)**, built with 
 │   │   └── Layout.astro                   # Base HTML shell, metadata, and Google Fonts
 │   ├── lib/
 │   │   ├── chapters.ts                    # Firestore Chapters loader, ISO code derivation, member helpers & showcases
-│   │   └── firebase.js                    # Firebase app & Firestore client initialization
+│   │   ├── firestore-rest.js              # Service Account OAuth2/REST reader used by CI builds
+│   │   └── firebase.js                    # Firebase app, Firestore client & optional App Check initialization
 │   ├── media/                             # Local logos, workshop photos, and mentor portraits
 │   ├── pages/
 │   │   ├── index.astro                    # Landing page (hero topo canvas, 3D globe, milestones, reflections)
@@ -65,8 +66,10 @@ Website for the **International Geoscience Youth Movement (I-GYM)**, built with 
 │   └── styles/
 │       └── global.css                     # Design tokens, typography, view transitions, cards, tags, buttons
 ├── astro.config.mjs
-├── firebase.json                          # Firebase Hosting config (serves dist/)
+├── firebase.json                          # Firebase Hosting headers/CSP & Firestore rules path
+├── firestore.rules                        # Firestore security & schema rules for Chapters and Applications
 ├── .firebaserc                            # Default Firebase project: igymweb
+├── .env.example                           # Optional env vars (e.g. App Check reCAPTCHA v3 site key)
 ├── package.json
 └── tsconfig.json
 ```
@@ -95,8 +98,13 @@ Firebase configuration lives in `src/lib/firebase.js`.
   - Expected fields per document: `name` (string), `flag` (two-character regional indicator flag emoji, e.g. `"🇮🇳"`), `memberList` (array of leader name strings or `{ name, bio }` objects), `members` (number), `lat` (number), `lng` (number), and optional `code` (two-letter ISO override).
   - `flagToIsoCode()` in `src/lib/chapters.ts` derives the lowercase two-letter route slug from `flag` unless an explicit `code` is provided.
   - Because `astro.config.mjs` produces a static build (`output: "static"`), `Chapters` is queried **at build time** during `npm run build` (and per request during `npm run dev`). Updating `Chapters` in Firestore requires rebuilding and redeploying the site (for example via the manual `sheet-sync-deploy.yml` workflow) for production changes to take effect.
+  - In CI/deploy workflows (`FIREBASE_SERVICE_ACCOUNT` set via `FIREBASE_SERVICE_ACCOUNT_IGYMWEB`), `src/lib/firestore-rest.js` authenticates directly with Firestore via Google OAuth2 so builds succeed even when browser API keys are referrer-restricted or App Check is enforced. Local and fork builds without a service account fall back to the Web SDK.
 - **`Applications` collection** (written client-side in `src/pages/get-involved.astro`):
   - Stores `{ name, email, location, interest, message, timestamp }` on form submission.
+- **Security & Rules (`firestore.rules` & `firebase.json`):**
+  - `firestore.rules` locks `Chapters` to read-only (`allow write: if false`) and makes `Applications` a write-only drop-box (`allow read, update, delete: if false`) with strict field/size/allowlist checks.
+  - `firebase.json` configures Hosting security headers (`X-Content-Type-Options`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, `Permissions-Policy`, `Content-Security-Policy`).
+  - Optional **Firebase App Check (reCAPTCHA v3)** activates on `/get-involved` submission when `PUBLIC_FIREBASE_APP_CHECK_SITE_KEY` is configured (see `.env.example`).
 
 ## Adding Country Custom Content
 
@@ -112,15 +120,17 @@ Requires Node.js and npm.
 
 ```bash
 npm install
-npm run dev      # Starts dev server at http://localhost:4321
-npm run check    # Runs Astro & TypeScript diagnostics (astro check)
+npm run dev       # Starts dev server at http://localhost:4321
+npm run check     # Runs Astro & TypeScript diagnostics (astro check)
+npm run typecheck # Runs TypeScript strict check (tsc --noEmit)
 ```
 
-Build and preview the production bundle locally:
+Build, test, and preview the production bundle locally:
 
 ```bash
-npm run build    # Outputs static site to dist/
-npm run preview  # Serves dist/ locally
+npm run build     # Outputs static site to dist/
+npm test          # Verifies built artifacts, security rules/headers, and data files
+npm run preview   # Serves dist/ locally
 ```
 
 ## Deployment
@@ -128,14 +138,15 @@ npm run preview  # Serves dist/ locally
 Firebase Hosting is configured in `firebase.json` (serving `dist/`) and `.firebaserc` (project `igymweb`).
 
 - **Automatic CI/CD:**
-  - Pull requests trigger `.github/workflows/firebase-hosting-pull-request.yml`, which runs `npm ci && npm run build` and deploys a preview channel.
+  - All pushes to `master` and pull requests run `.github/workflows/ci.yml` (`check`, `typecheck`, `build`, `test`).
+  - Pull requests trigger `.github/workflows/firebase-hosting-pull-request.yml`, which runs checks/build/tests and deploys a preview channel.
   - Merges/pushes to `master` trigger `.github/workflows/firebase-hosting-merge.yml`, deploying to the `live` channel.
   - Manual/Google Sheets-triggered rebuilds run `.github/workflows/sheet-sync-deploy.yml` (`workflow_dispatch`) to deploy directly to `live`.
-- **Manual Firebase CLI preview or deploy:**
+- **Manual Firebase CLI deploy:**
   ```bash
   npm run build
   firebase hosting:channel:deploy <channel-name>   # preview channel
-  firebase deploy --only hosting                  # production live channel
+  firebase deploy --only hosting,firestore:rules  # production hosting + security rules
   ```
 
 ## Styling & Notes
