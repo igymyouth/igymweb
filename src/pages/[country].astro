@@ -26,19 +26,18 @@ export async function getStaticPaths() {
 }
 
 const { chapter, prevChapter, nextChapter } = Astro.props;
-const isCanada = chapter.code === "ca";
 const hasMembers = chapter.members.length > 0;
 const memberLabel = chapter.members.length === 1 ? "Youth Leader" : "Youth Leaders";
 const hasCoordinates = chapter.lat !== null && chapter.lng !== null;
 const coordinatesLabel = hasCoordinates
   ? formatCoordinates(chapter.lat as number, chapter.lng as number)
   : null;
-const pageDescription = isCanada
-  ? "Explore the I-GYM Canadian Chapter's Geological Sites of Canada interactive atlas — 73 fossil sites, rock and mineral localities, landforms, and museums."
-  : `Meet the ${chapter.members.length} student ${chapter.members.length === 1 ? "leader" : "leaders"} coordinating the I-GYM ${chapter.name} chapter.`;
+const description = hasMembers
+  ? `Meet the ${chapter.members.length} student ${chapter.members.length === 1 ? "leader" : "leaders"} coordinating the I-GYM ${chapter.name} chapter.`
+  : `Explore the I-GYM ${chapter.name} chapter, coordinators, and regional Earth science outreach.`;
 ---
 
-<Layout title={`${chapter.name} Chapter`} description={pageDescription}>
+<Layout title={`${chapter.name} Chapter`} description={description}>
   <section class="intro">
     <div class="container">
       <a href="/youth-leaders" class="back-link">
@@ -47,33 +46,26 @@ const pageDescription = isCanada
       <p class="eyebrow">Chapter · {chapter.code.toUpperCase()}</p>
       <h1><span class="flag" aria-hidden="true">{chapter.flag}</span> {chapter.name}</h1>
       <p class="lede">
-        {isCanada ? (
-          <>
-            Explore the Canadian Chapter&apos;s interactive{" "}
-            <strong>Geological Sites of Canada</strong> atlas — 73 fossil sites, rock and
-            mineral localities, landforms, and museums across all 13 provinces and territories.
-          </>
-        ) : (
+        {hasMembers ? (
           <>
             Coordinated by {chapter.members.length} student{" "}
             {chapter.members.length === 1 ? "leader" : "leaders"} advancing inquiry-based Earth
             science education and local outreach across {chapter.name}.
           </>
+        ) : (
+          <>
+            Advancing inquiry-based Earth science education, field exploration, and student-led
+            outreach across {chapter.name}.
+          </>
         )}
       </p>
 
       <div class="meta-tags">
-        {hasMembers && (
-          <span class="tag meta-tag-accent">{chapter.members.length} {memberLabel}</span>
-        )}
-        {isCanada && (
-          <>
-            <span class="tag meta-tag-accent">73 Geological Sites</span>
-            <span class="tag">13 Provinces &amp; Territories</span>
-          </>
-        )}
+        <span class="tag meta-tag-accent">
+          {hasMembers ? `${chapter.members.length} ${memberLabel}` : "Chapter Directory"}
+        </span>
         <span class="tag">Code · {chapter.code.toUpperCase()}</span>
-        {coordinatesLabel && !isCanada && <span class="tag">{coordinatesLabel}</span>}
+        {coordinatesLabel && <span class="tag">{coordinatesLabel}</span>}
       </div>
     </div>
   </section>
@@ -82,61 +74,12 @@ const pageDescription = isCanada
 
   <section class="chapter-body" style="background: var(--paper);">
     <div class="container">
-      {isCanada && (
-        <div class="atlas-showcase">
-          <div class="atlas-header">
-            <div>
-              <p class="eyebrow">Canadian Chapter Atlas</p>
-              <h2>Geological Sites of Canada</h2>
-              <p class="atlas-copy">
-                Browse the interactive Lambert conformal conic map, filter by site kind or
-                province/territory, inspect deep-time ages, or open the full-screen atlas and
-                dataset below.
-              </p>
-            </div>
-            <div class="atlas-actions">
-              <a
-                href="/ca/geological-sites-of-canada.html"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn btn-primary"
-              >
-                Open full-screen <span aria-hidden="true">&#8599;</span>
-              </a>
-              <a
-                href="/ca/geological-sites-of-canada.csv"
-                download="geological-sites-of-canada.csv"
-                class="btn btn-ghost"
-              >
-                Download CSV
-              </a>
-              <a
-                href="/ca/photo-credits.txt"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn btn-ghost"
-              >
-                Photo credits
-              </a>
-            </div>
-          </div>
-
-          <div class="card atlas-shell">
-            <iframe
-              src="/ca/geological-sites-of-canada.html"
-              title="Geological Sites of Canada — I-GYM Canadian Chapter"
-              class="atlas-frame"
-            ></iframe>
-          </div>
-        </div>
-      )}
-
-      {(hasMembers || !isCanada) && (
-        <div class:list={["chapter-layout", (!hasCoordinates || isCanada) && "chapter-layout--single"]}>
-          <div class="leaders-col">
-            <p class="eyebrow">Youth Leaders</p>
-            <h2>Chapter coordinators</h2>
-            <div class="card leaders-card">
+      <div class:list={["chapter-layout", !hasCoordinates && "chapter-layout--single"]}>
+        <div class="leaders-col">
+          <p class="eyebrow">Youth Leaders</p>
+          <h2>Chapter coordinators</h2>
+          <div class="card leaders-card">
+            {hasMembers ? (
               <ul class="leader-grid">
                 {chapter.members.map((m) => (
                   <li class="leader-item">
@@ -145,29 +88,75 @@ const pageDescription = isCanada
                   </li>
                 ))}
               </ul>
+            ) : (
+              <p class="leaders-empty">
+                Youth leader profiles for {chapter.name} will appear here once added to the
+                chapter directory.
+              </p>
+            )}
+          </div>
+        </div>
+
+        {hasCoordinates && (
+          <aside class="map-col">
+            <p class="eyebrow">Location</p>
+            <h2>Chapter footprint</h2>
+            <div class="card map-card">
+              <div
+                id="chapter-map"
+                class="chapter-map"
+                data-name={chapter.name}
+                data-lat={chapter.lat}
+                data-lng={chapter.lng}
+                data-members={chapter.members.length}
+                aria-label={`Map showing the ${chapter.name} chapter location`}
+              ></div>
+              <div class="map-meta">
+                <span>{chapter.name}</span>
+                <span>{coordinatesLabel}</span>
+              </div>
             </div>
+          </aside>
+        )}
+      </div>
+
+      {chapter.custom && (
+        <div class="custom-section">
+          <div class="custom-header">
+            <div>
+              <p class="eyebrow">{chapter.custom.eyebrow}</p>
+              <h2>{chapter.custom.title}</h2>
+              {chapter.custom.description && (
+                <p class="custom-copy">{chapter.custom.description}</p>
+              )}
+            </div>
+            {chapter.custom.links && chapter.custom.links.length > 0 && (
+              <div class="custom-actions">
+                {chapter.custom.links.map((link) => (
+                  <a
+                    href={link.href}
+                    download={link.download}
+                    target={link.external ? "_blank" : undefined}
+                    rel={link.external ? "noopener noreferrer" : undefined}
+                    class:list={["btn", link.primary ? "btn-primary" : "btn-ghost"]}
+                  >
+                    {link.label}
+                    {link.external && <span aria-hidden="true">&#8599;</span>}
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
 
-          {hasCoordinates && !isCanada && (
-            <aside class="map-col">
-              <p class="eyebrow">Location</p>
-              <h2>Chapter footprint</h2>
-              <div class="card map-card">
-                <div
-                  id="chapter-map"
-                  class="chapter-map"
-                  data-name={chapter.name}
-                  data-lat={chapter.lat}
-                  data-lng={chapter.lng}
-                  data-members={chapter.members.length}
-                  aria-label={`Map showing the ${chapter.name} chapter location`}
-                ></div>
-                <div class="map-meta">
-                  <span>{chapter.name}</span>
-                  <span>{coordinatesLabel}</span>
-                </div>
-              </div>
-            </aside>
+          {chapter.custom.embedUrl && (
+            <div class="card custom-shell">
+              <iframe
+                src={chapter.custom.embedUrl}
+                title={chapter.custom.embedTitle ?? chapter.custom.title}
+                class="custom-frame"
+                loading="lazy"
+              ></iframe>
+            </div>
           )}
         </div>
       )}
@@ -253,43 +242,6 @@ const pageDescription = isCanada
   }
 
   .chapter-body { padding-block: clamp(3rem, 7vw, 5rem); }
-
-  .atlas-showcase + .chapter-layout {
-    margin-top: 3.5rem;
-  }
-  .atlas-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 1.5rem 2rem;
-    flex-wrap: wrap;
-    margin-bottom: 1.5rem;
-  }
-  .atlas-header h2 {
-    margin-bottom: 0.5rem;
-  }
-  .atlas-copy {
-    margin: 0;
-    max-width: 58ch;
-  }
-  .atlas-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-  }
-  .atlas-shell {
-    padding: 0;
-    overflow: hidden;
-    background: #000;
-    border-color: var(--line);
-  }
-  .atlas-frame {
-    display: block;
-    width: 100%;
-    height: clamp(580px, 80vh, 860px);
-    border: 0;
-  }
-
   .chapter-layout {
     display: grid;
     grid-template-columns: 1.3fr 1fr;
@@ -333,6 +285,11 @@ const pageDescription = isCanada
     font-size: 0.85rem;
     color: var(--ink-soft);
   }
+  .leaders-empty {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+  }
 
   .map-card {
     padding: 0.85rem;
@@ -354,6 +311,44 @@ const pageDescription = isCanada
     color: var(--ink-soft);
     text-transform: uppercase;
     letter-spacing: 0.05em;
+  }
+
+  .custom-section {
+    margin-top: 3.5rem;
+    padding-top: 3rem;
+    border-top: 1px solid var(--line);
+  }
+  .custom-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1.5rem 2rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+  .custom-header h2 {
+    margin-bottom: 0.5rem;
+  }
+  .custom-copy {
+    margin: 0;
+    max-width: 58ch;
+  }
+  .custom-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .custom-shell {
+    padding: 0;
+    overflow: hidden;
+    background: #000;
+    border-color: var(--line);
+  }
+  .custom-frame {
+    display: block;
+    width: 100%;
+    height: clamp(580px, 80vh, 860px);
+    border: 0;
   }
 
   .chapter-pager {
@@ -450,8 +445,11 @@ const pageDescription = isCanada
 
       map.addControl(new NavigationControl({ showCompass: false }), "top-right");
 
+      const membersText = members > 0
+        ? `<br>${members} ${members === 1 ? "member" : "members"}`
+        : "";
       const popup = new Popup({ offset: 16 }).setHTML(
-        `<strong>${name}</strong><br>${members} ${members === 1 ? "member" : "members"}`
+        `<strong>${name}</strong>${membersText}`
       );
 
       new Marker({ color: "#b5563a" })

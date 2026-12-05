@@ -6,6 +6,23 @@ export interface ChapterMember {
   bio?: string;
 }
 
+export interface ChapterCustomLink {
+  label: string;
+  href: string;
+  primary?: boolean;
+  download?: string;
+  external?: boolean;
+}
+
+export interface ChapterCustomContent {
+  eyebrow: string;
+  title: string;
+  description?: string;
+  embedUrl?: string;
+  embedTitle?: string;
+  links?: ChapterCustomLink[];
+}
+
 export interface Chapter {
   id: string;
   name: string;
@@ -14,10 +31,51 @@ export interface Chapter {
   lat: number | null;
   lng: number | null;
   members: ChapterMember[];
+  custom?: ChapterCustomContent;
 }
 
 const REGIONAL_INDICATOR_START = 0x1f1e6;
 const REGIONAL_INDICATOR_END = 0x1f1ff;
+
+/** Country-specific custom sections keyed by lowercase ISO 3166-1 alpha-2 code. */
+const CHAPTER_CUSTOM_CONTENT: Record<string, ChapterCustomContent> = {
+  ca: {
+    eyebrow: "Chapter showcase",
+    title: "Geological Sites of Canada",
+    description:
+      "An interactive atlas built by the I-GYM Canadian Chapter featuring 73 fossil sites, rock and mineral localities, landforms, and museums across all 13 provinces and territories.",
+    embedUrl: "/ca/geological-sites-of-canada.html",
+    embedTitle: "Geological Sites of Canada — I-GYM Canadian Chapter",
+    links: [
+      {
+        label: "Open full-screen",
+        href: "/ca/geological-sites-of-canada.html",
+        primary: true,
+        external: true,
+      },
+      {
+        label: "Download CSV",
+        href: "/ca/geological-sites-of-canada.csv",
+        download: "geological-sites-of-canada.csv",
+      },
+      {
+        label: "Photo credits",
+        href: "/ca/photo-credits.txt",
+        external: true,
+      },
+    ],
+  },
+};
+
+const CANADA_FALLBACK: Chapter = {
+  id: "canada",
+  name: "Canada",
+  flag: "🇨🇦",
+  code: "ca",
+  lat: 56.1304,
+  lng: -106.3468,
+  members: [],
+};
 
 /** Convert a two-character regional indicator flag emoji to a lowercase ISO 3166-1 alpha-2 code. */
 export function flagToIsoCode(flag?: string): string | null {
@@ -51,17 +109,7 @@ function normalizeMember(entry: unknown): ChapterMember | null {
   return null;
 }
 
-const CANADA_FALLBACK: Chapter = {
-  id: "canada",
-  name: "Canada",
-  flag: "🇨🇦",
-  code: "ca",
-  lat: 56.1304,
-  lng: -106.3468,
-  members: [],
-};
-
-/** Fetch all I-GYM chapters from Firestore with normalized ISO codes and member lists. */
+/** Fetch all I-GYM chapters from Firestore with normalized ISO codes, member lists, and custom chapter sections. */
 export async function getChapters(): Promise<Chapter[]> {
   const snapshot = await getDocs(collection(db, "Chapters"));
 
@@ -72,23 +120,28 @@ export async function getChapters(): Promise<Chapter[]> {
       typeof data.code === "string" && /^[a-z]{2}$/i.test(data.code.trim())
         ? data.code.trim().toLowerCase()
         : null;
+    const code = explicitCode ?? flagToIsoCode(flag);
     const rawMembers = Array.isArray(data.memberList) ? data.memberList : [];
 
     return {
       id: doc.id,
       name: typeof data.name === "string" ? data.name : doc.id,
       flag,
-      code: explicitCode ?? flagToIsoCode(flag),
+      code,
       lat: typeof data.lat === "number" ? data.lat : null,
       lng: typeof data.lng === "number" ? data.lng : null,
       members: rawMembers
         .map(normalizeMember)
         .filter((m): m is ChapterMember => m !== null),
+      custom: code ? CHAPTER_CUSTOM_CONTENT[code] : undefined,
     };
   });
 
   if (!chapters.some((c) => c.code === "ca")) {
-    chapters.push(CANADA_FALLBACK);
+    chapters.push({
+      ...CANADA_FALLBACK,
+      custom: CHAPTER_CUSTOM_CONTENT.ca,
+    });
   }
 
   return chapters.sort((a, b) => a.name.localeCompare(b.name));

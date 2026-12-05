@@ -37,8 +37,8 @@ const totalMembers = chapters.reduce((sum, c) => sum + c.members.length, 0);
                 <span class="tag">
                   {c.members.length > 0
                     ? `${c.members.length} ${c.members.length === 1 ? "member" : "members"}`
-                    : c.code === "ca"
-                      ? "73 geosites"
+                    : c.custom
+                      ? "Chapter showcase"
                       : "Chapter"}
                 </span>
               </div>
@@ -51,9 +51,9 @@ const totalMembers = chapters.reduce((sum, c) => sum + c.members.length, 0);
                     </li>
                   ))}
                 </ul>
-              ) : c.code === "ca" ? (
+              ) : c.custom ? (
                 <p class="chapter-summary">
-                  Interactive atlas of 73 geological sites across 13 provinces and territories.
+                  {c.custom.title} — {c.custom.description}
                 </p>
               ) : null}
               {href && (
