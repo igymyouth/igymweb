@@ -82,7 +82,11 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
                 <ul class="sub-menu" id={menuId}>
                   {l.children.map((c) => (
                     <li>
-                      <a href={c.href} aria-current={current === c.href ? "page" : undefined}>
+                      <a
+                        href={c.href}
+                        aria-current={current === c.href ? "page" : undefined}
+                        class:list={[{ "is-active": current.startsWith(c.href + "/") }]}
+                      >
                         <span class="sub-label">{c.label}</span>
                         {c.desc && <span class="sub-desc">{c.desc}</span>}
                       </a>
@@ -320,7 +324,8 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
     white-space: nowrap;
   }
   .nav-links .sub-menu a:hover,
-  .nav-links .sub-menu a[aria-current="page"] {
+  .nav-links .sub-menu a[aria-current="page"],
+  .nav-links .sub-menu a.is-active {
     background: var(--stone);
     color: var(--rust);
   }
