@@ -4,6 +4,7 @@
 import { Map, Marker, NavigationControl, LngLatBounds, setWorkerUrl } from "maplibre-gl";
 import type { GeoJSONSource, MapMouseEvent, StyleSpecification } from "maplibre-gl";
 import countriesUrl from "../data/countries.geojson?url";
+import { countryKey, normName } from "./country-names";
 // MapLibre 6 looks for its worker next to its own file, which doesn't exist once Vite
 // bundles the site. Bundle the worker (with its shared chunk) as one file and point to it.
 import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
@@ -20,25 +21,13 @@ type CountryFeature = {
   geometry: { type: "Polygon"; coordinates: Position[][] } | { type: "MultiPolygon"; coordinates: Position[][][] };
 };
 
-// Chapter names (as stored in Firestore) that differ from the Natural Earth names
-const NAME_ALIASES: Record<string, string> = {
-  usa: "United States of America",
-  "united states": "United States of America",
-  us: "United States of America",
-  uk: "United Kingdom",
-  "great britain": "United Kingdom",
-  korea: "South Korea",
-  "republic of korea": "South Korea",
-  "czech republic": "Czechia",
-};
-
 const RESUME_AFTER_MS = 4000;
 const DEGREES_PER_SECOND = 3;
 const MAX_COUNTRY_ZOOM = 4.2; // keeps tiny countries (Singapore, Hong Kong) from zooming in too far
 
 // Same slug rule as the Youth Leaders page ("Sri Lanka" -> "sri-lanka")
 const slugify = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const norm = (s: string) => s.trim().toLowerCase();
+const norm = normName;
 
 // ---- colours: read the site's CSS variables so the globe follows the palette ----
 const cssVar = (name: string, fallback: string) =>
@@ -380,7 +369,7 @@ export function initChapterGlobe(mapEl: HTMLElement, chapters: Chapter[]) {
       });
 
       chapters.forEach((chapter) => {
-        const wanted = norm(NAME_ALIASES[norm(chapter.name)] ?? chapter.name);
+        const wanted = countryKey(chapter.name);
         const id = lookup.get(wanted);
         if (id === undefined) {
           console.warn(`[globe] No country shape matches chapter "${chapter.name}"; showing its marker only.`);
