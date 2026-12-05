@@ -229,12 +229,14 @@ const facts = [
   .facts {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
     margin: 0;
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
   }
-  .fact { padding: 1.1rem 1.25rem 1.2rem 0; }
-  .fact + .fact { padding-left: 1.25rem; border-left: 1px solid var(--line); }
+  .fact { background: var(--stone); padding: 1.1rem 1.25rem 1.2rem; }
   .fact dt {
     font-family: var(--font-mono);
     font-size: 0.72rem;
@@ -406,8 +408,6 @@ const facts = [
   }
   @media (max-width: 860px) {
     .facts { grid-template-columns: 1fr 1fr; }
-    .fact:nth-child(3) { padding-left: 0; border-left: 0; }
-    .fact:nth-child(n + 3) { border-top: 1px solid var(--line); }
     .overview-inner { grid-template-columns: 1fr; gap: 0.5rem; }
     .day { grid-template-columns: 1fr; gap: 1rem; }
     .day-head { position: static; }
