@@ -1,10 +1,10 @@
 // Interactive topographic map for the homepage hero: coloured rock bands with contour
-// lines that swell under the pointer, plus a legend that highlights band groups.
+// lines that swell under the pointer.
 // Everything is drawn on one canvas; nothing is loaded from the network.
 
 type RGB = [number, number, number];
 
-// Six bands from low to high: yellows, oranges, browns (pairs match the legend groups)
+// Six bands from low to high: yellows, oranges, browns
 const COL: RGB[] = [
   [250, 236, 192], // pale yellow
   [244, 210, 128], // golden yellow
@@ -14,8 +14,6 @@ const COL: RGB[] = [
   [190, 150, 110], // brown
 ];
 const NAMES = ["Alluvium", "Sandstone", "Limestone", "Shale", "Granite", "Basalt"];
-const GRP = [0, 0, 1, 1, 2, 2];
-const PAPER: RGB = [248, 241, 227];
 
 // Sum of sine waves = a smooth, repeatable "terrain"
 const KX = [3.1, 5.7, 8.3, 12.1, 17.9, 2.3];
@@ -47,7 +45,7 @@ export function initTopoMap(hero: HTMLElement) {
   let W = 0, H = 0, gw = 0, gh = 0, dpr = 1;
   let base = new Float32Array(0), f = new Float32Array(0);
   let img: ImageData | null = null;
-  let grp = -1, sticky = -1, fade = 0, str = 0, inside = false;
+  let str = 0, inside = false;
   let tx = 0, ty = 0, ex = 0, ey = 0, dirty = true, visible = true, raf = 0;
 
   function resize() {
@@ -85,10 +83,10 @@ export function initTopoMap(hero: HTMLElement) {
     for (let j = 0, p = 0; j < gh; j++) for (let i = 0; i < gw; i++, p += 4) {
       let v = f[j * gw + i];
       v = v < 0 ? 0 : v > 0.999 ? 0.999 : v;
-      const b = (v * 6) | 0, c = COL[b], m = grp >= 0 && GRP[b] !== grp ? fade : 0;
-      d[p] = c[0] + (PAPER[0] - c[0]) * m;
-      d[p + 1] = c[1] + (PAPER[1] - c[1]) * m;
-      d[p + 2] = c[2] + (PAPER[2] - c[2]) * m;
+      const c = COL[(v * 6) | 0];
+      d[p] = c[0];
+      d[p + 1] = c[1];
+      d[p + 2] = c[2];
       d[p + 3] = 255;
     }
     lc.putImageData(img, 0, 0);
@@ -151,10 +149,10 @@ export function initTopoMap(hero: HTMLElement) {
 
   function tick() {
     raf = 0;
-    const ts = inside ? 1 : 0, tf = grp >= 0 ? 0.72 : 0, k = reduce ? 1 : 0.16;
-    const nx = ex + (tx - ex) * k, ny = ey + (ty - ey) * k, ns = str + (ts - str) * k, nf = fade + (tf - fade) * k;
-    const moving = Math.abs(nx - ex) > 0.1 || Math.abs(ny - ey) > 0.1 || Math.abs(ns - str) > 0.003 || Math.abs(nf - fade) > 0.003;
-    ex = nx; ey = ny; str = ns; fade = nf;
+    const ts = inside ? 1 : 0, k = reduce ? 1 : 0.16;
+    const nx = ex + (tx - ex) * k, ny = ey + (ty - ey) * k, ns = str + (ts - str) * k;
+    const moving = Math.abs(nx - ex) > 0.1 || Math.abs(ny - ey) > 0.1 || Math.abs(ns - str) > 0.003;
+    ex = nx; ey = ny; str = ns;
     if (moving) dirty = true;
     if (dirty) { dirty = false; render(); }
     // keep animating only while something is still settling
@@ -174,23 +172,6 @@ export function initTopoMap(hero: HTMLElement) {
     inside = false;
     if (read) read.textContent = "Move over the map";
     poke();
-  });
-
-  const btns = Array.from(hero.querySelectorAll<HTMLButtonElement>(".topo-legend button"));
-  btns.forEach((b) => {
-    const g = Number(b.dataset.g);
-    const show = () => { grp = g; poke(); };
-    const restore = () => { grp = sticky; poke(); };
-    b.addEventListener("mouseenter", show);
-    b.addEventListener("mouseleave", restore);
-    b.addEventListener("focus", show);
-    b.addEventListener("blur", restore);
-    b.addEventListener("click", () => {
-      sticky = sticky === g ? -1 : g;
-      grp = sticky;
-      btns.forEach((x) => x.setAttribute("aria-pressed", String(Number(x.dataset.g) === sticky)));
-      poke();
-    });
   });
 
   new ResizeObserver(() => { resize(); poke(); }).observe(hero);

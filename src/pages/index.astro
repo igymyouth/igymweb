@@ -5,6 +5,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import 'swiper/css';
 import 'swiper/css/pagination';
 import 'swiper/css/navigation';
+import LOGO from "../media/logo.png"
 import img1 from "../media/img1.jpeg"
 import img2 from "../media/img2.jpeg"
 import img3 from "../media/img3.jpeg"
@@ -19,13 +20,6 @@ const log = [
   { k: "Launched", n: "2024", d: "August 2024" },
   { k: "Members", n: "60", suffix: "+", d: "from 19 different countries worldwide" },
   { k: "Chapters", n: "19" },
-];
-
-// Legend for the hero map: each group lights up a pair of map bands
-const legend = [
-  { label: "Student chapters", desc: "Run by students, region by region.", colors: ["#FAECC0", "#F4D280"] },
-  { label: "IGEO olympiad training", desc: "Preparing for the International Geoscience Olympiad.", colors: ["#F9CDA0", "#EEA66C"] },
-  { label: "Youth advocacy", desc: "A young voice for Earth science education.", colors: ["#DBBE9A", "#BE966E"] },
 ];
 
 // Top-border colours cycled across the reflection notes
@@ -134,14 +128,8 @@ const chapterMarkers = snapshot.docs.map((doc) => {
         <a href="/events" class="btn btn-primary">See upcoming events</a>
       </div>
 
-      <div class="hero-card topo-legend" role="group" aria-label="Map legend">
-        <h2>Map legend</h2>
-        {legend.map((g, i) => (
-          <button type="button" data-g={i} aria-pressed="false">
-            <span class="sw" aria-hidden="true">{g.colors.map((c) => <i style={`background:${c}`}></i>)}</span>
-            <span><b>{g.label}</b><small>{g.desc}</small></span>
-          </button>
-        ))}
+      <div class="hero-logo" role="img" aria-label="International Geoscience Youth Movement Logo">
+        <img src={LOGO.src} alt="IGYM Logo" />
       </div>
     </section>
 
@@ -266,21 +254,23 @@ const chapterMarkers = snapshot.docs.map((doc) => {
   .hero-title .eyebrow--nolinedash { margin-bottom: 0.9rem; }
   .hero-lede { margin: 1.1rem 0 1.5rem; font-size: 1.02rem; }
 
-  .topo-legend { width: min(100%, 340px); }
-  .topo-legend h2 { font-size: 1.15rem; margin-bottom: 10px; }
-  .topo-legend button {
-    display: flex; gap: 12px; align-items: center; width: 100%;
-    text-align: left; font: inherit; color: var(--ink);
-    background: none; border: 0; border-top: 1px solid var(--line);
-    padding: 11px 4px; cursor: pointer; transition: background 0.2s;
+  /* the I-GYM seal, sized and shadowed as in the original hero */
+  .hero-logo {
+    position: relative;
+    z-index: 2;
+    align-self: center;
+    flex: 0 1 380px;
+    display: flex;
+    justify-content: center;
+    margin-right: clamp(0px, 3vw, 48px);
+    pointer-events: none;
   }
-  .topo-legend button:hover,
-  .topo-legend button[aria-pressed="true"] { background: rgba(224, 122, 46, 0.12); }
-  .topo-legend button[aria-pressed="true"] b { color: var(--rust); }
-  .sw { display: flex; flex: none; border: 1px solid var(--ink); }
-  .sw i { width: 16px; height: 22px; display: block; }
-  .topo-legend b { display: block; font-weight: 600; line-height: 1.25; }
-  .topo-legend small { display: block; color: var(--ink-soft); font-size: 0.85rem; line-height: 1.35; }
+  .hero-logo img {
+    width: min(100%, 380px);
+    height: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 12px 20px rgba(43, 29, 18, 0.18));
+  }
 
   .topo-read {
     position: absolute; z-index: 2; left: 30px; top: 30px;
@@ -307,7 +297,8 @@ const chapterMarkers = snapshot.docs.map((doc) => {
   @media (max-width: 700px) {
     .hero { padding: 84px 22px 22px; min-height: 0; }
     .hero::after { inset: 8px; }
-    .topo-legend { width: 100%; }
+    .hero-logo { order: -1; flex-basis: 100%; margin-right: 0; }
+    .hero-logo img { width: min(100%, 240px); }
     .topo-north { right: 20px; top: 20px; }
     .topo-scale, .topo-read { display: none; }
   }
