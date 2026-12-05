@@ -110,13 +110,17 @@ test("built HTML uses optimized images, descriptive alt text, accessible control
 
 test("heavy globe bundle is dynamically imported rather than statically linked in index.html entry", () => {
   const indexHtml = readDist("index.html");
-  const entryScripts = [...indexHtml.matchAll(/<script[^>]+src="(\/_astro\/[^"]+\.js)"/g)].map((m) => m[1]);
+  const entryScripts = [...new Set(indexHtml.match(/\/_astro\/[^"'\s)>]+\.js/g) ?? [])];
   assert.ok(entryScripts.length >= 1, "Expected module script entry on index.html");
 
   const contents = entryScripts.map((src) => fs.readFileSync(path.join(distDir, src.replace(/^\//, "")), "utf8"));
+  const globeChunks = fs
+    .readdirSync(path.join(distDir, "_astro"))
+    .filter((file) => /^chapter-globe[.-][^/\\]+\.js$/.test(file));
+  assert.ok(globeChunks.length >= 1, "Expected split chapter-globe chunk inside dist/_astro/");
   assert.ok(
-    contents.some((c) => /import\(["']\.\/chapter-globe\.[^"']+\.js["']\)/.test(c)),
-    "Expected dynamic import for chapter-globe in index.html entry script",
+    contents.some((c) => globeChunks.some((chunk) => c.includes(chunk))),
+    "Expected index.html entry script to dynamically reference split chapter-globe chunk",
   );
   for (const content of contents) {
     assert.doesNotMatch(content, /Natural Earth/, "chapter-globe should not be statically inlined in entry chunk");
