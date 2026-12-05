@@ -184,10 +184,10 @@ export function initCounters(root: ParentNode = document) {
       const t0 = performance.now();
       const step = (t: number) => {
         const k = Math.min(1, (t - t0) / 1200);
-        el.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))) + (k === 1 ? suffix : "");
+        el.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))) + suffix; // suffix shown throughout
         if (k < 1) requestAnimationFrame(step);
       };
-      el.textContent = "0";
+      el.textContent = "0" + suffix;
       requestAnimationFrame(step);
     }
   }, { threshold: 0.6 });
