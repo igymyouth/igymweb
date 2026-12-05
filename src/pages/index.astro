@@ -15,11 +15,18 @@ import img6 from "../media/img6.jpeg"
 import img7 from "../media/img7.jpeg"
 import img8 from "../media/img8.jpeg"
 
+// Member and chapter totals come from the same chapter data as the Youth Leaders
+// page, so both pages always show the same numbers after each build.
+import { getChapters } from "../lib/chapters";
+const allChapters = await getChapters();
+const chapterCount = allChapters.length;
+const memberCount = allChapters.reduce((sum, c) => sum + c.members.length, 0);
+
 const log = [
   { k: "Founded", n: "2023" },
   { k: "Launched", n: "2024", d: "August 2024" },
-  { k: "Members", n: "60", suffix: "+", d: "from 19 different countries worldwide" },
-  { k: "Chapters", n: "19" },
+  { k: "Members", n: String(memberCount), d: `from ${chapterCount} different countries worldwide` },
+  { k: "Chapters", n: String(chapterCount) },
 ];
 
 // Top-border colours cycled across the reflection notes
@@ -107,7 +114,7 @@ const chapterMarkers = snapshot.docs.map((doc) => {
   };
 });
 ---
-<Layout title="Home" description="IGYM is the International Geoscience Youth Movement — student chapters, IGEO olympiad training, and youth advocacy for earth science, in 46 countries.">
+<Layout title="Home" description={`IGYM is the International Geoscience Youth Movement — student chapters, IGEO olympiad training, and youth advocacy for earth science, in ${chapterCount} countries.`}>
 
   <div id="site-content">
     <section class="hero" id="hero">
