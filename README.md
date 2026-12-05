@@ -41,7 +41,8 @@ Website for the **International Geoscience Youth Movement (I-GYM)**, built with 
 │   │   └── Layout.astro                   # Base HTML shell, metadata, and Google Fonts
 │   ├── lib/
 │   │   ├── chapters.ts                    # Firestore Chapters loader, ISO code derivation, member helpers & showcases
-│   │   └── firebase.js                    # Firebase app & Firestore client initialization
+│   │   ├── firestore-rest.js              # Service Account OAuth2/REST reader used by CI builds
+│   │   └── firebase.js                    # Firebase app, Firestore client & optional App Check initialization
 │   ├── media/                             # Local logos, workshop photos, and mentor portraits
 │   ├── pages/
 │   │   ├── index.astro                    # Landing page (hero topo canvas, 3D globe, milestones, reflections)
@@ -97,6 +98,7 @@ Firebase configuration lives in `src/lib/firebase.js`.
   - Expected fields per document: `name` (string), `flag` (two-character regional indicator flag emoji, e.g. `"🇮🇳"`), `memberList` (array of leader name strings or `{ name, bio }` objects), `members` (number), `lat` (number), `lng` (number), and optional `code` (two-letter ISO override).
   - `flagToIsoCode()` in `src/lib/chapters.ts` derives the lowercase two-letter route slug from `flag` unless an explicit `code` is provided.
   - Because `astro.config.mjs` produces a static build (`output: "static"`), `Chapters` is queried **at build time** during `npm run build` (and per request during `npm run dev`). Updating `Chapters` in Firestore requires rebuilding and redeploying the site (for example via the manual `sheet-sync-deploy.yml` workflow) for production changes to take effect.
+  - In CI/deploy workflows (`FIREBASE_SERVICE_ACCOUNT` set via `FIREBASE_SERVICE_ACCOUNT_IGYMWEB`), `src/lib/firestore-rest.js` authenticates directly with Firestore via Google OAuth2 so builds succeed even when browser API keys are referrer-restricted or App Check is enforced. Local and fork builds without a service account fall back to the Web SDK.
 - **`Applications` collection** (written client-side in `src/pages/get-involved.astro`):
   - Stores `{ name, email, location, interest, message, timestamp }` on form submission.
 - **Security & Rules (`firestore.rules` & `firebase.json`):**
