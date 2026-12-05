@@ -2,11 +2,8 @@
 // shape into a small SVG path (viewBox 0 0 100 100) for the chapter cards.
 // Runs in Astro's frontmatter only, so no map data is shipped to the browser.
 import countriesRaw from "../data/countries.geojson?raw";
-// Higher-detail shapes for countries too small to read at the default scale.
-// These take priority when present:
-//   Hong Kong: Natural Earth 1:10m (public domain)
-//   Singapore: geoBoundaries gbOpen SGP ADM0, from the Urban Redevelopment Authority
-//              (data.gov.sg), ODbL 1.0, which asks for attribution where the data is shown.
+// Higher-detail shapes (Natural Earth 1:10m, public domain) for countries too small
+// to read at the default scale, e.g. Singapore and Hong Kong. These take priority.
 import detailRaw from "../data/countries-detail.geojson?raw";
 import { countryKey, normName } from "./country-names";
 
