@@ -3,8 +3,8 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Chapter directory: read by Astro at build time via client SDK; never writable from browsers.
-    // Once build-time chapter reads authenticate via Firebase Admin SDK, change `read` to `false`.
+    // Chapter directory: read at build time by CI (via Service Account REST in src/lib/firestore-rest.js);
+    // never writable from browsers. Set `allow read: if false;` if all unauthenticated client reads are disabled.
     match /Chapters/{chapterId} {
       allow read: if true;
       allow write: if false;
