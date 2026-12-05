@@ -115,7 +115,7 @@ export function countryOutline(chapterName: string): string | null {
   return parts.join("") || null;
 }
 
-/** Line-drawing outline for a chapter's country, if one has been drawn (see outline-art.js). */
+/** Supplied outline for a chapter's country, if one has been drawn (see outline-art.js). */
 export function countryLineArt(chapterName: string): string | null {
   return (outlineArt as Record<string, string>)[countryKey(chapterName)] ?? null;
 }
