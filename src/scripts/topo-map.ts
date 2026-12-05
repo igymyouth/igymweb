@@ -13,7 +13,6 @@ const COL: RGB[] = [
   [219, 190, 154], // tan
   [190, 150, 110], // brown
 ];
-const NAMES = ["Alluvium", "Sandstone", "Limestone", "Shale", "Granite", "Basalt"];
 
 // Sum of sine waves = a smooth, repeatable "terrain"
 const KX = [3.1, 5.7, 8.3, 12.1, 17.9, 2.3];
@@ -34,7 +33,6 @@ const SYM = [
 
 export function initTopoMap(hero: HTMLElement) {
   const cv = hero.querySelector<HTMLCanvasElement>("canvas.topo-canvas");
-  const read = hero.querySelector<HTMLElement>(".topo-read");
   if (!cv) return;
   const cx = cv.getContext("2d")!;
   const lo = document.createElement("canvas");
@@ -139,12 +137,6 @@ export function initTopoMap(hero: HTMLElement) {
       cx.fillText(String(dip), x - n * 20 - 5, y + c * 20 + 4);
     }
 
-    if (inside && read) {
-      const gi = Math.min(gw - 1, Math.max(0, Math.round(ex / G)));
-      const gj = Math.min(gh - 1, Math.max(0, Math.round(ey / G)));
-      const vv = Math.min(0.999, Math.max(0, f[gj * gw + gi]));
-      read.textContent = `Elevation ${Math.round(200 + vv * 2800).toLocaleString("en-US")} m · ${NAMES[(vv * 6) | 0]}`;
-    }
   }
 
   function tick() {
@@ -170,7 +162,6 @@ export function initTopoMap(hero: HTMLElement) {
   });
   hero.addEventListener("pointerleave", () => {
     inside = false;
-    if (read) read.textContent = "Move over the map";
     poke();
   });
 

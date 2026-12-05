@@ -111,6 +111,7 @@ export function initChapterGlobe(mapEl: HTMLElement, chapters: Chapter[]) {
   // Colours drawn from the site's orange / yellow / brown map-sheet palette:
   // a tan sea, pale cream-and-amber land, chapter countries in burnt orange
   const ocean = mix(stone, brown, 0.42);
+  const space = mix(stone, brown, 0.2); // the area around the globe, a shade darker than the page
   const landTones = [
     mix(paper, yellow, 0.3), // pale yellow
     mix(paper, orangeLight, 0.38), // apricot
@@ -134,9 +135,9 @@ export function initChapterGlobe(mapEl: HTMLElement, chapters: Chapter[]) {
       graticule: { type: "geojson", data: graticule() },
     },
     sky: {
-      "sky-color": paper,
-      "horizon-color": mix(paper, brown, 0.3),
-      "fog-color": paper,
+      "sky-color": space,
+      "horizon-color": mix(space, paper, 0.55),
+      "fog-color": space,
       "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, 0.8, 4, 0.5, 6, 0],
     },
     layers: [
