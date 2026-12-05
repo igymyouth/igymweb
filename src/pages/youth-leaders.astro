@@ -1,22 +1,11 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import FaultLine from "../components/FaultLine.astro";
+import { getChapters } from "../lib/chapters";
 
 // Each member optionally supports a bio field for chapters that want to add
 // short profiles later, e.g. { name: "...", bio: "..." }
-import { db } from "../lib/firebase.js";
-import { collection, getDocs } from "firebase/firestore";
-
-const snapshot = await getDocs(collection(db, "Chapters"));
-const chapters = snapshot.docs.map((doc) => {
-  const data = doc.data();
-  return {
-    name: data.name,
-    flag: data.flag,
-    members: data.memberList.map((m) => ({ name: m })),
-  };
-});
-
+const chapters = await getChapters();
 const totalMembers = chapters.reduce((sum, c) => sum + c.members.length, 0);
 ---
 
@@ -38,22 +27,43 @@ const totalMembers = chapters.reduce((sum, c) => sum + c.members.length, 0);
     <div class="container">
       <p class="eyebrow">Chapters</p>
       <div class="chapter-grid">
-        {chapters.map((c) => (
-          <article class="card chapter-card">
-            <div class="chapter-head">
-              <h3><span class="flag" aria-hidden="true">{c.flag}</span> {c.name}</h3>
-              <span class="tag">{c.members.length} {c.members.length === 1 ? "member" : "members"}</span>
-            </div>
-            <ul class="member-list">
-              {c.members.map((m) => (
-                <li>
-                  <span class="member-name">{m.name}</span>
-                  {m.bio && <p class="member-bio">{m.bio}</p>}
-                </li>
-              ))}
-            </ul>
-          </article>
-        ))}
+        {chapters.map((c) => {
+          const href = c.code ? `/${c.code}` : undefined;
+          const CardTag = href ? "a" : "article";
+          return (
+            <CardTag href={href} class:list={["card", "chapter-card", href && "chapter-link"]}>
+              <div class="chapter-head">
+                <h3><span class="flag" aria-hidden="true">{c.flag}</span> {c.name}</h3>
+                <span class="tag">
+                  {c.members.length > 0
+                    ? `${c.members.length} ${c.members.length === 1 ? "member" : "members"}`
+                    : c.custom
+                      ? "Chapter showcase"
+                      : "Chapter"}
+                </span>
+              </div>
+              {c.members.length > 0 ? (
+                <ul class="member-list">
+                  {c.members.map((m) => (
+                    <li>
+                      <span class="member-name">{m.name}</span>
+                      {m.bio && <p class="member-bio">{m.bio}</p>}
+                    </li>
+                  ))}
+                </ul>
+              ) : c.custom ? (
+                <p class="chapter-summary">
+                  {c.custom.title} — {c.custom.description}
+                </p>
+              ) : null}
+              {href && (
+                <span class="chapter-cta">
+                  View chapter <span aria-hidden="true">&rarr;</span>
+                </span>
+              )}
+            </CardTag>
+          );
+        })}
       </div>
     </div>
   </section>
@@ -96,6 +106,37 @@ const totalMembers = chapters.reduce((sum, c) => sum + c.members.length, 0);
   }
 
   .chapter-card { display: flex; flex-direction: column; }
+  .chapter-link {
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.2s ease, transform 0.15s ease;
+  }
+  .chapter-link:hover,
+  .chapter-link:focus-visible {
+    border-color: var(--rust);
+    transform: translateY(-2px);
+  }
+  .chapter-link:focus-visible {
+    outline: 2px solid var(--rust);
+    outline-offset: 3px;
+  }
+  .chapter-cta {
+    margin-top: auto;
+    padding-top: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-soft);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    transition: color 0.2s ease;
+  }
+  .chapter-link:hover .chapter-cta,
+  .chapter-link:focus-visible .chapter-cta {
+    color: var(--rust);
+  }
   .chapter-head {
     display: flex;
     justify-content: space-between;
@@ -104,7 +145,6 @@ const totalMembers = chapters.reduce((sum, c) => sum + c.members.length, 0);
     margin-bottom: 1rem;
   }
   .chapter-head h3 { font-size: var(--step-1); margin: 0; }
-  .flag { font-size: 1.05em; }
   .chapter-head .tag {
     white-space: nowrap;
     font-size: 0.75rem;
@@ -132,6 +172,11 @@ const totalMembers = chapters.reduce((sum, c) => sum + c.members.length, 0);
   .member-bio {
     margin: 0.25rem 0 0;
     font-size: 0.85rem;
+    color: var(--ink-soft);
+  }
+  .chapter-summary {
+    margin: 0;
+    font-size: 0.92rem;
     color: var(--ink-soft);
   }
 
