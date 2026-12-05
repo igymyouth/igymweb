@@ -137,7 +137,8 @@ export function initChapterGlobe(mapEl: HTMLElement, chapters: Chapter[]) {
   const style: StyleSpecification = {
     version: 8,
     sources: {
-      countries: { type: "geojson", data: { type: "FeatureCollection", features: [] } },
+      // a little extra simplification at globe scale; buffer/maxzoom keep tiles light
+      countries: { type: "geojson", data: { type: "FeatureCollection", features: [] }, tolerance: 0.6, buffer: 32, maxzoom: 6 },
       graticule: { type: "geojson", data: graticule() },
     },
     sky: {
@@ -184,22 +185,15 @@ export function initChapterGlobe(mapEl: HTMLElement, chapters: Chapter[]) {
         id: "selected-glow",
         type: "line",
         source: "countries",
-        paint: {
-          "line-color": ochre,
-          "line-width": 9,
-          "line-blur": 7,
-          "line-opacity": ["case", ["boolean", ["feature-state", "selected"], false], 0.9, 0],
-        },
+        filter: ["==", ["id"], -1], // set to the selected country only
+        paint: { "line-color": ochre, "line-width": 9, "line-blur": 7, "line-opacity": 0.9 },
       },
       {
         id: "selected-outline",
         type: "line",
         source: "countries",
-        paint: {
-          "line-color": ochre,
-          "line-width": 1.6,
-          "line-opacity": ["case", ["boolean", ["feature-state", "selected"], false], 1, 0],
-        },
+        filter: ["==", ["id"], -1],
+        paint: { "line-color": ochre, "line-width": 1.6 },
       },
     ],
   };
@@ -213,6 +207,7 @@ export function initChapterGlobe(mapEl: HTMLElement, chapters: Chapter[]) {
     maxZoom: 6,
     // On touch screens one finger scrolls the page; two fingers move the globe
     cooperativeGestures: coarsePointer,
+    pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
     attributionControl: { compact: false, customAttribution: "Map data: Natural Earth" },
   });
 
@@ -225,28 +220,37 @@ export function initChapterGlobe(mapEl: HTMLElement, chapters: Chapter[]) {
   let onScreen = true;
   let selected: { chapter: Chapter; featureId: number | null } | null = null;
 
-  const pause = () => { lastInteraction = performance.now(); };
+  let stopSpinRef = () => {};
+  const pause = () => { lastInteraction = performance.now(); stopSpinRef(); };
   ["pointerdown", "wheel", "touchstart", "keydown"].forEach((type) =>
     mapEl.addEventListener(type, pause, { passive: true })
   );
   map.on("move", (e) => { if ((e as { originalEvent?: Event }).originalEvent) pause(); });
-  new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; }).observe(mapEl);
-
+  // Rotation runs as long linear easeTo segments, so MapLibre moves the camera inside its
+  // own render loop (smooth) instead of us nudging it from a separate timer every frame.
+  const SEGMENT_MS = 12000;
+  let spinning = false;
+  const canSpin = () =>
+    !reduceMotion && onScreen && !selected && !hoveringMarker && performance.now() - lastInteraction > RESUME_AFTER_MS;
+  const spinStep = () => {
+    if (!canSpin()) { spinning = false; return; }
+    spinning = true;
+    const center = map.getCenter();
+    center.lng -= (DEGREES_PER_SECOND * SEGMENT_MS) / 1000;
+    map.easeTo({ center, duration: SEGMENT_MS, easing: (t) => t });
+  };
+  const stopSpin = () => { if (spinning) { spinning = false; map.stop(); } };
+  stopSpinRef = stopSpin;
+  map.on("moveend", () => { if (spinning) spinStep(); });
   if (!reduceMotion) {
-    let prev = performance.now();
-    const spin = (now: number) => {
-      const dt = Math.min(now - prev, 100);
-      prev = now;
-      const idle = now - lastInteraction > RESUME_AFTER_MS;
-      if (idle && onScreen && !selected && !hoveringMarker && !map.isMoving()) {
-        const center = map.getCenter();
-        center.lng -= (DEGREES_PER_SECOND * dt) / 1000;
-        map.jumpTo({ center });
-      }
-      requestAnimationFrame(spin);
-    };
-    requestAnimationFrame(spin);
+    // (re)start once things have been idle for a few seconds
+    window.setInterval(() => { if (!spinning && !map.isMoving() && canSpin()) spinStep(); }, 300);
   }
+
+  new IntersectionObserver(([entry]) => {
+    onScreen = entry.isIntersecting;
+    if (!onScreen) stopSpin();
+  }).observe(mapEl);
 
   // ---- info card (created once, reused) ----
   const card = document.createElement("div");
@@ -281,11 +285,18 @@ export function initChapterGlobe(mapEl: HTMLElement, chapters: Chapter[]) {
       : { top: 50, right: 60, bottom: 50, left: card.offsetWidth + 60 };
   };
 
+  const setOutline = (id: number | null) => {
+    const filter = ["==", ["id"], id ?? -1] as never;
+    map.setFilter("selected-glow", filter);
+    map.setFilter("selected-outline", filter);
+  };
+
   function select(chapter: Chapter, opts: { focusCard?: boolean } = {}) {
     const featureId = chapterFeature.get(chapter) ?? null;
     if (selected?.featureId != null) map.setFeatureState({ source: "countries", id: selected.featureId }, { selected: false });
     selected = { chapter, featureId };
     if (featureId != null) map.setFeatureState({ source: "countries", id: featureId }, { selected: true });
+    setOutline(featureId);
 
     const count = Number(chapter.members) || 0;
     cardTitle.textContent = chapter.name;
@@ -306,6 +317,7 @@ export function initChapterGlobe(mapEl: HTMLElement, chapters: Chapter[]) {
     if (!selected) return;
     if (selected.featureId != null) map.setFeatureState({ source: "countries", id: selected.featureId }, { selected: false });
     selected = null;
+    setOutline(null);
     const hadFocus = card.contains(document.activeElement);
     card.hidden = true;
     if (hadFocus) mapEl.querySelector<HTMLElement>(".maplibregl-canvas")?.focus();
@@ -333,7 +345,7 @@ export function initChapterGlobe(mapEl: HTMLElement, chapters: Chapter[]) {
     label.textContent = chapter.name;
     el.append(dot, label);
 
-    el.addEventListener("mouseenter", () => { hoveringMarker = true; });
+    el.addEventListener("mouseenter", () => { hoveringMarker = true; stopSpin(); });
     el.addEventListener("mouseleave", () => { hoveringMarker = false; pause(); });
     // detail === 0 means it was activated from the keyboard: move focus into the card
     el.addEventListener("click", (e) => { e.stopPropagation(); select(chapter, { focusCard: e.detail === 0 }); });
