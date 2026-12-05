@@ -10,34 +10,36 @@
 <style>
 :root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
 :root {
-  --bg: #000000;
-  --surface: #0a0b0c;
-  --glass: rgba(7, 8, 9, 0.9);
-  --raised: #15171a;
-  --ink: #f4f5f6;
-  --ink-2: #b8bec3;
-  --muted: #858d93;
-  --hairline: rgba(255, 255, 255, 0.12);
-  --line: rgba(255, 255, 255, 0.3);
-  --hover: rgba(255, 255, 255, 0.07);
-  --current: rgba(255, 255, 255, 0.12);
-  --scrim: rgba(0, 0, 0, 0.6);
-  --shade: rgba(0, 0, 0, 0.9);
-  --shade-mid: rgba(0, 0, 0, 0.6);
-  --shade-0: rgba(0, 0, 0, 0);
-  --water: #020406;
-  --waterline: #0e1b24;
-  --water-ink: #5b7787;
-  --land: #171a1e;
-  --land-near: #0b0c0e;
-  --coast: #66747d;
-  --border-line: rgba(255, 255, 255, 0.2);
-  --grat: rgba(255, 255, 255, 0.05);
-  --critical: #ff8f7e;
-  --k-fossils: #d95926;
-  --k-rocks: #3987e5;
-  --k-landforms: #199e70;
-  --k-museums: #f2f4f5;
+  /* Recoloured to match the I-GYM site (orange / brown / yellow map-sheet palette) */
+  --bg: #F8F1E3;
+  --surface: #FFFBF3;
+  --glass: rgba(255, 251, 243, 0.92);
+  --raised: #F1E5CD;
+  --ink: #2B1D12;
+  --ink-2: #5F4A38;
+  --muted: #7A6452;
+  --hairline: rgba(43, 29, 18, 0.14);
+  --line: rgba(43, 29, 18, 0.35);
+  --hover: rgba(43, 29, 18, 0.06);
+  --current: rgba(224, 122, 46, 0.14);
+  --scrim: rgba(255, 251, 243, 0.86);
+  --shade: rgba(248, 241, 227, 0.95);
+  --shade-mid: rgba(248, 241, 227, 0.72);
+  --shade-0: rgba(248, 241, 227, 0);
+  --water: #D3C0A2;
+  --waterline: #C3AD8A;
+  --water-ink: #6E5434;
+  --land: #FCF1D9;
+  --land-near: #EADCBF;
+  --coast: #8A6A45;
+  --border-line: rgba(43, 29, 18, 0.3);
+  --grat: rgba(43, 29, 18, 0.07);
+  --critical: #B3261E;
+  --accent: #B04E17;
+  --k-fossils: #C4581C;
+  --k-rocks: #7A4A26;
+  --k-landforms: #B07D0E;
+  --k-museums: #2B1D12;
   --font-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", "Helvetica Neue", sans-serif;
   --font-body: "Barlow", "Helvetica Neue", Arial, system-ui, sans-serif;
   --track: 0.16em;
@@ -45,7 +47,7 @@
   --panel-w: clamp(360px, 31vw, 440px);
   --hero-w: clamp(300px, 31vw, 480px);
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  color-scheme: dark;
+  color-scheme: light;
 }
 @media (min-width: 900px) { :root { --nav-h: 76px; } }
 *, *::before, *::after { box-sizing: border-box; }
@@ -90,6 +92,7 @@ img { max-width: 100%; }
 .btn:disabled { opacity: 0.35; cursor: default; }
 .btn-solid { background-size: 100% 100%; color: var(--on-fill); }
 .btn-solid:hover:not(:disabled) { opacity: 0.86; }
+.btn-solid { --fill: var(--accent); --on-fill: #fff; }
 .btn-sm { height: 36px; padding: 0 16px; gap: 8px; border-width: 1.5px; font-size: 11.5px; }
 .btn .icon { width: 16px; height: 16px; }
 .icon-btn {
