@@ -1,9 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import FaultLine from "../components/FaultLine.astro";
-import "maplibre-gl/dist/maplibre-gl.css";
-import { formatCoordinates, getChapters, type Chapter } from "../lib/chapters";
-import { memberDetails } from "../data/member-details.js";
+import { enrichChapterMembers, flagSrc, formatCoordinates, getChapters, initials, type Chapter } from "../lib/chapters";
 
 interface Props {
   chapter: Chapter & { code: string };
@@ -30,12 +28,7 @@ const { chapter, prevChapter, nextChapter } = Astro.props;
 
 // Presentation: flag images (as on the Youth Leaders cards), initials for members
 // without a photo, and any extra member details from src/data/member-details.js
-const flagSrc = (code: string) => `https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/flags/4x3/${code}.svg`;
-const initials = (name: string) =>
-  name.trim().split(/\s+/).filter(Boolean).map((w) => w[0]).filter((_, i, a) => i === 0 || i === a.length - 1).join("").toUpperCase();
-type MemberExtra = { role?: string; institution?: string; bio?: string; photo?: string };
-const details = (memberDetails as Record<string, Record<string, MemberExtra>>)[chapter.name] ?? {};
-const members = chapter.members.map((m) => ({ ...m, ...(details[m.name] ?? {}) }) as typeof m & MemberExtra);
+const members = enrichChapterMembers(chapter.name, chapter.members);
 const hasMembers = chapter.members.length > 0;
 const memberLabel = chapter.members.length === 1 ? "Youth Leader" : "Youth Leaders";
 const hasCoordinates = chapter.lat !== null && chapter.lng !== null;
@@ -482,19 +475,35 @@ const description = hasMembers
 </style>
 
 <script>
-  import { initChapterLocator } from "../scripts/chapter-globe";
-
   const mapEl = document.getElementById("chapter-map");
   if (mapEl instanceof HTMLElement) {
     const lat = Number(mapEl.dataset.lat);
     const lng = Number(mapEl.dataset.lng);
     if (Number.isFinite(lat) && Number.isFinite(lng)) {
-      initChapterLocator(mapEl, {
+      const chapter = {
         name: mapEl.dataset.name ?? "",
         lat,
         lng,
         members: Number(mapEl.dataset.members ?? 0),
-      });
+      };
+      const mountMap = async () => {
+        const { initChapterLocator } = await import("../scripts/chapter-globe");
+        initChapterLocator(mapEl, chapter);
+      };
+
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            if (!entries.some((e) => e.isIntersecting)) return;
+            io.disconnect();
+            void mountMap().catch((err) => console.warn("[chapter-map]", err));
+          },
+          { rootMargin: "300px 0px" },
+        );
+        io.observe(mapEl);
+      } else {
+        void mountMap().catch((err) => console.warn("[chapter-map]", err));
+      }
     }
   }
 </script>
