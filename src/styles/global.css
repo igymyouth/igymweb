@@ -199,6 +199,13 @@ section { position: relative; }
   display: inline-block;
 }
 
+/* Flag emoji stack — ensures color country flags in Windows Chromium */
+.flag {
+  font-family: "Apple Color Emoji", "Twemoji Mozilla", "Noto Color Emoji", "Segoe UI Emoji", sans-serif;
+  font-size: 1.05em;
+  line-height: 1;
+}
+
 /* Visually hidden (a11y) */
 .visually-hidden {
   position: absolute;
