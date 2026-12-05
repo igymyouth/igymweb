@@ -64,7 +64,7 @@ const chapterCards = chapters.map((c) => ({
       <p class="chapters-hint">Select a country to meet its Youth Leaders.</p>
       <ul class="chapter-grid">
         {chapterCards.map((c) => (
-          <li>
+          <li id={slugify(c.name)}>
             <button type="button" class="chapter-tile" data-open={c.id} aria-haspopup="dialog">
               <span class="tile-flag">
                 {c.code

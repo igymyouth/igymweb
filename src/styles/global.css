@@ -233,3 +233,11 @@ section { position: relative; }
   left: 1rem;
   top: 1rem;
 }
+
+/* Youth Leaders: chapter card reached from a globe marker (/youth-leaders#country) */
+.chapter-grid > li[id] { scroll-margin-top: 120px; }
+.chapter-grid > li:target > .chapter-tile { animation: chapter-arrive 2.6s ease-out; }
+@keyframes chapter-arrive {
+  0%, 35% { border-color: var(--rust); box-shadow: 0 0 0 3px rgba(178, 79, 44, 0.35); }
+  100% { box-shadow: 0 0 0 3px rgba(178, 79, 44, 0); }
+}
