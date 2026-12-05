@@ -13,6 +13,7 @@ const COL: RGB[] = [
   [219, 190, 154], // tan
   [190, 150, 110], // brown
 ];
+const COL_CSS = COL.map(([r, g, b]) => `rgb(${r},${g},${b})`);
 const NAMES = ["Alluvium", "Sandstone", "Limestone", "Shale", "Granite", "Basalt"]; // band names for the readout
 
 // Sum of sine waves = a smooth, repeatable "terrain"
@@ -37,14 +38,11 @@ export function initTopoMap(hero: HTMLElement) {
   if (!cv) return;
   const read = hero.querySelector<HTMLElement>(".topo-read");
   const cx = cv.getContext("2d")!;
-  const lo = document.createElement("canvas");
-  const lc = lo.getContext("2d")!;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const G = 7; // grid cell in CSS px
 
   let W = 0, H = 0, gw = 0, gh = 0, dpr = 1;
   let base = new Float32Array(0), f = new Float32Array(0);
-  let img: ImageData | null = null;
   let str = 0, inside = false;
   let tx = 0, ty = 0, ex = 0, ey = 0, dirty = true, visible = true, raf = 0;
 
@@ -54,8 +52,6 @@ export function initTopoMap(hero: HTMLElement) {
     dpr = Math.min(2, devicePixelRatio || 1);
     cv!.width = W * dpr; cv!.height = H * dpr;
     gw = Math.ceil(W / G) + 1; gh = Math.ceil(H / G) + 1;
-    lo.width = gw; lo.height = gh;
-    img = lc.createImageData(gw, gh);
     base = new Float32Array(gw * gh); f = new Float32Array(gw * gh);
     for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
       const u = (i * G) / 800, v = (j * G) / 800;
@@ -68,7 +64,7 @@ export function initTopoMap(hero: HTMLElement) {
   }
 
   function render() {
-    if (!img) return;
+    if (!W || !H) return;
     const bx = ex / G, by = ey / G, sg = 110 / G, rd = sg * 3;
     f.set(base);
     // a soft "hill" rises under the pointer
@@ -79,20 +75,68 @@ export function initTopoMap(hero: HTMLElement) {
           f[j * gw + i] += 0.3 * str * Math.exp(-(dx * dx + dy * dy) / (2 * sg * sg));
         }
     }
-    const d = img.data;
-    for (let j = 0, p = 0; j < gh; j++) for (let i = 0; i < gw; i++, p += 4) {
-      let v = f[j * gw + i];
-      v = v < 0 ? 0 : v > 0.999 ? 0.999 : v;
-      const c = COL[(v * 6) | 0];
-      d[p] = c[0];
-      d[p + 1] = c[1];
-      d[p + 2] = c[2];
-      d[p + 3] = 255;
-    }
-    lc.putImageData(img, 0, 0);
+
+    // Smooth color bands via marching-squares polygons (matches the index contours with zero pixelation)
     cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    cx.imageSmoothingEnabled = true;
-    cx.drawImage(lo, 0, 0, gw * G, gh * G);
+    cx.fillStyle = COL_CSS[0];
+    cx.fillRect(0, 0, W, H);
+    const e = 0.4; // slight pad on grid corners eliminates subpixel AA seams between adjacent cells
+    for (let band = 1; band < 6; band++) {
+      const lv = band / 6;
+      cx.beginPath();
+      for (let j = 0; j < gh - 1; j++) {
+        const y0 = j * G, y1 = y0 + G, row = j * gw, nextRow = row + gw;
+        let runStart = -1;
+        for (let i = 0; i < gw - 1; i++) {
+          const a = f[row + i], b2 = f[row + i + 1], c2 = f[nextRow + i + 1], d2 = f[nextRow + i];
+          const cs = (a >= lv ? 1 : 0) | (b2 >= lv ? 2 : 0) | (c2 >= lv ? 4 : 0) | (d2 >= lv ? 8 : 0);
+          if (cs === 15) {
+            if (runStart < 0) runStart = i;
+            continue;
+          }
+          if (runStart >= 0) {
+            cx.rect(runStart * G - e, y0 - e, (i - runStart) * G + e * 2, G + e * 2);
+            runStart = -1;
+          }
+          if (cs === 0) continue;
+
+          const x0 = i * G, x1 = x0 + G;
+          const xL = x0 - e, xR = x1 + e, yT = y0 - e, yB = y1 + e;
+          const tx0 = (i + (lv - a) / (b2 - a)) * G;
+          const ry0 = (j + (lv - b2) / (c2 - b2)) * G;
+          const bx0 = (i + (lv - d2) / (c2 - d2)) * G;
+          const ly0 = (j + (lv - a) / (d2 - a)) * G;
+
+          switch (cs) {
+            case 1:  cx.moveTo(xL, yT); cx.lineTo(tx0, y0); cx.lineTo(x0, ly0); cx.closePath(); break;
+            case 2:  cx.moveTo(tx0, y0); cx.lineTo(xR, yT); cx.lineTo(x1, ry0); cx.closePath(); break;
+            case 3:  cx.moveTo(xL, yT); cx.lineTo(xR, yT); cx.lineTo(x1, ry0); cx.lineTo(x0, ly0); cx.closePath(); break;
+            case 4:  cx.moveTo(x1, ry0); cx.lineTo(xR, yB); cx.lineTo(bx0, y1); cx.closePath(); break;
+            case 5:
+              cx.moveTo(xL, yT); cx.lineTo(tx0, y0); cx.lineTo(x0, ly0); cx.closePath();
+              cx.moveTo(x1, ry0); cx.lineTo(xR, yB); cx.lineTo(bx0, y1); cx.closePath();
+              break;
+            case 6:  cx.moveTo(tx0, y0); cx.lineTo(xR, yT); cx.lineTo(xR, yB); cx.lineTo(bx0, y1); cx.closePath(); break;
+            case 7:  cx.moveTo(xL, yT); cx.lineTo(xR, yT); cx.lineTo(xR, yB); cx.lineTo(bx0, y1); cx.lineTo(x0, ly0); cx.closePath(); break;
+            case 8:  cx.moveTo(x0, ly0); cx.lineTo(bx0, y1); cx.lineTo(xL, yB); cx.closePath(); break;
+            case 9:  cx.moveTo(xL, yT); cx.lineTo(tx0, y0); cx.lineTo(bx0, y1); cx.lineTo(xL, yB); cx.closePath(); break;
+            case 10:
+              cx.moveTo(tx0, y0); cx.lineTo(xR, yT); cx.lineTo(x1, ry0); cx.closePath();
+              cx.moveTo(x0, ly0); cx.lineTo(bx0, y1); cx.lineTo(xL, yB); cx.closePath();
+              break;
+            case 11: cx.moveTo(xL, yT); cx.lineTo(xR, yT); cx.lineTo(x1, ry0); cx.lineTo(bx0, y1); cx.lineTo(xL, yB); cx.closePath(); break;
+            case 12: cx.moveTo(x0, ly0); cx.lineTo(x1, ry0); cx.lineTo(xR, yB); cx.lineTo(xL, yB); cx.closePath(); break;
+            case 13: cx.moveTo(xL, yT); cx.lineTo(tx0, y0); cx.lineTo(x1, ry0); cx.lineTo(xR, yB); cx.lineTo(xL, yB); cx.closePath(); break;
+            case 14: cx.moveTo(tx0, y0); cx.lineTo(xR, yT); cx.lineTo(xR, yB); cx.lineTo(xL, yB); cx.lineTo(x0, ly0); cx.closePath(); break;
+          }
+        }
+        if (runStart >= 0) {
+          cx.rect(runStart * G - e, y0 - e, (gw - 1 - runStart) * G + e * 2, G + e * 2);
+        }
+      }
+      cx.fillStyle = COL_CSS[band];
+      cx.fill();
+    }
 
     // contour lines (marching squares); every 4th is an index contour
     for (let pass = 0; pass < 2; pass++) {
