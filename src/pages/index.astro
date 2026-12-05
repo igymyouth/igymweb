@@ -302,6 +302,10 @@ const chapterMarkers = snapshot.docs.map((doc) => {
     display: block;
     width: var(--size, 28px);
     height: var(--size, 28px);
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
     text-decoration: none;
     cursor: pointer;
   }
@@ -353,6 +357,71 @@ const chapterMarkers = snapshot.docs.map((doc) => {
   :global(.chapter-marker:hover) { z-index: 2; }
   @media (pointer: coarse) {
     :global(.chapter-marker) { width: max(var(--size, 28px), 34px); height: max(var(--size, 28px), 34px); }
+  }
+
+  /* Country card shown when a chapter is selected on the globe */
+  :global(.globe-card) {
+    position: absolute;
+    left: 1rem;
+    bottom: 2.25rem;
+    z-index: 3;
+    width: min(280px, calc(100% - 2rem));
+    padding: 1.1rem 1.25rem 1.25rem;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--rust);
+    border-radius: var(--radius);
+    box-shadow: 0 18px 36px -18px rgba(27, 44, 54, 0.5);
+    animation: globe-card-in 0.2s ease-out;
+  }
+  :global(.globe-card[hidden]) { display: none; }
+  @keyframes globe-card-in { from { opacity: 0; transform: translateY(8px); } }
+  :global(.globe-card-eyebrow) {
+    margin: 0 0 0.3rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--rust);
+  }
+  :global(.globe-card-title) {
+    margin: 0 2rem 0.2rem 0;
+    font-size: var(--step-1);
+    line-height: 1.15;
+  }
+  :global(.globe-card-count) {
+    margin: 0 0 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+  }
+  :global(.globe-card-link) { width: 100%; justify-content: center; }
+  :global(.globe-card-close) {
+    position: absolute;
+    top: 0.7rem;
+    right: 0.7rem;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  :global(.globe-card-close svg) { width: 12px; height: 12px; }
+  :global(.globe-card-close:hover) { background: var(--ink); color: var(--paper); }
+  :global(.globe-card-close:focus-visible),
+  :global(.globe-card-link:focus-visible) { outline: 2px solid var(--rust); outline-offset: 2px; }
+  @media (max-width: 640px) {
+    :global(.globe-card) { left: 0.75rem; right: 0.75rem; bottom: 2rem; width: auto; padding: 0.8rem 1rem 0.9rem; }
+    :global(.globe-card-title) { font-size: 1.15rem; }
+    :global(.globe-card-count) { margin-bottom: 0.65rem; }
+    :global(.globe-card-link) { padding: 0.75em 1em; }
+    :global(.globe-card-close) { top: 0.55rem; right: 0.55rem; }
   }
 
   .log { padding-block: clamp(3rem, 7vw, 5rem); }
@@ -602,7 +671,7 @@ const chapterMarkers = snapshot.docs.map((doc) => {
 <script>
   import Swiper from 'swiper';
   import { Navigation, Pagination, Autoplay } from 'swiper/modules';
-  import { Map, Marker, NavigationControl } from "maplibre-gl";
+  import { initChapterGlobe, type Chapter } from "../scripts/chapter-globe";
 
   function initSite() {
     new Swiper('.log-swiper', {
@@ -630,111 +699,15 @@ const chapterMarkers = snapshot.docs.map((doc) => {
         .replaceAll("&#34;", '"')
         .replaceAll("&amp;", "&");
 
-      const chapters = JSON.parse(decoded) as Array<{
-        name: string;
-        members: number;
-        lat: number;
-        lng: number;
-      }>;
+      const chapters = JSON.parse(decoded) as Chapter[];
 
-      // Same slug rule as the Youth Leaders page ("Sri Lanka" -> "sri-lanka")
-      const slugify = (name: string) =>
-        name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
-
-      // Zoom at which the whole globe fits the box (globe radius = 512 * 2^z / 2π px)
-      const fitZoom = () => {
-        const size = Math.min(mapEl.clientWidth, mapEl.clientHeight);
-        return Math.log2((size * 0.52) / (512 / (2 * Math.PI)));
-      };
-      const startZoom = fitZoom();
-
-      const map = new Map({
-        container: mapEl,
-        style: "https://tiles.openfreemap.org/styles/liberty",
-        center: [40, 18],
-        zoom: startZoom,
-        minZoom: Math.min(startZoom, 1),
-        maxZoom: 6,
-        // On touch screens one finger scrolls the page; two fingers move the globe
-        cooperativeGestures: coarsePointer,
-        attributionControl: { compact: mapEl.clientWidth < 640 },
-      });
-
-      // On small screens keep the map credits collapsed to the (i) button so they don't cover the globe
-      if (mapEl.clientWidth < 640) {
-        const collapseCredits = () => {
-          const credits = mapEl.querySelector(".maplibregl-compact-show");
-          if (!credits) return;
-          credits.classList.remove("maplibregl-compact-show");
-          map.off("sourcedata", collapseCredits);
-        };
-        map.on("sourcedata", collapseCredits);
-      }
-
-      map.on("style.load", () => {
-        map.setProjection({ type: "globe" });
-      });
-
-      map.addControl(new NavigationControl({ showCompass: false }), "top-right");
-
-      // ---- Slow auto-rotation: pauses on any interaction, resumes after a few idle seconds ----
-      const RESUME_AFTER_MS = 4000;
-      const DEGREES_PER_SECOND = 3;
-      let lastInteraction = 0;
-      let hoveringMarker = false;
-      let onScreen = true;
-
-      const pause = () => { lastInteraction = performance.now(); };
-      ["pointerdown", "wheel", "touchstart", "keydown"].forEach((type) =>
-        mapEl.addEventListener(type, pause, { passive: true })
-      );
-      map.on("move", (e) => { if ((e as { originalEvent?: Event }).originalEvent) pause(); });
-
-      new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; }).observe(mapEl);
-
-      if (!reduceMotion) {
-        let prev = performance.now();
-        const spin = (now: number) => {
-          const dt = Math.min(now - prev, 100);
-          prev = now;
-          const idle = now - lastInteraction > RESUME_AFTER_MS;
-          if (idle && onScreen && !hoveringMarker && !map.isMoving()) {
-            const center = map.getCenter();
-            center.lng -= (DEGREES_PER_SECOND * dt) / 1000;
-            map.jumpTo({ center });
-          }
-          requestAnimationFrame(spin);
-        };
-        requestAnimationFrame(spin);
-      }
-
-      // ---- Round rust markers showing member count; country name on hover ----
-      chapters.forEach((chapter) => {
-        const count = Number(chapter.members) || 0;
-        const el = document.createElement("a");
-        el.className = "chapter-marker";
-        el.href = `/youth-leaders#${slugify(chapter.name)}`;
-        el.setAttribute("aria-label", `${chapter.name}: ${count} ${count === 1 ? "member" : "members"}`);
-        el.style.setProperty("--size", `${Math.round(26 + Math.min(count, 24) * 0.6)}px`);
-
-        const dot = document.createElement("span");
-        dot.className = "chapter-marker-dot";
-        dot.textContent = String(count);
-        const label = document.createElement("span");
-        label.className = "chapter-marker-label";
-        label.textContent = chapter.name;
-        el.append(dot, label);
-
-        el.addEventListener("mouseenter", () => { hoveringMarker = true; });
-        el.addEventListener("mouseleave", () => { hoveringMarker = false; pause(); });
-
-        new Marker({ element: el, anchor: "center" })
-          .setLngLat([chapter.lng, chapter.lat])
-          .addTo(map);
-      });
+      // Build the globe only when it's about to scroll into view, so it never slows the page load
+      const io = new IntersectionObserver((entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        initChapterGlobe(mapEl, chapters);
+      }, { rootMargin: "400px 0px" });
+      io.observe(mapEl);
     }
   }
 
