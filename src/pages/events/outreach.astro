@@ -1,0 +1,116 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import FaultLine from "../../components/FaultLine.astro";
+import { outreach } from "../../data/events.js";
+---
+<Layout title="Outreach" description="I-GYM outreach: programs hosted by our Youth Leaders.">
+  <section class="intro">
+    <div class="container">
+      <p class="eyebrow">Outreach</p>
+      <h1>Earth science beyond the classroom.</h1>
+      <p class="lede">
+        Programs hosted by Youth Leaders. Workshops, school visits and public programs where I-GYM Youth Leaders share Earth science with their communities.
+      </p>
+    </div>
+  </section>
+
+  <FaultLine from="var(--stone)" to="var(--paper)" />
+
+  <section class="outreach" style="background: var(--paper);">
+    <div class="container">
+      <p class="eyebrow">Outreach activities</p>
+      {outreach.length > 0 ? (
+        <ul class="event-list">
+          {outreach.map((e) => (
+            <li class="event-row">
+              <div class="event-date">{e.date}</div>
+              <div class="event-body">
+                <h3>{e.title}</h3>
+                <p class="event-location">{e.location}</p>
+                {e.copy && <p>{e.copy}</p>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div class="empty-state">
+          <h3>Outreach stories coming soon.</h3>
+          <p>We're gathering the outreach programs our Youth Leaders have hosted. Check back soon to see them here.</p>
+          <a href="/get-involved" class="btn btn-ghost">Get involved</a>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <FaultLine from="var(--paper)" to="var(--stone)" />
+
+  <section class="next">
+    <div class="container next-inner">
+      <div>
+        <p class="eyebrow">Also in Events</p>
+        <h2>Look back at the I-GYM programs we've run.</h2>
+      </div>
+      <a href="/events/past" class="btn btn-ghost">View past events</a>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .intro { padding-block: clamp(3rem, 7vw, 5rem); }
+  .intro .lede { font-size: var(--step-1); max-width: 58ch; }
+
+  .outreach { padding-block: clamp(3rem, 7vw, 5rem); }
+
+  .event-list {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .event-row {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 1.75rem;
+    align-items: start;
+    padding-block: 1.75rem;
+    border-top: 1px solid var(--line);
+  }
+  .event-row:last-child { border-bottom: 1px solid var(--line); }
+  .event-date {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--rust);
+    padding-top: 0.3rem;
+  }
+  .event-body h3 { margin: 0; font-size: var(--step-1); }
+  .event-location {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    margin: 0.35rem 0 0.6rem;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding-block: clamp(2.5rem, 6vw, 4rem);
+    max-width: 48ch;
+    margin: 0 auto;
+  }
+  .empty-state h3 { margin-bottom: 0.75rem; }
+  .empty-state p { color: var(--ink-soft); margin-bottom: 1.5rem; }
+
+  .next { padding-block: clamp(3rem, 7vw, 5rem); }
+  .next-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+  .next-inner h2 { font-size: var(--step-2); margin: 0; max-width: 28ch; }
+
+  @media (max-width: 780px) {
+    .event-row { grid-template-columns: 1fr; gap: 0.5rem; }
+  }
+</style>

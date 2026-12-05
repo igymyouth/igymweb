@@ -1,14 +1,25 @@
 ---
-import Layout from "../layouts/Layout.astro";
-import FaultLine from "../components/FaultLine.astro";
+import Layout from "../../layouts/Layout.astro";
+import FaultLine from "../../components/FaultLine.astro";
 
 const upcoming = [
 ];
 
-const past = [
-   { date: "July 2026", title: "I-GYM'26", location: "Bangalore, India" }, 
-  { date: "July 2025", title: "I-GYM'25", location: "Bangalore, India" },
-  
+const sections = [
+  {
+    href: "/events/past",
+    eyebrow: "Past Events",
+    title: "Where we've been.",
+    copy: "For I-GYM programs. A look back at the programs that have brought young Earth scientists together.",
+    cta: "View past events",
+  },
+  {
+    href: "/events/outreach",
+    eyebrow: "Outreach",
+    title: "Earth science beyond the classroom.",
+    copy: "Programs hosted by Youth Leaders: workshops, school visits and public programs in their communities.",
+    cta: "View outreach",
+  },
 ];
 
 const typeColor: Record<string, string> = {
@@ -82,25 +93,20 @@ const typeColor: Record<string, string> = {
   </div>
 </section>
 
-  <FaultLine from="var(--paper)" to="var(--slate)" />
+  <FaultLine from="var(--paper)" to="var(--stone)" />
 
-  <section class="past dark">
-    <div class="container">
-      <p class="eyebrow">Past highlights</p>
-      <h2>Where we've been.</h2>
-      <ul class="past-list">
-        {past.map((e) => (
-          <li>
-            <span class="past-date">{e.date}</span>
-            <span class="past-title">{e.title}</span>
-            <span class="past-location">{e.location}</span>
-          </li>
-        ))}
-      </ul>
+  <section class="browse">
+    <div class="container browse-grid">
+      {sections.map((s) => (
+        <a href={s.href} class="card browse-card">
+          <p class="eyebrow">{s.eyebrow}</p>
+          <h2>{s.title}</h2>
+          <p>{s.copy}</p>
+          <span class="browse-cta">{s.cta} &rarr;</span>
+        </a>
+      ))}
     </div>
   </section>
-
-  <FaultLine from="var(--slate)" to="var(--stone)" flip />
 
   <section class="cta">
     <div class="container cta-inner">
@@ -169,25 +175,30 @@ const typeColor: Record<string, string> = {
   }
   .event-cta { align-self: center; white-space: nowrap; }
 
-  .past { padding-block: clamp(3rem, 7vw, 5rem); }
-  .past-list {
-    list-style: none;
-    margin: 2rem 0 0;
-    padding: 0;
+  .browse { padding-block: clamp(3rem, 7vw, 5rem) 0; }
+  .browse-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+  .browse-card {
     display: flex;
     flex-direction: column;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.15s ease, border-color 0.2s ease;
   }
-  .past-list li {
-    display: grid;
-    grid-template-columns: 100px 1fr auto;
-    gap: 1.5rem;
-    padding-block: 1rem;
-    border-top: 1px solid var(--line-dark);
-    font-size: 0.92rem;
+  .browse-card:hover { transform: translateY(-2px); border-color: var(--rust); }
+  .browse-card:focus-visible { outline: 2px solid var(--rust); outline-offset: 3px; }
+  .browse-card h2 { font-size: var(--step-2); }
+  .browse-cta {
+    margin-top: auto;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--rust);
   }
-  .past-list li:last-child { border-bottom: 1px solid var(--line-dark); }
-  .past-date { font-family: var(--font-mono); color: var(--ochre); }
-  .past-location { color: rgba(234, 225, 200, 0.6); font-family: var(--font-mono); font-size: 0.82rem; }
 
   .cta { padding-block: clamp(3rem, 7vw, 5rem); }
   .cta-inner {
@@ -203,7 +214,6 @@ const typeColor: Record<string, string> = {
   @media (max-width: 780px) {
     .event-row { grid-template-columns: 1fr; gap: 0.5rem; }
     .event-cta { justify-self: start; }
-    .past-list li { grid-template-columns: 80px 1fr; }
-    .past-location { display: none; }
+    .browse-grid { grid-template-columns: 1fr; }
   }
 </style>

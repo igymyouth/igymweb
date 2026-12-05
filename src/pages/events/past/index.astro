@@ -1,0 +1,102 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import FaultLine from "../../../components/FaultLine.astro";
+import { past } from "../../../data/events.js";
+---
+<Layout title="Past Events" description="A look back at past I-GYM programs and gatherings.">
+  <section class="intro">
+    <div class="container">
+      <p class="eyebrow">Past Events</p>
+      <h1>Where we've been.</h1>
+      <p class="lede">
+        For I-GYM programs. A look back at the programs that have brought young Earth scientists together to learn, explore, and lead.
+      </p>
+    </div>
+  </section>
+
+  <FaultLine from="var(--stone)" to="var(--slate)" />
+
+  <section class="past dark">
+    <div class="container">
+      <p class="eyebrow">Past highlights</p>
+      <ul class="past-list">
+        {past.map((e) => (
+          <li>
+            <span class="past-date">{e.date}</span>
+            <span class="past-title">
+              {e.href ? <a href={e.href}>{e.title}</a> : e.title}
+            </span>
+            <span class="past-location">{e.location}</span>
+            {e.href && <a href={e.href} class="past-more" aria-hidden="true" tabindex="-1">Read more &rarr;</a>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <FaultLine from="var(--slate)" to="var(--stone)" flip />
+
+  <section class="next">
+    <div class="container next-inner">
+      <div>
+        <p class="eyebrow">Also in Events</p>
+        <h2>See what our members do in their communities.</h2>
+      </div>
+      <a href="/events/outreach" class="btn btn-ghost">View outreach</a>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .intro { padding-block: clamp(3rem, 7vw, 5rem); }
+  .intro .lede { font-size: var(--step-1); max-width: 58ch; }
+
+  .past { padding-block: clamp(3rem, 7vw, 5rem); }
+  .past-list {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .past-list li {
+    display: grid;
+    grid-template-columns: 120px 1fr auto 7.5rem;
+    gap: 1.5rem;
+    align-items: baseline;
+    padding-block: 1.25rem;
+    border-top: 1px solid var(--line-dark);
+  }
+  .past-list li:last-child { border-bottom: 1px solid var(--line-dark); }
+  .past-date { font-family: var(--font-mono); font-size: 0.9rem; color: var(--ochre); }
+  .past-title { font-family: var(--font-display); font-size: var(--step-2); font-weight: 600; }
+  .past-location { color: var(--on-dark); font-family: var(--font-mono); font-size: 0.85rem; }
+  .past-title a { text-decoration: none; transition: color 0.15s ease; }
+  .past-title a:hover { color: var(--ochre); }
+  .past-more {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ochre);
+    text-decoration: none;
+    white-space: nowrap;
+    justify-self: end;
+  }
+  .past-more:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+  .next { padding-block: clamp(3rem, 7vw, 5rem); }
+  .next-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+  .next-inner h2 { font-size: var(--step-2); margin: 0; max-width: 28ch; }
+
+  @media (max-width: 780px) {
+    .past-list li { grid-template-columns: 1fr; gap: 0.25rem; }
+    .past-more { justify-self: start; margin-top: 0.4rem; }
+  }
+</style>

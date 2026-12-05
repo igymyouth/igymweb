@@ -1,44 +1,72 @@
 /* =========================================================
-   IGYM — Design Tokens
-   A palette pulled from a sediment core: sandstone base,
-   iron-oxide rust, copper-patina green, deep slate depths.
+   I-GYM — Design Tokens
+   A survey-sheet palette: cream map paper, amber and ochre
+   strata, burnt-orange accents and deep umber for depth.
+   (Variable names are kept from the original theme so every
+   page picks the palette up; the comments say what each is now.)
    ========================================================= */
 
 :root {
-  /* Core palette — named for the minerals/strata they evoke */
-  --stone:      #EAE1C8; /* base sandstone — page background */
-  --paper:      #F7F2E4; /* limestone — card & panel surfaces */
-  --ink:        #211E19; /* wet basalt — primary text */
-  --ink-soft:   #4A453C; /* weathered basalt — secondary text */
-  --slate:      #263C49; /* deep slate — dark sections */
-  --slate-2:    #1B2C36; /* darker slate — footer */
-  --rust:       #B24F2C; /* iron oxide — primary accent / CTA */
-  --rust-dark:  #8F3D20; /* oxidized rust — hover state */
-  --verdigris:  #4E7C6C; /* copper patina — secondary accent */
-  --ochre:      #C6982E; /* mineral ochre — tags / highlights */
-  --line:       rgba(33, 30, 25, 0.14);
-  --line-dark:  rgba(234, 225, 200, 0.16);
+  /* Core palette — orange, brown and yellow, light to dark */
+  --stone:      #F8F1E3; /* cream map paper — page background */
+  --paper:      #FFFBF3; /* light paper — cards & panels */
+  --ink:        #2B1D12; /* espresso — primary text */
+  --ink-soft:   #5F4A38; /* walnut — secondary text */
+  --slate:      #3D2716; /* deep umber — dark sections */
+  --slate-2:    #2B1A0E; /* darker umber — footer */
+  --rust:       #B04E17; /* burnt orange — primary accent / CTA */
+  --rust-dark:  #873A0F; /* dark burnt orange — hover */
+  --verdigris:  #8A6A45; /* tan brown — secondary accent */
+  --ochre:      #E3A52B; /* golden yellow — highlights on dark */
+
+  /* Extended shades (map bands, tints, decorative fills) */
+  --orange:       #E07A2E;
+  --orange-light: #F6C08E;
+  --orange-pale:  #FBE3CB;
+  --yellow:       #F2C14E;
+  --yellow-light: #F7E2A6;
+  --yellow-pale:  #FCF2D6;
+  --brown:        #8A6A45;
+  --brown-light:  #D8BE9C;
+  --brown-dark:   #5A3D22;
+
+  --line:       rgba(43, 29, 18, 0.16);
+  --line-strong: rgba(43, 29, 18, 0.85);
+  --line-dark:  rgba(248, 236, 214, 0.16);
+  --on-dark:    rgba(248, 236, 214, 0.78);
 
   /* Type scale */
   --font-display: "Fraunces", "Georgia", serif;
-  --font-body: "Public Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Figtree", "Helvetica Neue", Arial, sans-serif;
   --font-mono: "IBM Plex Mono", "Courier New", monospace;
 
   --step--1: clamp(0.83rem, 0.8rem + 0.15vw, 0.9rem);
-  --step-0:  clamp(1rem, 0.96rem + 0.2vw, 1.1rem);
+  --step-0:  clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
   --step-1:  clamp(1.25rem, 1.18rem + 0.35vw, 1.45rem);
   --step-2:  clamp(1.6rem, 1.45rem + 0.75vw, 2.05rem);
-  --step-3:  clamp(2.1rem, 1.8rem + 1.5vw, 3.05rem);
-  --step-4:  clamp(2.75rem, 2.2rem + 2.75vw, 4.5rem);
+  --step-3:  clamp(2rem, 1.6rem + 1.8vw, 3.2rem);
+  --step-4:  clamp(2.3rem, 1.6rem + 3.2vw, 4.1rem);
 
   --container: 1180px;
-  --radius: 4px;
+  --radius: 2px;
+  color-scheme: light;
 }
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 
+/* Smooth page-to-page navigation: the header stays put, the page body cross-fades
+   (Chrome/Edge/Safari; other browsers simply navigate normally). */
+@view-transition { navigation: auto; }
+.site-nav { view-transition-name: site-header; }
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: 0.2s; }
+::view-transition-group(site-header),
+::view-transition-old(site-header),
+::view-transition-new(site-header) { animation: none; }
+
 @media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
   html { scroll-behavior: auto; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -54,16 +82,16 @@ body {
   color: var(--ink);
   font-family: var(--font-body);
   font-size: var(--step-0);
-  line-height: 1.55;
+  line-height: 1.65;
   -webkit-font-smoothing: antialiased;
 }
 
 h1, h2, h3, h4 {
   font-family: var(--font-display);
-  font-weight: 600;
-  line-height: 1.05;
+  font-weight: 500;
+  line-height: 1.06;
   margin: 0 0 0.5em;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   color: var(--ink);
 }
 
@@ -71,6 +99,9 @@ h1 { font-size: var(--step-4); font-optical-sizing: auto; }
 h2 { font-size: var(--step-3); }
 h3 { font-size: var(--step-2); }
 h4 { font-size: var(--step-1); font-weight: 600; }
+
+::selection { background: var(--yellow-light); color: var(--ink); }
+:focus-visible { outline: 2px solid var(--rust); outline-offset: 3px; }
 
 p { margin: 0 0 1em; color: var(--ink-soft); max-width: 62ch; }
 
@@ -134,21 +165,20 @@ section { position: relative; }
 
 /* Buttons */
 .btn {
-  font-family: var(--font-mono);
-  font-size: var(--step--1);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-family: var(--font-body);
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   display: inline-flex;
   align-items: center;
   gap: 0.55em;
-  padding: 0.95em 1.5em;
+  padding: 0.85em 1.5em;
   border-radius: var(--radius);
   border: 1px solid transparent;
   cursor: pointer;
   text-decoration: none;
-  transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
-.btn:hover { transform: translateY(-1px); }
 .btn:focus-visible {
   outline: 2px solid var(--rust);
   outline-offset: 3px;
@@ -156,19 +186,19 @@ section { position: relative; }
 
 .btn-primary {
   background: var(--rust);
-  color: var(--paper);
+  color: #fff;
 }
-.btn-primary:hover { background: var(--rust-dark); }
+.btn-primary:hover { background: var(--ink); }
 
 .btn-ghost {
   background: transparent;
-  border-color: currentColor;
+  border-color: var(--ink);
   color: var(--ink);
 }
 .btn-ghost:hover { background: var(--ink); color: var(--paper); }
 
-.dark .btn-ghost { color: var(--stone); }
-.dark .btn-ghost:hover { background: var(--stone); color: var(--slate); }
+.dark .btn-ghost { color: var(--stone); border-color: var(--stone); }
+.dark .btn-ghost:hover { background: var(--ochre); border-color: var(--ochre); color: var(--slate-2); }
 
 /* Cards */
 .card {
@@ -184,7 +214,7 @@ section { position: relative; }
   color: var(--stone);
 }
 .dark h1, .dark h2, .dark h3, .dark h4 { color: var(--stone); }
-.dark p { color: rgba(234, 225, 200, 0.75); }
+.dark p { color: var(--on-dark); }
 
 /* Tag chip — used for specimen-label styling on leader/event cards */
 .tag {
@@ -229,3 +259,40 @@ section { position: relative; }
   left: 1rem;
   top: 1rem;
 }
+
+/* Youth Leaders: chapter card reached from a globe marker (/youth-leaders#country) */
+.chapter-grid > li[id] { scroll-margin-top: 120px; }
+.chapter-grid > li:target > .chapter-tile { animation: chapter-arrive 2.6s ease-out; }
+@keyframes chapter-arrive {
+  0%, 35% { border-color: var(--rust); box-shadow: 0 0 0 3px rgba(176, 78, 23, 0.35); }
+  100% { box-shadow: 0 0 0 3px rgba(176, 78, 23, 0); }
+}
+
+/* ---------------------------------------------------------
+   Map-sheet look, shared by every page
+   --------------------------------------------------------- */
+
+/* Page headers: faint contour lines and a ruled sheet frame */
+#main > .intro {
+  background-color: var(--stone);
+  background-image:
+    linear-gradient(90deg, var(--stone) 0%, rgba(248, 241, 227, 0.86) 45%, rgba(248, 241, 227, 0.35) 100%),
+    url("/topo-lines.svg");
+  background-size: cover, 1600px auto;
+  background-position: center, right center;
+  isolation: isolate;
+}
+#main > .intro::after {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  border: 1px solid var(--line-strong);
+  pointer-events: none;
+}
+@media (max-width: 640px) {
+  #main > .intro::after { inset: 8px; }
+}
+
+/* Dividers between sections are plain hairlines */
+.sheet-rule { height: 1px; background: var(--line); border: 0; margin: 0; }
+.dark + .sheet-rule, .sheet-rule:has(+ .dark) { background: transparent; }

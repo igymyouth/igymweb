@@ -3,6 +3,7 @@ import Layout from "../layouts/Layout.astro";
 import FaultLine from "../components/FaultLine.astro";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { formatCoordinates, getChapters, type Chapter } from "../lib/chapters";
+import { memberDetails } from "../data/member-details.js";
 
 interface Props {
   chapter: Chapter & { code: string };
@@ -26,6 +27,15 @@ export async function getStaticPaths() {
 }
 
 const { chapter, prevChapter, nextChapter } = Astro.props;
+
+// Presentation: flag images (as on the Youth Leaders cards), initials for members
+// without a photo, and any extra member details from src/data/member-details.js
+const flagSrc = (code: string) => `https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/flags/4x3/${code}.svg`;
+const initials = (name: string) =>
+  name.trim().split(/\s+/).filter(Boolean).map((w) => w[0]).filter((_, i, a) => i === 0 || i === a.length - 1).join("").toUpperCase();
+type MemberExtra = { role?: string; institution?: string; bio?: string; photo?: string };
+const details = (memberDetails as Record<string, Record<string, MemberExtra>>)[chapter.name] ?? {};
+const members = chapter.members.map((m) => ({ ...m, ...(details[m.name] ?? {}) }) as typeof m & MemberExtra);
 const hasMembers = chapter.members.length > 0;
 const memberLabel = chapter.members.length === 1 ? "Youth Leader" : "Youth Leaders";
 const hasCoordinates = chapter.lat !== null && chapter.lng !== null;
@@ -44,7 +54,7 @@ const description = hasMembers
         <span aria-hidden="true">&larr;</span> All chapters
       </a>
       <p class="eyebrow">Chapter · {chapter.code.toUpperCase()}</p>
-      <h1><span class="flag" aria-hidden="true">{chapter.flag}</span> {chapter.name}</h1>
+      <h1><img class="flag-img" src={flagSrc(chapter.code)} alt="" width="64" height="48" /> {chapter.name}</h1>
       <p class="lede">
         {hasMembers ? (
           <>
@@ -81,10 +91,17 @@ const description = hasMembers
           <div class="card leaders-card">
             {hasMembers ? (
               <ul class="leader-grid">
-                {chapter.members.map((m) => (
+                {members.map((m) => (
                   <li class="leader-item">
-                    <span class="member-name">{m.name}</span>
-                    {m.bio && <p class="member-bio">{m.bio}</p>}
+                    {m.photo
+                      ? <img class="avatar" src={m.photo} alt="" width="44" height="44" loading="lazy" />
+                      : <span class="avatar" aria-hidden="true">{initials(m.name)}</span>}
+                    <div class="leader-info">
+                      <span class="member-name">{m.name}</span>
+                      {m.role && <p class="member-role">{m.role}</p>}
+                      {m.institution && <p class="member-institution">{m.institution}</p>}
+                      {m.bio && <p class="member-bio">{m.bio}</p>}
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -167,7 +184,7 @@ const description = hasMembers
             <a href={`/${prevChapter.code}`} class="card pager-card">
               <span class="pager-dir">&larr; Previous chapter</span>
               <span class="pager-name">
-                <span class="flag" aria-hidden="true">{prevChapter.flag}</span> {prevChapter.name}
+                <img class="flag-img" src={flagSrc(prevChapter.code)} alt="" width="32" height="24" loading="lazy" /> {prevChapter.name}
               </span>
             </a>
           ) : <div />}
@@ -176,7 +193,7 @@ const description = hasMembers
             <a href={`/${nextChapter.code}`} class="card pager-card pager-card--next">
               <span class="pager-dir">Next chapter &rarr;</span>
               <span class="pager-name">
-                <span class="flag" aria-hidden="true">{nextChapter.flag}</span> {nextChapter.name}
+                <img class="flag-img" src={flagSrc(nextChapter.code)} alt="" width="32" height="24" loading="lazy" /> {nextChapter.name}
               </span>
             </a>
           ) : <div />}
@@ -228,6 +245,14 @@ const description = hasMembers
     gap: 0.4em;
     flex-wrap: wrap;
   }
+  .intro h1 .flag-img {
+    width: 0.95em;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border: 1px solid var(--line);
+    box-shadow: 0 2px 6px -2px rgba(43, 29, 18, 0.25);
+  }
   .intro .lede { font-size: var(--step-1); max-width: 58ch; }
 
   .meta-tags {
@@ -264,22 +289,49 @@ const description = hasMembers
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: 0.75rem 1.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 0.75rem;
   }
   .leader-item {
-    padding-block: 0.55rem;
-    border-bottom: 1px solid var(--stone);
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    padding: 0.85rem 1rem;
+    background: var(--stone);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
   }
-  .leader-item:only-child {
-    border-bottom: none;
-    padding-block: 0.25rem;
-  }
-  .member-name {
+  .avatar {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--slate);
+    color: var(--stone);
     font-family: var(--font-mono);
-    font-size: 0.92rem;
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+    object-fit: cover;
+  }
+  .leader-info { min-width: 0; align-self: center; }
+  .member-name {
+    display: block;
+    font-size: 0.98rem;
+    font-weight: 600;
+    line-height: 1.3;
     color: var(--ink);
   }
+  .member-role {
+    margin: 0.2rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--rust);
+  }
+  .member-institution { margin: 0.2rem 0 0; font-size: 0.85rem; color: var(--ink-soft); }
   .member-bio {
     margin: 0.3rem 0 0;
     font-size: 0.85rem;
@@ -292,14 +344,15 @@ const description = hasMembers
   }
 
   .map-card {
-    padding: 0.85rem;
+    padding: 10px;
+    border-color: var(--ink);
+    background: var(--stone);
   }
   .chapter-map {
     width: 100%;
     height: 320px;
-    border-radius: calc(var(--radius) - 1px);
     overflow: hidden;
-    background: var(--stone);
+    background: var(--paper);
   }
   .map-meta {
     display: flex;
@@ -341,8 +394,8 @@ const description = hasMembers
   .custom-shell {
     padding: 0;
     overflow: hidden;
-    background: #000;
-    border-color: var(--line);
+    background: var(--stone);
+    border-color: var(--ink);
   }
   .custom-frame {
     display: block;
@@ -391,10 +444,14 @@ const description = hasMembers
     color: var(--rust);
   }
   .pager-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
     font-family: var(--font-display);
     font-size: var(--step-1);
-    font-weight: 600;
+    font-weight: 500;
   }
+  .pager-name .flag-img { width: 32px; height: 24px; object-fit: cover; border: 1px solid var(--line); }
 
   .cta { padding-block: clamp(2.5rem, 6vw, 4rem); }
   .cta-inner {
@@ -425,37 +482,19 @@ const description = hasMembers
 </style>
 
 <script>
-  import { Map, Marker, NavigationControl, Popup } from "maplibre-gl";
+  import { initChapterLocator } from "../scripts/chapter-globe";
 
   const mapEl = document.getElementById("chapter-map");
   if (mapEl instanceof HTMLElement) {
     const lat = Number(mapEl.dataset.lat);
     const lng = Number(mapEl.dataset.lng);
-    const name = mapEl.dataset.name ?? "";
-    const members = Number(mapEl.dataset.members ?? 0);
-
     if (Number.isFinite(lat) && Number.isFinite(lng)) {
-      const map = new Map({
-        container: mapEl,
-        style: "https://tiles.openfreemap.org/styles/liberty",
-        center: [lng, lat],
-        zoom: 3.5,
-        minZoom: 1,
+      initChapterLocator(mapEl, {
+        name: mapEl.dataset.name ?? "",
+        lat,
+        lng,
+        members: Number(mapEl.dataset.members ?? 0),
       });
-
-      map.addControl(new NavigationControl({ showCompass: false }), "top-right");
-
-      const membersText = members > 0
-        ? `<br>${members} ${members === 1 ? "member" : "members"}`
-        : "";
-      const popup = new Popup({ offset: 16 }).setHTML(
-        `<strong>${name}</strong>${membersText}`
-      );
-
-      new Marker({ color: "#b5563a" })
-        .setLngLat([lng, lat])
-        .setPopup(popup)
-        .addTo(map);
     }
   }
 </script>
