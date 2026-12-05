@@ -89,6 +89,9 @@ const chapterCards = chapters.map((c) => ({
           </li>
         ))}
       </ul>
+      <p class="map-credit">
+        Country outlines: Natural Earth. Singapore: Urban Redevelopment Authority via geoBoundaries (ODbL).
+      </p>
     </div>
 
     {chapterCards.map((c) => (
@@ -186,6 +189,14 @@ const chapterCards = chapters.map((c) => ({
   .chapters { padding-block: clamp(3rem, 7vw, 5rem); }
 
   .chapters-hint { color: var(--ink-soft); margin: 0.25rem 0 0; }
+  .map-credit {
+    margin: 1.25rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--ink-soft);
+    opacity: 0.8;
+    max-width: none;
+  }
 
   .chapter-grid {
     list-style: none;
