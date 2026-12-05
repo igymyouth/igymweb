@@ -229,12 +229,6 @@ section { position: relative; }
   display: inline-block;
 }
 
-/* Flag emoji stack — ensures color country flags in Windows Chromium */
-.flag {
-  font-family: "Apple Color Emoji", "Twemoji Mozilla", "Noto Color Emoji", "Segoe UI Emoji", sans-serif;
-  font-size: 1.05em;
-  line-height: 1;
-}
 
 /* Visually hidden (a11y) */
 .visually-hidden {
@@ -295,4 +289,4 @@ section { position: relative; }
 
 /* Dividers between sections are plain hairlines */
 .sheet-rule { height: 1px; background: var(--line); border: 0; margin: 0; }
-.dark + .sheet-rule, .sheet-rule:has(+ .dark) { background: transparent; }
+.dark + .sheet-rule, .sheet-rule:has(+ .dark) { display: none; }

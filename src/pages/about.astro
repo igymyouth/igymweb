@@ -1,25 +1,11 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import { Image } from "astro:assets";
 import FaultLine from "../components/FaultLine.astro";
-
-const timeline = [
-  { year: "2016", title: "Founded in Mie, Japan", copy: "A group of IGEO olympiad alumni, tired of losing touch after the closing ceremony, agreed to keep the network running year-round." },
-  { year: "2018", title: "First regional chapters", copy: "Chapters open in Indonesia, Poland, Argentina, and South Africa — each run entirely by students under 25." },
-  { year: "2021", title: "Remote fieldwork toolkit", copy: "IGYM publishes an open toolkit for running mapping and seismology labs with a phone, a compass, and free satellite data." },
-  { year: "2023", title: "Youth delegation programme", copy: "IGYM sends its first youth delegates to observe geohazard policy briefings, pairing students with mentors from partner institutions." },
-  { year: "2026", title: "142 chapters, 46 countries", copy: "The movement crosses 6,800 members, with alumni now teaching, researching, and coordinating disaster response worldwide." },
-];
 import img8 from "../media/img8.jpeg"
 import img99 from "../media/image 99.png"
-
-const values = [
-  { title: "Field over lecture", copy: "If it can be measured outdoors, we go outdoors. Labs are built around real outcrops, rivers, and instruments wherever possible." },
-  { title: "Led by students, for students", copy: "Every coordinator role is held by someone aged 25 or under. Adult mentors advise; they don't run chapters." },
-  { title: "Open by default", copy: "Curricula, toolkits, and selection materials are published openly so any school, anywhere, can start a chapter." },
-  { title: "Science that travels", copy: "We work across languages and curricula, translating core material into the languages our chapters actually teach in." },
-];
 ---
-<Layout title="About us" description="IGYM's mission, history, and structure — a student-led movement built by IGEO olympiad alumni since 2016.">
+<Layout title="About us" description="IGYM's mission, values, and structure — a student-led movement launched by IGEO to advance Earth science education worldwide.">
   <section class="intro">
     <div class="container intro-inner">
       <p class="eyebrow">About IGYM</p>
@@ -45,7 +31,7 @@ const values = [
         <p>To spread inquiry-based Cognitive learning in Earth Science education built upon the Earth Systems Approach, ensuring access to environmental education at all school levels and in all parts of the world. Creating transformative opportunities for young individuals to engage with nature, cultures and people in such a way as to promote care and responsibility towards Earth Science Education System. </p>
       </div>
       <div class="mission-photo">
-        <img src={img8.src} alt="I-GYM students in the field" />
+        <Image src={img8} alt="Students in lab coats conducting an Earth science experiment" width={960} height={722} loading="lazy" />
       </div>
     </div>
   </section>
@@ -68,7 +54,7 @@ Stay connected with the latest from IGYM. Discover inspiring stories from our me
         <p style="text-align: justify;">At I-GYM, we inspire curiosity through the Earth Systems Approach and the "Stimulating the Learning Instinct" technique. Our youth leaders engage in various outreach programs and hands-on workshops that prepare them to become ambassadors of Earth Science Education. Through interactive learning experiences in schools, universities, and educational institutions, we nurture informed, empathetic, and responsible global citizens with a strong appreciation for our planet.</p>
       </div>
       <div class="values-photo">
-        <img src={img99.src} alt="I-GYM youth leaders in a workshop" />
+        <Image src={img99} alt="I-GYM youth leaders in a workshop" width={651} height={433} loading="lazy" />
       </div>
     </div>
   </section>
@@ -92,12 +78,12 @@ Stay connected with the latest from IGYM. Discover inspiring stories from our me
     display: inline-block;
     margin-top: 1rem;
     padding: 0.35rem 0.9rem;
-    border: 1px solid var(--ochre);
+    border: 1px solid var(--rust);
     border-radius: 999px;
     font-family: var(--font-mono);
     font-size: 0.8rem;
     letter-spacing: 0.03em;
-    color: var(--ochre);
+    color: var(--rust);
     text-transform: uppercase;
   }
 
@@ -122,28 +108,6 @@ Stay connected with the latest from IGYM. Discover inspiring stories from our me
     height: 100%;
     object-fit: cover;
   }
-
-  .timeline { padding-block: clamp(3rem, 7vw, 5rem); }
-  .timeline-list {
-    list-style: none;
-    margin: 2.5rem 0 0;
-    padding: 0;
-  }
-  .timeline-row {
-    display: grid;
-    grid-template-columns: 100px 1fr;
-    gap: 1.5rem;
-    padding-block: 1.5rem;
-    border-top: 1px solid var(--line-dark);
-  }
-  .timeline-row:last-child { border-bottom: 1px solid var(--line-dark); }
-  .timeline-year {
-    font-family: var(--font-mono);
-    font-size: var(--step-1);
-    color: var(--ochre);
-  }
-  .timeline-row h3 { font-size: var(--step-1); margin-bottom: 0.35rem; }
-  .timeline-row p { margin: 0; max-width: 58ch; }
 
   .values { padding-block: clamp(3rem, 7vw, 5rem); }
   .values-inner {
@@ -172,6 +136,5 @@ Stay connected with the latest from IGYM. Discover inspiring stories from our me
     .mission-photo { order: -1; min-height: 240px; }
     .values-inner { grid-template-columns: 1fr; }
     .values-photo { order: -1; min-height: 240px; }
-    .timeline-row { grid-template-columns: 70px 1fr; }
   }
 </style>

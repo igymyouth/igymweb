@@ -1,10 +1,10 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import { Image } from "astro:assets";
 import FaultLine from "../components/FaultLine.astro";
 
 import mentor1 from "../media/mentor1.jpeg";
 import mentor2 from "../media/mentor2.jpeg";
-import mentor3 from "../media/mentor1.jpeg";
 ---
 
 <Layout
@@ -58,9 +58,12 @@ import mentor3 from "../media/mentor1.jpeg";
       <div class="mentor-bio-layout">
 
         <div class="mentor-photo">
-          <img
-            src={mentor1.src}
+          <Image
+            src={mentor1}
             alt="Prof. Nir Orion"
+            width={900}
+            height={599}
+            loading="eager"
           />
         </div>
 
@@ -75,7 +78,7 @@ import mentor3 from "../media/mentor1.jpeg";
           </p>
 
           <p>
-            Prof. Orion initiated the International Geoscience Education Organization (IGEO) and has led major initiatives including GLESE and I-GYM. His contributions have earned international recognition, including the IUGS Science Excellence Award in Geological Education
+            Prof. Orion initiated the International Geoscience Education Organization (IGEO) and has led major initiatives including GLESE and I-GYM. His contributions have earned international recognition, including the IUGS Science Excellence Award in Geological Education.
           </p>
 
         </div>
@@ -108,9 +111,12 @@ import mentor3 from "../media/mentor1.jpeg";
     <div class="mentor-bio-layout">
 
       <div class="mentor-photo">
-        <img
-          src={mentor2.src}
+        <Image
+          src={mentor2}
           alt="Prof. R. Shankar"
+          width={900}
+          height={409}
+          loading="lazy"
         />
       </div>
 
@@ -162,64 +168,6 @@ import mentor3 from "../media/mentor1.jpeg";
 </section>
 
 
-
-
-  <!-- =========================
-       MENTOR 3
-       IMAGE LEFT — BIO RIGHT
-       ========================= -->
-
-  <!-- <section class="mentor">
-    <div class="container mentor-container">
-
-      <div class="mentor-heading">
-        <p class="eyebrow">Mentor</p>
-
-        <h2>Mentor Name</h2>
-
-        <p class="mentor-role">
-          Professor / Researcher · Institution
-        </p>
-      </div>
-
-
-      <div class="mentor-bio-layout">
-
-        <div class="mentor-photo">
-          <img
-            src={mentor3.src}
-            alt="Mentor Name"
-          />
-        </div>
-
-        <div class="mentor-bio">
-
-          <p>
-            Write approximately 300 words about the third mentor. Introduce
-            their background, academic interests, professional experience,
-            and relationship with Earth Science or related disciplines.
-          </p>
-
-          <p>
-            Highlight their contributions to education, research, scientific
-            outreach, or international collaboration. Include any particularly
-            relevant experience that demonstrates why they are an important
-            mentor for young geoscience enthusiasts.
-          </p>
-
-          <p>
-            End with their contribution to I-GYM and the ways in which their
-            mentorship helps students develop scientific curiosity, practical
-            skills, and a broader understanding of Earth's interconnected
-            systems.
-          </p>
-
-        </div>
-
-      </div>
-
-    </div>
-  </section> -->
 
 
   <!-- =========================
@@ -310,7 +258,7 @@ import mentor3 from "../media/mentor1.jpeg";
     font-family: var(--font-mono);
     font-size: 0.8rem;
     line-height: 1.5;
-    color: var(--ochre);
+    color: var(--rust);
   }
 
 

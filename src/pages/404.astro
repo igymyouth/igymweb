@@ -1,0 +1,35 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+<Layout title="Page not found" description="The requested I-GYM page could not be found.">
+  <section class="intro">
+    <div class="container">
+      <p class="eyebrow">404 — Off the Map</p>
+      <h1>This page isn't on the survey sheet.</h1>
+      <p class="lede">
+        The link may have moved or the URL may be mistyped. Head back to explore our chapters, upcoming programs, or join I-GYM.
+      </p>
+      <div class="actions">
+        <a href="/" class="btn btn-primary">Back to Home</a>
+        <a href="/youth-leaders" class="btn btn-ghost">Explore Chapters</a>
+        <a href="/events" class="btn btn-ghost">View Events</a>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .intro {
+    padding-block: clamp(4rem, 10vw, 7rem);
+  }
+  .intro .lede {
+    font-size: var(--step-1);
+    max-width: 58ch;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+    margin-top: 2rem;
+  }
+</style>
