@@ -1,7 +1,8 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import FaultLine from "../components/FaultLine.astro";
-import { getChapters } from "../lib/chapters";
+import { enrichChapterMembers, flagSrc, getChapters, initials } from "../lib/chapters";
+import { countryOutline, countryLineArt } from "../scripts/country-outlines";
 
 // Each member optionally supports a bio field for chapters that want to add
 // short profiles later, e.g. { name: "...", bio: "..." }
@@ -9,16 +10,7 @@ const chapters = await getChapters();
 const totalMembers = chapters.reduce((sum, c) => sum + c.members.length, 0);
 
 // ---- Presentation only: flags, slugs and optional member details ----
-import { memberDetails } from "../data/member-details.js";
-import { countryOutline, countryLineArt } from "../scripts/country-outlines";
-
-const slugify = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-
-// Flag images (by the chapter's ISO code from getChapters) render the same on every system
-const flagSrc = (code) => `https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/flags/4x3/${code}.svg`;
-
-const initials = (name) =>
-  String(name).trim().split(/\s+/).filter(Boolean).map((w) => w[0]).filter((_, i, a) => i === 0 || i === a.length - 1).join("").toUpperCase();
+const slugify = (s: string) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 const chapterCards = chapters.map((c) => ({
   ...c,
@@ -26,7 +18,7 @@ const chapterCards = chapters.map((c) => ({
   href: c.code ? `/${c.code}` : null, // the chapter's own page
   // SVG path of the country's shape, drawn at build time (a supplied drawing where one exists)
   outline: countryLineArt(c.name) ?? countryOutline(c.name),
-  members: c.members.map((m) => ({ ...m, ...(memberDetails[c.name]?.[m.name] ?? {}) })),
+  members: enrichChapterMembers(c.name, c.members),
 }));
 ---
 
@@ -175,7 +167,13 @@ const chapterCards = chapters.map((c) => ({
   });
 
   // Shareable links: /youth-leaders#india opens the India chapter
-  if (location.hash) openChapter(`chapter-${decodeURIComponent(location.hash.slice(1))}`);
+  if (location.hash) {
+    try {
+      openChapter(`chapter-${decodeURIComponent(location.hash.slice(1))}`);
+    } catch {
+      // Ignore malformed percent-encoding in URL hash
+    }
+  }
 </script>
 </Layout>
 
@@ -420,46 +418,6 @@ const chapterCards = chapters.map((c) => ({
   .dialog-summary + .dialog-foot { border-top: 0; }
   @media (max-width: 640px) {
     .dialog-foot .btn { width: 100%; justify-content: center; }
-  }
-
-  .stories-teaser {
-    position: relative;
-    background: var(--rust);
-    padding-block: clamp(3.5rem, 8vw, 6rem);
-    overflow: hidden;
-  }
-  .stories-teaser-inner {
-    position: relative;
-    z-index: 1;
-    text-align: center;
-    max-width: 56ch;
-    margin: 0 auto;
-  }
-  .stories-teaser .eyebrow {
-    color: var(--paper);
-    opacity: 0.85;
-  }
-  .stories-teaser h2 {
-    color: var(--paper);
-    margin-block: 0.75rem 1rem;
-    font-size: var(--step-3, 2rem);
-  }
-  .stories-teaser p {
-    color: var(--paper);
-    opacity: 0.9;
-  }
-  .quote-mark {
-    position: absolute;
-    top: -1rem;
-    left: 50%;
-    transform: translateX(-50%);
-    font-family: Georgia, serif;
-    font-size: 14rem;
-    line-height: 1;
-    color: var(--paper);
-    opacity: 0.12;
-    pointer-events: none;
-    user-select: none;
   }
 
   .cta { padding-block: clamp(2.5rem, 6vw, 4rem); }

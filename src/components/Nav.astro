@@ -42,13 +42,17 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
       </span>
     </a>
 
-    <input type="checkbox" id="nav-toggle" class="nav-toggle-input" />
-
-    <label for="nav-toggle" class="nav-toggle" aria-label="Toggle menu">
+    <button
+      type="button"
+      class="nav-toggle"
+      aria-expanded="false"
+      aria-controls="primary-nav"
+      aria-label="Toggle menu"
+    >
       <span></span>
-    </label>
+    </button>
 
-    <nav aria-label="Primary">
+    <nav id="primary-nav" aria-label="Primary">
       <ul class="nav-links">
         {links.map((l) => {
           const href = l.href.replace(/\/$/, "") || "/";
@@ -380,16 +384,20 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
     margin-block: -20px;
   }
 
-  .nav-toggle-input {
-    display: none;
-  }
-
   .nav-toggle {
     display: none;
     width: 28px;
     height: 22px;
+    padding: 0;
+    border: 0;
+    background: none;
     position: relative;
     cursor: pointer;
+  }
+  .nav-toggle:focus-visible {
+    outline: 2px solid var(--rust);
+    outline-offset: 4px;
+    border-radius: var(--radius);
   }
 
   .nav-toggle span,
@@ -475,7 +483,7 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
       border-bottom: 1px solid var(--line);
     }
 
-    .nav-toggle-input:checked ~ nav[aria-label="Primary"] {
+    .site-nav.is-menu-open nav[aria-label="Primary"] {
       max-height: 85vh;
       overflow-y: auto;
     }
@@ -519,7 +527,20 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
   }
 </style>
 <script>
+  const navHeader = document.querySelector<HTMLElement>(".site-nav");
+  const navToggle = navHeader?.querySelector<HTMLButtonElement>(".nav-toggle");
   const items = document.querySelectorAll<HTMLElement>(".site-nav .has-sub");
+
+  const setMenuOpen = (open: boolean) => {
+    if (!navHeader || !navToggle) return;
+    navHeader.classList.toggle("is-menu-open", open);
+    navToggle.setAttribute("aria-expanded", String(open));
+  };
+
+  navToggle?.addEventListener("click", () => {
+    const open = !navHeader?.classList.contains("is-menu-open");
+    setMenuOpen(open);
+  });
 
   const setOpen = (item: HTMLElement, open: boolean) => {
     item.classList.toggle("is-open", open);
@@ -552,8 +573,18 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
     });
   });
 
-  // Click anywhere else closes it
+  // Escape closes the mobile menu and restores focus to the toggle button
+  navHeader?.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && navHeader.classList.contains("is-menu-open")) {
+      setMenuOpen(false);
+      navToggle?.focus();
+    }
+  });
+
+  // Click anywhere else closes open dropdowns and the mobile menu
   document.addEventListener("click", (e) => {
-    if (!(e.target as HTMLElement).closest(".has-sub")) closeAll();
+    const target = e.target as HTMLElement;
+    if (!target.closest(".has-sub")) closeAll();
+    if (!target.closest(".site-nav")) setMenuOpen(false);
   });
 </script>

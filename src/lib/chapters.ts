@@ -1,10 +1,16 @@
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "./firebase.js";
+import { memberDetails } from "../data/member-details.js";
 
 export interface ChapterMember {
   name: string;
+  role?: string;
+  institution?: string;
   bio?: string;
+  photo?: string;
 }
+
+export type MemberExtra = Omit<ChapterMember, "name">;
 
 export interface ChapterCustomLink {
   label: string;
@@ -96,6 +102,29 @@ export function formatCoordinates(lat: number, lng: number): string {
   const latDir = lat >= 0 ? "N" : "S";
   const lngDir = lng >= 0 ? "E" : "W";
   return `${Math.abs(lat).toFixed(2)}° ${latDir}, ${Math.abs(lng).toFixed(2)}° ${lngDir}`;
+}
+
+/** CDN SVG flag image URL for a lowercase ISO 3166-1 alpha-2 country code. */
+export function flagSrc(code: string): string {
+  return `https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/flags/4x3/${code}.svg`;
+}
+
+/** First and last initials of a member's name for avatar placeholders. */
+export function initials(name: string): string {
+  return String(name)
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => w[0])
+    .filter((_, i, a) => i === 0 || i === a.length - 1)
+    .join("")
+    .toUpperCase();
+}
+
+/** Merge optional member profile extras from src/data/member-details.js onto chapter members. */
+export function enrichChapterMembers(chapterName: string, members: ChapterMember[]): ChapterMember[] {
+  const chapterExtras = memberDetails[chapterName] ?? {};
+  return members.map((m) => ({ ...m, ...(chapterExtras[m.name] ?? {}) }));
 }
 
 function normalizeMember(entry: unknown): ChapterMember | null {
