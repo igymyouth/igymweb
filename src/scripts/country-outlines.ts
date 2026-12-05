@@ -6,7 +6,7 @@ import countriesRaw from "../data/countries.geojson?raw";
 // These take priority when present:
 //   Hong Kong: Natural Earth 1:10m (public domain)
 //   Singapore: geoBoundaries gbOpen SGP ADM0, from the Urban Redevelopment Authority
-//              (data.gov.sg), ODbL 1.0: keep the credit line on the Youth Leaders page.
+//              (data.gov.sg), ODbL 1.0, which asks for attribution where the data is shown.
 import detailRaw from "../data/countries-detail.geojson?raw";
 import { countryKey, normName } from "./country-names";
 
