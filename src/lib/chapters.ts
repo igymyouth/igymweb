@@ -51,11 +51,21 @@ function normalizeMember(entry: unknown): ChapterMember | null {
   return null;
 }
 
+const CANADA_FALLBACK: Chapter = {
+  id: "canada",
+  name: "Canada",
+  flag: "🇨🇦",
+  code: "ca",
+  lat: 56.1304,
+  lng: -106.3468,
+  members: [],
+};
+
 /** Fetch all I-GYM chapters from Firestore with normalized ISO codes and member lists. */
 export async function getChapters(): Promise<Chapter[]> {
   const snapshot = await getDocs(collection(db, "Chapters"));
 
-  return snapshot.docs.map((doc) => {
+  const chapters: Chapter[] = snapshot.docs.map((doc) => {
     const data = doc.data();
     const flag = typeof data.flag === "string" ? data.flag : "";
     const explicitCode =
@@ -76,4 +86,10 @@ export async function getChapters(): Promise<Chapter[]> {
         .filter((m): m is ChapterMember => m !== null),
     };
   });
+
+  if (!chapters.some((c) => c.code === "ca")) {
+    chapters.push(CANADA_FALLBACK);
+  }
+
+  return chapters.sort((a, b) => a.name.localeCompare(b.name));
 }
