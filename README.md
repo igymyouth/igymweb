@@ -14,8 +14,9 @@ Website for the **International Geoscience Youth Movement (I-GYM)**, built with 
 ```text
 .
 ├── .github/workflows/
-│   ├── firebase-hosting-merge.yml         # Build & deploy to live Firebase Hosting on push to master
-│   ├── firebase-hosting-pull-request.yml  # Build & deploy Firebase preview channel on PRs
+│   ├── ci.yml                             # PR & master verification (check, typecheck, build, test)
+│   ├── firebase-hosting-merge.yml         # Check, test, build & deploy live Firebase Hosting on push to master
+│   ├── firebase-hosting-pull-request.yml  # Check, test, build & deploy Firebase preview channel on PRs
 │   └── sheet-sync-deploy.yml              # Manual workflow_dispatch build & live deploy (e.g. sheet sync)
 ├── public/
 │   ├── ca/                                # Canadian Chapter's Geological Sites of Canada atlas & assets
@@ -71,6 +72,8 @@ Website for the **International Geoscience Youth Movement (I-GYM)**, built with 
 ├── .firebaserc                            # Default Firebase project: igymweb
 ├── .env.example                           # Optional env vars (e.g. App Check reCAPTCHA v3 site key)
 ├── package.json
+├── tests/
+│   └── build.test.mjs                     # Post-build, data schema, security rule/CSP, and JWT unit tests
 └── tsconfig.json
 ```
 
@@ -100,11 +103,36 @@ Firebase configuration lives in `src/lib/firebase.js`.
   - Because `astro.config.mjs` produces a static build (`output: "static"`), `Chapters` is queried **at build time** during `npm run build` (and per request during `npm run dev`). Updating `Chapters` in Firestore requires rebuilding and redeploying the site (for example via the manual `sheet-sync-deploy.yml` workflow) for production changes to take effect.
   - In CI/deploy workflows (`FIREBASE_SERVICE_ACCOUNT` set via `FIREBASE_SERVICE_ACCOUNT_IGYMWEB`), `src/lib/firestore-rest.js` authenticates directly with Firestore via Google OAuth2 so builds succeed even when browser API keys are referrer-restricted or App Check is enforced. Local and fork builds without a service account fall back to the Web SDK.
 - **`Applications` collection** (written client-side in `src/pages/get-involved.astro`):
-  - Stores `{ name, email, location, interest, message, timestamp }` on form submission.
-- **Security & Rules (`firestore.rules` & `firebase.json`):**
-  - `firestore.rules` locks `Chapters` to read-only (`allow write: if false`) and makes `Applications` a write-only drop-box (`allow read, update, delete: if false`) with strict field/size/allowlist checks.
-  - `firebase.json` configures Hosting security headers (`X-Content-Type-Options`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, `Permissions-Policy`, `Content-Security-Policy`) plus tiered caching (`no-cache` for HTML/metadata, 1-year `immutable` for `/_astro/**`, and 24-hour cache for `/ca/photos/**` and root `.svg` assets).
-  - Optional **Firebase App Check (reCAPTCHA v3)** activates on `/get-involved` submission when `PUBLIC_FIREBASE_APP_CHECK_SITE_KEY` is configured (see `.env.example`).
+  - Stores `{ name, email, location, interest, message, timestamp }` on form submission (no email notification trigger/Cloud Function is configured in this repository; submissions are reviewed directly in Firebase Console).
+
+## Security Architecture & Firebase Configuration
+
+Because this is a static site using the browser Web SDK (`src/lib/firebase.js`), the Firebase `apiKey` is intentionally public — access control relies on Firestore Rules, Service Account build authentication, App Check, Google Cloud API key restrictions, and Hosting HTTP headers:
+
+1. **Firestore Security Rules ([firestore.rules](firestore.rules)):**
+   - Wired via `firebase.json` (`"firestore": { "rules": "firestore.rules" }`) — deploy rule edits with `firebase deploy --only firestore:rules` or via **Firebase Console → Firestore → Rules**.
+   - `Chapters`: all client writes denied (`allow write: if false`). Deploy builds read `Chapters` as an authenticated service account, so `allow read` can also be locked to `false` if desired.
+   - `Applications`: strict write-only drop-box (`allow read, update, delete: if false`) preventing PII reads from browsers, with `allow create` validating exact keys (`name`, `email`, `location`, `interest`, `message`, `timestamp`), string types/bounds (`name` 2–120, `email` 3–254 regex, `location` 2–160, `message` ≤ 1000), dropdown allowlist values, and `timestamp == request.time`.
+   - Default deny rule (`allow read, write: if false`) on all other collections.
+
+2. **Build-Time Service Account Auth (`src/lib/firestore-rest.js`):**
+   - Deploy workflows pass `FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_IGYMWEB }}` (`github-action-1313695580@igymweb.iam.gserviceaccount.com` with **Cloud Datastore Viewer** permission).
+   - Node signs a short-lived RS256 OAuth2 JWT using `node:crypto` and queries Firestore REST API v1 cleanly even when browser API keys are referrer-restricted or App Check is enforced. Local and external-fork builds without credentials fall back to the Web SDK.
+
+3. **Firebase App Check & Spam Protection (`src/lib/firebase.js`, `/get-involved`):**
+   - `ensureAppCheck()` lazily loads `firebase/app-check` (`ReCaptchaV3Provider`) **only** on `/get-involved` form submission when `PUBLIC_FIREBASE_APP_CHECK_SITE_KEY` is set at build time (leaving `/` untouched).
+   - Production CI builds receive `PUBLIC_FIREBASE_APP_CHECK_SITE_KEY` from **GitHub Settings → Actions → Variables** (`vars.PUBLIC_FIREBASE_APP_CHECK_SITE_KEY`), while the private reCAPTCHA secret is stored inside **Firebase Console → App Check**.
+
+4. **Google Cloud Console API Key Restrictions:**
+   - The browser key in `src/lib/firebase.js` is restricted in Google Cloud Console (`igymweb`) to approved website HTTP referrers (`i-gymyouth.org`, `igymweb.web.app`, `igymweb.firebaseapp.com`) and the Firebase/Firestore/App Check APIs used by visitors.
+
+5. **Hosting Security Headers & Tiered Caching ([firebase.json](firebase.json)):**
+   - Global `**` headers: `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN` (allows `/ca` to embed `/ca/geological-sites-of-canada.html`), `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (disables unused `camera`, `microphone`, `geolocation`), `Cache-Control: no-cache` (ensures HTML and metadata revalidate immediately across Cloudflare/browsers on deploy), and a `Content-Security-Policy` scoped to verified origins (`fonts.googleapis.com`, `fonts.gstatic.com`, `cdn.jsdelivr.net`, `cdnjs.cloudflare.com`, `firestore.googleapis.com` / `*.googleapis.com`, `www.google.com` / `www.gstatic.com`, `blob:` workers for MapLibre GL, and `frame-ancestors 'self'`).
+   - `/_astro/**`: `Cache-Control: public, max-age=31536000, immutable` for Vite content-hashed assets.
+   - `/ca/photos/**` and `/*.svg`: `Cache-Control: public, max-age=86400` for un-hashed static graphics/photos.
+
+6. **Dependency Audit Posture (`npm audit`):**
+   - Kept clean via Astro `7.4.14`, MapLibre GL `6.21.0`, and Firebase `12.19.0`. Any remaining `@grpc/grpc-js` alert inside `@firebase/firestore` only affects Node gRPC server transport (neither shipped to browsers nor executed by REST builds in CI) and should not be silenced with `npm audit fix --force` (which attempts to downgrade `firebase`) or brittle `overrides`.
 
 ## Adding Country Custom Content
 
@@ -116,7 +144,7 @@ Country pages support an optional `custom` section defined in `CHAPTER_CUSTOM_CO
 
 ## Local Development, Checks & Build
 
-Requires Node.js and npm.
+Requires **Node.js `>= 22.23.4`** (CI runs Node `24`) and **npm**.
 
 ```bash
 npm install
@@ -125,7 +153,7 @@ npm run check     # Runs Astro & TypeScript diagnostics (astro check)
 npm run typecheck # Runs TypeScript strict check (tsc --noEmit)
 ```
 
-Build, test, and preview the production bundle locally:
+Build, test, and preview the production bundle locally *(note: if unauthenticated `Chapters` client reads are disabled in Firebase, set `FIREBASE_SERVICE_ACCOUNT` or `GOOGLE_APPLICATION_CREDENTIALS` in `.env` before running `npm run build` locally)*:
 
 ```bash
 npm run build     # Outputs static site to dist/
