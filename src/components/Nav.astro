@@ -160,7 +160,7 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
     position: sticky;
     top: 0;
     z-index: 50;
-    background: rgba(234, 225, 200, 0.95);
+    background: rgba(248, 241, 227, 0.96);
     backdrop-filter: blur(6px);
     border-bottom: 1px solid var(--line);
     width: 100%;
@@ -196,8 +196,8 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
 
   .brand-text {
     font-family: var(--font-display);
-    font-weight: 600;
-    font-size: 1.2rem;
+    font-weight: 500;
+    font-size: 1.25rem;
     line-height: 1.1;
     display: flex;
     flex-direction: column;
@@ -218,16 +218,15 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
     gap: 2rem;
     margin: 0;
     padding: 0;
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 500;
   }
 
   .nav-links a {
     text-decoration: none;
-    color: var(--ink-soft);
-    padding-bottom: 4px;
+    color: var(--ink);
+    padding: 4px 0;
     border-bottom: 2px solid transparent;
     transition: color 0.15s ease, border-color 0.15s ease;
   }
@@ -235,9 +234,10 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
   .nav-links a:hover,
   .nav-links a[aria-current="page"],
   .nav-links a.is-active {
-    color: var(--rust);
     border-color: var(--rust);
   }
+  .nav-links a[aria-current="page"],
+  .nav-links a.is-active { color: var(--rust); }
 
   /* ---------- Dropdown (Events) ---------- */
   .has-sub { position: relative; }
@@ -276,7 +276,7 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
     border: 1px solid var(--line);
     border-top: 2px solid var(--rust);
     border-radius: var(--radius);
-    box-shadow: 0 14px 30px -14px rgba(27, 44, 54, 0.4);
+    box-shadow: 0 14px 30px -14px rgba(43, 29, 18, 0.35);
     z-index: 60;
     opacity: 0;
     visibility: hidden;

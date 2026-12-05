@@ -209,8 +209,8 @@ const chapterCards = chapters.map((c) => ({
     /* faint map-grid paper */
     background-color: var(--stone);
     background-image:
-      linear-gradient(rgba(33, 30, 25, 0.045) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(33, 30, 25, 0.045) 1px, transparent 1px);
+      linear-gradient(rgba(43, 29, 18, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(43, 29, 18, 0.045) 1px, transparent 1px);
     background-size: 26px 26px;
     background-position: -1px -1px;
     border: 1px solid var(--line);
@@ -224,7 +224,7 @@ const chapterCards = chapters.map((c) => ({
   .chapter-tile:hover {
     transform: translateY(-3px);
     border-color: var(--rust);
-    box-shadow: 0 16px 30px -20px rgba(27, 44, 54, 0.55);
+    box-shadow: 0 16px 30px -20px rgba(43, 29, 18, 0.55);
   }
   .chapter-tile:focus-visible { outline: 2px solid var(--rust); outline-offset: 3px; }
 
@@ -241,14 +241,14 @@ const chapterCards = chapters.map((c) => ({
     transform-origin: 70% 50%;
   }
   .tile-map path {
-    fill: rgba(178, 79, 44, 0.13);
+    fill: rgba(224, 122, 46, 0.16);
     stroke: var(--rust);
     stroke-width: 1.25;
     stroke-linejoin: round;
     transition: fill 0.25s ease;
   }
   .chapter-tile:hover .tile-map { transform: scale(1.04); }
-  .chapter-tile:hover .tile-map path { fill: rgba(178, 79, 44, 0.24); }
+  .chapter-tile:hover .tile-map path { fill: rgba(224, 122, 46, 0.3); }
 
   .tile-top,
   .tile-bottom { position: relative; z-index: 1; }
@@ -262,7 +262,7 @@ const chapterCards = chapters.map((c) => ({
     place-items: center;
     overflow: hidden;
     border-radius: 3px;
-    box-shadow: 0 0 0 1px rgba(33, 30, 25, 0.12), 0 2px 6px -2px rgba(33, 30, 25, 0.25);
+    box-shadow: 0 0 0 1px rgba(43, 29, 18, 0.12), 0 2px 6px -2px rgba(43, 29, 18, 0.25);
     background: var(--paper);
   }
   .tile-flag { width: 48px; height: 36px; }
@@ -313,11 +313,11 @@ const chapterCards = chapters.map((c) => ({
     border-radius: var(--radius);
     background: var(--paper);
     color: var(--ink);
-    box-shadow: 0 30px 60px -20px rgba(27, 44, 54, 0.55);
+    box-shadow: 0 30px 60px -20px rgba(43, 29, 18, 0.55);
     overflow: hidden;
   }
   .chapter-dialog[open] { display: flex; animation: dialog-in 0.2s ease-out; }
-  .chapter-dialog::backdrop { background: rgba(27, 44, 54, 0.55); }
+  .chapter-dialog::backdrop { background: rgba(43, 29, 18, 0.55); }
   .chapter-dialog[open]::backdrop { animation: backdrop-in 0.2s ease-out; }
   @keyframes dialog-in { from { opacity: 0; transform: translateY(10px) scale(0.98); } }
   @keyframes backdrop-in { from { opacity: 0; } }

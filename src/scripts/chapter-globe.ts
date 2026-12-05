@@ -97,23 +97,26 @@ export function initChapterGlobe(mapEl: HTMLElement, chapters: Chapter[]) {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
 
-  const paper = cssVar("--paper", "#F7F2E4");
-  const stone = cssVar("--stone", "#EAE1C8");
-  const slate = cssVar("--slate", "#263C49");
-  const rust = cssVar("--rust", "#B24F2C");
-  const rustDark = cssVar("--rust-dark", "#8F3D20");
-  const ochre = cssVar("--ochre", "#C6982E");
-  const ink = cssVar("--ink", "#211E19");
-  const verdigris = cssVar("--verdigris", "#4E7C6C");
+  const paper = cssVar("--paper", "#FFFBF3");
+  const stone = cssVar("--stone", "#F8F1E3");
+  const rust = cssVar("--rust", "#B04E17");
+  const rustDark = cssVar("--rust-dark", "#873A0F");
+  const ochre = cssVar("--ochre", "#E3A52B");
+  const ink = cssVar("--ink", "#2B1D12");
+  const brown = cssVar("--brown", "#8A6A45");
+  const yellow = cssVar("--yellow", "#F2C14E");
+  const orangeLight = cssVar("--orange-light", "#F6C08E");
+  const brownLight = cssVar("--brown-light", "#D8BE9C");
 
-  // Colours drawn from the site's "sediment core" palette
-  const ocean = mix(mix(verdigris, slate, 0.3), paper, 0.42);
+  // Colours drawn from the site's orange / yellow / brown map-sheet palette:
+  // a tan sea, pale cream-and-amber land, chapter countries in burnt orange
+  const ocean = mix(stone, brown, 0.42);
   const landTones = [
-    mix(stone, ochre, 0.22), // sand
-    mix(stone, verdigris, 0.2), // patina
-    mix(paper, ochre, 0.32), // ochre
-    mix(stone, rust, 0.1), // clay
-    mix(stone, slate, 0.14), // slate
+    mix(paper, yellow, 0.3), // pale yellow
+    mix(paper, orangeLight, 0.38), // apricot
+    mix(stone, ochre, 0.18), // sand
+    mix(paper, brownLight, 0.45), // light tan
+    mix(stone, yellow, 0.18), // cream
   ];
 
   // Zoom at which the whole globe fits the box (globe radius = 512 * 2^z / 2π px)
@@ -132,7 +135,7 @@ export function initChapterGlobe(mapEl: HTMLElement, chapters: Chapter[]) {
     },
     sky: {
       "sky-color": paper,
-      "horizon-color": mix(paper, verdigris, 0.35),
+      "horizon-color": mix(paper, brown, 0.3),
       "fog-color": paper,
       "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, 0.8, 4, 0.5, 6, 0],
     },
@@ -159,7 +162,7 @@ export function initChapterGlobe(mapEl: HTMLElement, chapters: Chapter[]) {
             "case",
             ["boolean", ["feature-state", "selected"], false], 1,
             ["boolean", ["feature-state", "hover"], false], 0.95,
-            ["==", ["get", "chapter"], 1], 0.78,
+            ["==", ["get", "chapter"], 1], 0.85,
             1,
           ],
         },
