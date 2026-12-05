@@ -3,7 +3,7 @@ import Layout from "../../layouts/Layout.astro";
 import FaultLine from "../../components/FaultLine.astro";
 import { past } from "../../data/events.js";
 ---
-<Layout title="Past Events" description="Past I-GYM programs, and a form to hear about upcoming ones.">
+<Layout title="Past Events" description="A look back at past I-GYM programs and gatherings.">
   <section class="intro">
     <div class="container">
       <p class="eyebrow">Past Events</p>
@@ -33,47 +33,6 @@ import { past } from "../../data/events.js";
 
   <FaultLine from="var(--slate)" to="var(--stone)" flip />
 
-  <section class="register" id="register">
-    <div class="container register-inner">
-      <div class="register-copy">
-        <p class="eyebrow">Stay connected</p>
-        <h2>Interested in an <span class="nowrap">I-GYM</span> program?</h2>
-        <p>
-          Share your details and the I-GYM team will get in touch about upcoming programs.
-        </p>
-      </div>
-
-      <form class="card register-form" id="register-form" novalidate>
-        <div class="field">
-          <label for="reg-name">Name</label>
-          <input id="reg-name" name="name" type="text" autocomplete="name" required />
-        </div>
-        <div class="field">
-          <label for="reg-org">Organization / Institution</label>
-          <input id="reg-org" name="organization" type="text" autocomplete="organization" required />
-        </div>
-        <div class="field-row">
-          <div class="field">
-            <label for="reg-phone">Contact no.</label>
-            <input id="reg-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required />
-          </div>
-          <div class="field">
-            <label for="reg-email">E-mail ID</label>
-            <input id="reg-email" name="email" type="email" autocomplete="email" required />
-          </div>
-        </div>
-        <div class="field">
-          <label for="reg-country">Country</label>
-          <input id="reg-country" name="country" type="text" autocomplete="country-name" required />
-        </div>
-        <!-- spam trap: real visitors never see or fill this -->
-        <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
-        <button type="submit" class="btn btn-primary">Submit</button>
-        <p class="form-status" role="status" aria-live="polite" hidden></p>
-      </form>
-    </div>
-  </section>
-
   <section class="next">
     <div class="container next-inner">
       <div>
@@ -83,83 +42,6 @@ import { past } from "../../data/events.js";
       <a href="/events/outreach" class="btn btn-ghost">View outreach</a>
     </div>
   </section>
-  <script>
-    // Responses are emailed to igymyouth@gmail.com via FormSubmit (https://formsubmit.co).
-    const ENDPOINT = "https://formsubmit.co/ajax/igymyouth@gmail.com";
-
-    const form = document.getElementById("register-form") as HTMLFormElement;
-    const statusEl = form.querySelector(".form-status") as HTMLElement;
-    const submitBtn = form.querySelector('button[type="submit"]') as HTMLButtonElement;
-
-    const showStatus = (message: string, type: "success" | "error") => {
-      statusEl.textContent = message;
-      statusEl.className = `form-status ${type}`;
-      statusEl.hidden = false;
-    };
-
-    const value = (name: string) => (form.elements.namedItem(name) as HTMLInputElement).value.trim();
-
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      statusEl.hidden = true;
-      form.querySelectorAll(".field").forEach((f) => f.classList.remove("field-error"));
-
-      const data = {
-        name: value("name"),
-        organization: value("organization"),
-        phone: value("phone"),
-        email: value("email"),
-        country: value("country"),
-      };
-
-      const errors: { id: string; message: string }[] = [];
-      if (data.name.length < 2) errors.push({ id: "reg-name", message: "Please enter your name." });
-      if (data.organization.length < 2) errors.push({ id: "reg-org", message: "Please enter your organization or institution." });
-      if (!/^\+?[\d\s()-]{7,20}$/.test(data.phone)) errors.push({ id: "reg-phone", message: "Please enter a valid contact number." });
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) errors.push({ id: "reg-email", message: "Please enter a valid e-mail ID." });
-      if (data.country.length < 2) errors.push({ id: "reg-country", message: "Please enter your country." });
-
-      if (errors.length) {
-        errors.forEach((err) => document.getElementById(err.id)?.closest(".field")?.classList.add("field-error"));
-        showStatus(errors.map((err) => err.message).join(" "), "error");
-        (document.getElementById(errors[0].id) as HTMLInputElement)?.focus();
-        return;
-      }
-
-      submitBtn.disabled = true;
-      const label = submitBtn.textContent;
-      submitBtn.textContent = "Sending...";
-
-      try {
-        const res = await fetch(ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({
-            Name: data.name,
-            "Organization / Institution": data.organization,
-            "Contact no.": data.phone,
-            "E-mail ID": data.email,
-            Country: data.country,
-            _subject: `I-GYM programs: new response from ${data.name}`,
-            _replyto: data.email,
-            _template: "table",
-            _honey: value("_honey"),
-          }),
-        });
-        const json = await res.json().catch(() => ({}));
-        if (!res.ok || String(json.success) !== "true") throw new Error(json.message || res.statusText);
-
-        showStatus("Thank you! Your details have been sent. The I-GYM team will be in touch soon.", "success");
-        form.reset();
-      } catch (err) {
-        console.error("Form submission failed:", err);
-        showStatus("Something went wrong sending your details. Please try again, or email igymyouth@gmail.com directly.", "error");
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = label;
-      }
-    });
-  </script>
 </Layout>
 
 <style>
@@ -187,54 +69,7 @@ import { past } from "../../data/events.js";
   .past-title { font-family: var(--font-display); font-size: var(--step-2); font-weight: 600; }
   .past-location { color: rgba(234, 225, 200, 0.75); font-family: var(--font-mono); font-size: 0.85rem; }
 
-  .register { padding-block: clamp(3rem, 7vw, 5rem); scroll-margin-top: 90px; }
-  .nowrap { white-space: nowrap; }
-  .register-inner {
-    display: grid;
-    grid-template-columns: 0.9fr 1.1fr;
-    gap: 3rem;
-    align-items: start;
-  }
-  .register-copy h2 { font-size: var(--step-3); }
-  .register-form { display: flex; flex-direction: column; gap: 1.1rem; }
-  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
-  .field { display: flex; flex-direction: column; gap: 0.4rem; }
-  .field label {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--ink-soft);
-  }
-  .field input {
-    font-family: var(--font-body);
-    font-size: 0.95rem;
-    padding: 0.7em 0.85em;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--stone);
-    color: var(--ink);
-    width: 100%;
-  }
-  .field input:focus-visible { outline: 2px solid var(--rust); outline-offset: 1px; }
-  .field-error input { border-color: var(--rust); }
-  .register-form .btn { align-self: flex-start; }
-  .register-form .btn:disabled { opacity: 0.6; cursor: wait; }
-  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
-
-  .form-status { font-size: 0.85rem; padding: 0.75em 1em; border-radius: var(--radius); margin: 0; }
-  .form-status.success {
-    background: color-mix(in srgb, green 15%, transparent);
-    color: #2e7d32;
-    border: 1px solid #2e7d32;
-  }
-  .form-status.error {
-    background: color-mix(in srgb, var(--rust) 15%, transparent);
-    color: var(--rust);
-    border: 1px solid var(--rust);
-  }
-
-  .next { padding-block: clamp(3rem, 7vw, 5rem); border-top: 1px solid var(--line); }
+  .next { padding-block: clamp(3rem, 7vw, 5rem); }
   .next-inner {
     display: flex;
     justify-content: space-between;
@@ -246,11 +81,5 @@ import { past } from "../../data/events.js";
 
   @media (max-width: 780px) {
     .past-list li { grid-template-columns: 1fr; gap: 0.25rem; }
-  }
-  @media (max-width: 900px) {
-    .register-inner { grid-template-columns: 1fr; gap: 2rem; }
-  }
-  @media (max-width: 560px) {
-    .field-row { grid-template-columns: 1fr; }
   }
 </style>
