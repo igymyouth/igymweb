@@ -1,37 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import FaultLine from "../components/FaultLine.astro";
-
-const paths = [
-  {
-    id: "01",
-    title: "Join a chapter",
-    who: "Students aged 14–25",
-    copy: "Find an active chapter near you and start turning up to workshops, mapping days, and olympiad prep sessions.",
-    cta: { label: "Find a chapter", href: "#chapter-map" },
-  },
-  {
-    id: "02",
-    title: "Start a chapter",
-    who: "Students at a school or university without one",
-    copy: "We'll send a starter kit — curriculum, olympiad prep material, and a mentor from the nearest regional coordinator.",
-    cta: { label: "Request a starter kit", href: "#signup" },
-  },
-  {
-    id: "03",
-    title: "Volunteer as a coordinator",
-    who: "Alumni, mentors, and teachers",
-    copy: "Regional coordinators need help running selection trials, translating materials, and mentoring new chapter leads.",
-    cta: { label: "See open roles", href: "#signup" },
-  },
-  {
-    id: "04",
-    title: "Partner or support",
-    who: "Institutions, olympiad committees, and donors",
-    copy: "Sponsor a field trip, host a training, or help cover instruments and travel for chapters that need it most.",
-    cta: { label: "Talk to us", href: "mailto:partners@igym.org" },
-  },
-];
 ---
 <Layout title="Get Involved" description="Join or start an I-GYM chapter, volunteer as a regional coordinator, or partner with the movement.">
   <section class="intro">
@@ -49,24 +18,6 @@ const paths = [
   </section>
 
   <FaultLine from="var(--stone)" to="var(--paper)" />
-
-  <!-- <section class="paths" style="background: var(--paper);">
-    <div class="container">
-      <div class="path-grid">
-        {paths.map((p) => (
-          <div class="card path-card">
-            <span class="path-id">{p.id}</span>
-            <h3>{p.title}</h3>
-            <p class="path-who">{p.who}</p>
-            <p>{p.copy}</p>
-            <a href={p.cta.href} class="btn btn-ghost">{p.cta.label}</a>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section> -->
-
-  <FaultLine from="var(--paper)" to="var(--stone)" />
 
   <section class="signup" id="signup">
     <div class="container signup-inner">
@@ -116,26 +67,42 @@ const paths = [
  
 
   <script>
-    const form = document.getElementById("signup-form");
-    const statusEl = form.querySelector(".form-status");
-    const submitBtn = form.querySelector('button[type="submit"]');
+    interface ApplicationData {
+      name: string;
+      email: string;
+      location: string;
+      interest: string;
+      message: string;
+    }
+
+    interface FieldError {
+      field: keyof ApplicationData;
+      message: string;
+    }
+
+    const formEl = document.getElementById("signup-form");
+    const statusEl = formEl?.querySelector(".form-status");
+    const submitBtn = formEl?.querySelector('button[type="submit"]');
 
     // Attached first and unconditionally — guarantees the page can
     // never reload or change URL on submit, even if Firebase fails to load.
-    form.addEventListener("submit", handleSubmit);
+    if (formEl instanceof HTMLFormElement) {
+      formEl.addEventListener("submit", (e) => handleSubmit(e, formEl));
+    }
 
-    function showStatus(message, type) {
+    function showStatus(message: string, type: "success" | "error") {
+      if (!(statusEl instanceof HTMLElement)) return;
       statusEl.textContent = message;
       statusEl.className = `form-status ${type}`;
       statusEl.hidden = false;
     }
 
-    function clearFieldErrors() {
+    function clearFieldErrors(form: HTMLFormElement) {
       form.querySelectorAll(".field").forEach((f) => f.classList.remove("field-error"));
     }
 
-    function validate(data) {
-      const errors = [];
+    function validate(data: ApplicationData): FieldError[] {
+      const errors: FieldError[] = [];
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
       if (!data.name || data.name.trim().length < 2) {
@@ -156,17 +123,19 @@ const paths = [
       return errors;
     }
 
-    async function handleSubmit(e) {
+    async function handleSubmit(e: SubmitEvent, form: HTMLFormElement) {
       e.preventDefault();
-      statusEl.hidden = true;
-      clearFieldErrors();
+      if (statusEl instanceof HTMLElement) statusEl.hidden = true;
+      clearFieldErrors(form);
 
-      const data = {
-        name: form.name.value.trim(),
-        email: form.email.value.trim(),
-        location: form.location.value.trim(),
-        interest: form.interest.value,
-        message: form.message.value.trim(),
+      const formData = new FormData(form);
+      const getStr = (key: keyof ApplicationData) => String(formData.get(key) ?? "").trim();
+      const data: ApplicationData = {
+        name: getStr("name"),
+        email: getStr("email"),
+        location: getStr("location"),
+        interest: String(formData.get("interest") ?? ""),
+        message: getStr("message"),
       };
 
       const errors = validate(data);
@@ -175,13 +144,16 @@ const paths = [
           const fieldEl = form.querySelector(`#${err.field}`)?.closest(".field");
           if (fieldEl) fieldEl.classList.add("field-error");
         });
-        showStatus(errors.map((e) => e.message).join(" "), "error");
+        showStatus(errors.map((err) => err.message).join(" "), "error");
         return;
       }
 
-      submitBtn.disabled = true;
-      const originalLabel = submitBtn.textContent;
-      submitBtn.textContent = "Sending...";
+      const btn = submitBtn instanceof HTMLButtonElement ? submitBtn : null;
+      const originalLabel = btn?.textContent ?? "Send";
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Sending...";
+      }
 
       try {
         const { db } = await import("../lib/firebase.js");
@@ -196,10 +168,12 @@ const paths = [
         form.reset();
       } catch (err) {
         console.error("Firestore write failed:", err);
-        showStatus("Something went wrong sending your details. Please try again, or email hello@igym.org directly.", "error");
+        showStatus("Something went wrong sending your details. Please try again, or email igymyouth@gmail.com directly.", "error");
       } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = originalLabel;
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = originalLabel;
+        }
       }
     }
   </script>
@@ -208,30 +182,6 @@ const paths = [
 <style>
   .intro { padding-block: clamp(3rem, 7vw, 5rem); }
   .intro .lede { font-size: var(--step-1); max-width: 56ch; }
-
-  .paths { padding-block: clamp(3rem, 7vw, 5rem); }
-  .path-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.5rem;
-  }
-  .path-card { position: relative; }
-  .path-id {
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    color: var(--ochre);
-    display: block;
-    margin-bottom: 0.75rem;
-  }
-  .path-who {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    color: var(--rust);
-    margin-bottom: 0.75rem;
-  }
-  .path-card .btn { margin-top: 0.5rem; }
 
   .signup { padding-block: clamp(3rem, 7vw, 5rem); }
   .signup-inner {
@@ -298,12 +248,7 @@ const paths = [
     border: 1px solid var(--rust);
   }
 
-  .map { padding-block: clamp(3rem, 7vw, 5rem); }
-  .map-inner p { max-width: 60ch; }
-  .map-inner a { color: var(--ochre); }
-
   @media (max-width: 900px) {
-    .path-grid { grid-template-columns: 1fr; }
     .signup-inner { grid-template-columns: 1fr; }
   }
 </style>

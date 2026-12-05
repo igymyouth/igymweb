@@ -16,4 +16,5 @@
 //   },
 // };
 
+/** @type {Record<string, Record<string, import("../lib/chapters").MemberExtra>>} */
 export const memberDetails = {};

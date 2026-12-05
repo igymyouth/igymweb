@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import IGEO_LOGO from "../media/igeo-logo.jpeg"; // Ensure path matches your setup
 
 const year = new Date().getFullYear();
@@ -40,9 +41,12 @@ const year = new Date().getFullYear();
         class="footer-partner-link"
         aria-label="Supported by International GeoScience Education Organisation"
       >
-        <img 
-          src={IGEO_LOGO.src} 
+        <Image 
+          src={IGEO_LOGO} 
           alt="International GeoScience Education Organisation Logo" 
+          width={220}
+          height={104}
+          loading="lazy"
           class="footer-partner-logo" 
         />
       </a>

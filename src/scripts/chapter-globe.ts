@@ -1,6 +1,7 @@
 // Interactive chapter globe for the homepage (#map).
 // A minimal MapLibre style drawn only from Natural Earth country shapes
 // (src/data/countries.geojson), styled with the site's colour tokens.
+import "maplibre-gl/dist/maplibre-gl.css";
 import { Map, Marker, NavigationControl, LngLatBounds, setWorkerUrl } from "maplibre-gl";
 import type { GeoJSONSource, MapMouseEvent, StyleSpecification } from "maplibre-gl";
 import countriesUrl from "../data/countries.geojson?url";
@@ -33,12 +34,22 @@ const norm = normName;
 const cssVar = (name: string, fallback: string) =>
   getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
 
+const parseColor = (c: string): [number, number, number] => {
+  const s = c.trim();
+  if (s.startsWith("#")) {
+    let hex = s.slice(1);
+    if (hex.length === 3) hex = [...hex].map((ch) => ch + ch).join("");
+    if (hex.length >= 6) {
+      return [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
+    }
+  }
+  const rgb = s.match(/rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/i);
+  if (rgb) return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])];
+  return [0, 0, 0];
+};
+
 const mix = (a: string, b: string, t: number) => {
-  const p = (h: string) => {
-    const x = h.replace("#", "");
-    return [0, 2, 4].map((i) => parseInt(x.slice(i, i + 2), 16));
-  };
-  const [ca, cb] = [p(a), p(b)];
+  const [ca, cb] = [parseColor(a), parseColor(b)];
   return "#" + ca.map((v, i) => Math.round(v + (cb[i] - v) * t).toString(16).padStart(2, "0")).join("");
 };
 
@@ -122,7 +133,7 @@ export function initChapterGlobe(mapEl: HTMLElement, chapters: Chapter[]) {
 
   // Zoom at which the whole globe fits the box (globe radius = 512 * 2^z / 2π px)
   const fitZoom = () => {
-    const size = Math.min(mapEl.clientWidth, mapEl.clientHeight);
+    const size = Math.max(1, Math.min(mapEl.clientWidth, mapEl.clientHeight));
     return Math.log2((size * 0.52) / (512 / (2 * Math.PI)));
   };
   const homeZoom = fitZoom();
@@ -496,7 +507,10 @@ export function initChapterLocator(mapEl: HTMLElement, chapter: ChapterLocation)
   new Marker({ color: rust }).setLngLat([chapter.lng, chapter.lat]).addTo(map);
 
   fetch(countriesUrl)
-    .then((r) => r.json())
+    .then((r) => {
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json();
+    })
     .then((geo: { type: "FeatureCollection"; features: CountryFeature[] }) => {
       const key = countryKey(chapter.name);
       let match: CountryFeature | undefined;

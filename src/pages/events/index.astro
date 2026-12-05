@@ -2,8 +2,15 @@
 import Layout from "../../layouts/Layout.astro";
 import FaultLine from "../../components/FaultLine.astro";
 
-const upcoming = [
-];
+interface UpcomingEvent {
+  date: string;
+  title: string;
+  type: keyof typeof typeColor;
+  location: string;
+  copy: string;
+}
+
+const upcoming: UpcomingEvent[] = [];
 
 const sections = [
   {
@@ -112,7 +119,7 @@ const typeColor: Record<string, string> = {
     <div class="container cta-inner">
       <div>
         <p class="eyebrow">Take the first step.</p>
-        <h2></h2>
+        <h2>Join our upcoming programs.</h2>
         <p>Join I-GYM to participate in workshops, field trips, outreach initiatives, leadership programs, and a growing international community of young Earth leaders.</p>
       </div>
       <a href="/get-involved" class="btn btn-primary">Get Involved</a>

@@ -1,7 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import FaultLine from "../components/FaultLine.astro";
-import "maplibre-gl/dist/maplibre-gl.css";
+import { Image } from "astro:assets";
 import 'swiper/css';
 import 'swiper/css/pagination';
 import 'swiper/css/navigation';
@@ -36,14 +35,14 @@ const log = [
 const noteColors = ["var(--yellow)", "var(--orange)", "var(--brown)", "var(--orange-light)", "var(--rust)"];
 
 const logImages = [
-  { src: img1.src},
-  { src: img2.src},
-  { src: img3.src},
-  { src: img4.src},
-  { src: img5.src},
-  { src: img6.src},
-  { src: img7.src},
-  { src: img8.src},
+  { img: img1, alt: "Student inspecting a mineralized quartz vein in a rock outcrop outdoors with a clipboard" },
+  { img: img2, alt: "Group of I-GYM students collaborating with clipboards during an outdoor Earth-systems observation activity" },
+  { img: img3, alt: "Two participants outdoors holding a flat rock specimen along a tree-lined trail" },
+  { img: img4, alt: "Student examining a geological sample through a binocular microscope in a workshop lab" },
+  { img: img5, alt: "Four students sitting on a rocky outcrop taking field notes on clipboards" },
+  { img: img6, alt: "Group of youth leaders seated on sunlit boulders discussing field notes together" },
+  { img: img7, alt: "Students wearing field hats taking notes at a weathered rock exposure during a field excursion" },
+  { img: img8, alt: "Students in lab coats and gloves conducting a hands-on Earth science experiment in a laboratory" },
 ];
 
 const reflections = [
@@ -103,19 +102,14 @@ const reflections = [
   }
 ];
 
-import { db } from "../lib/firebase.js";
-import { collection, getDocs } from "firebase/firestore";
-
-const snapshot = await getDocs(collection(db, "Chapters"));
-const chapterMarkers = snapshot.docs.map((doc) => {
-  const data = doc.data();
-  return {
-    name: data.name,
-    members: data.members,
-    lat: data.lat,
-    lng: data.lng,
-  };
-});
+const chapterMarkers = allChapters
+  .filter((c): c is typeof c & { lat: number; lng: number } => c.lat !== null && c.lng !== null)
+  .map((c) => ({
+    name: c.name,
+    members: c.members.length,
+    lat: c.lat,
+    lng: c.lng,
+  }));
 ---
 <Layout title="Home" description={`IGYM is the International Geoscience Youth Movement — student chapters, IGEO olympiad training, and youth advocacy for earth science, in ${chapterCount} countries.`}>
 
@@ -138,8 +132,8 @@ const chapterMarkers = snapshot.docs.map((doc) => {
         <a href="/events" class="btn btn-primary">See upcoming events</a>
       </div>
 
-      <div class="hero-logo" role="img" aria-label="International Geoscience Youth Movement Logo">
-        <img src={LOGO.src} alt="IGYM Logo" />
+      <div class="hero-logo">
+        <Image src={LOGO} alt="International Geoscience Youth Movement Logo" width={380} height={380} loading="eager" />
       </div>
     </section>
 
@@ -174,9 +168,15 @@ const chapterMarkers = snapshot.docs.map((doc) => {
 
         <div class="swiper log-swiper">
           <div class="swiper-wrapper">
-            {logImages.map((img) => (
+            {logImages.map((item) => (
               <div class="swiper-slide">
-                <img src={img.src} alt="IGYM gallery photo" loading="lazy" />
+                <Image
+                  src={item.img}
+                  alt={item.alt}
+                  width={960}
+                  height={Math.round(960 * item.img.height / item.img.width)}
+                  loading="lazy"
+                />
               </div>
             ))}
           </div>
@@ -599,23 +599,46 @@ const chapterMarkers = snapshot.docs.map((doc) => {
 </style>
 
 <script>
-  import Swiper from 'swiper';
-  import { Navigation, Pagination, Autoplay } from 'swiper/modules';
-  import { initChapterGlobe, type Chapter } from "../scripts/chapter-globe";
+  import type { Chapter } from "../scripts/chapter-globe";
   import { initTopoMap, initCounters } from "../scripts/topo-map";
+
+  function observeOnce(el: HTMLElement, rootMargin: string, load: () => Promise<void>) {
+    if (!("IntersectionObserver" in window)) {
+      void load().catch((err) => console.warn("[lazy]", err));
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        void load().catch((err) => console.warn("[lazy]", err));
+      },
+      { rootMargin },
+    );
+    io.observe(el);
+  }
 
   function initSite() {
     const hero = document.getElementById("hero");
     if (hero) initTopoMap(hero);
     initCounters();
 
-    new Swiper('.log-swiper', {
-      modules: [Navigation, Pagination, Autoplay],
-      loop: true,
-      autoplay: { delay: 4000, disableOnInteraction: false },
-      pagination: { el: '.log-swiper .swiper-pagination', clickable: true },
-      navigation: { nextEl: '.log-swiper .swiper-button-next', prevEl: '.log-swiper .swiper-button-prev' },
-    });
+    const swiperEl = document.querySelector(".log-swiper");
+    if (swiperEl instanceof HTMLElement) {
+      observeOnce(swiperEl, "400px 0px", async () => {
+        const [{ default: Swiper }, { Navigation, Pagination, Autoplay }] = await Promise.all([
+          import("swiper"),
+          import("swiper/modules"),
+        ]);
+        new Swiper(swiperEl, {
+          modules: [Navigation, Pagination, Autoplay],
+          loop: true,
+          autoplay: { delay: 4000, disableOnInteraction: false },
+          pagination: { el: ".log-swiper .swiper-pagination", clickable: true },
+          navigation: { nextEl: ".log-swiper .swiper-button-next", prevEl: ".log-swiper .swiper-button-prev" },
+        });
+      });
+    }
 
     const mapEl = document.getElementById("map");
     if (mapEl instanceof HTMLElement) {
@@ -627,13 +650,11 @@ const chapterMarkers = snapshot.docs.map((doc) => {
 
       const chapters = JSON.parse(decoded) as Chapter[];
 
-      // Build the globe only when it's about to scroll into view, so it never slows the page load
-      const io = new IntersectionObserver((entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        io.disconnect();
+      // Load and build the MapLibre globe only when it is about to scroll into view
+      observeOnce(mapEl, "400px 0px", async () => {
+        const { initChapterGlobe } = await import("../scripts/chapter-globe");
         initChapterGlobe(mapEl, chapters);
-      }, { rootMargin: "400px 0px" });
-      io.observe(mapEl);
+      });
     }
   }
 
