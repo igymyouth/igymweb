@@ -105,14 +105,14 @@ import FaultLine from "../components/FaultLine.astro";
       const errors: FieldError[] = [];
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-      if (!data.name || data.name.trim().length < 2) {
-        errors.push({ field: "name", message: "Please enter your full name." });
+      if (!data.name || data.name.trim().length < 2 || data.name.trim().length > 120) {
+        errors.push({ field: "name", message: "Please enter your full name (2–120 characters)." });
       }
-      if (!data.email || !emailRegex.test(data.email.trim())) {
+      if (!data.email || data.email.trim().length > 254 || !emailRegex.test(data.email.trim())) {
         errors.push({ field: "email", message: "Please enter a valid email address." });
       }
-      if (!data.location || data.location.trim().length < 2) {
-        errors.push({ field: "location", message: "Please enter your city or country." });
+      if (!data.location || data.location.trim().length < 2 || data.location.trim().length > 160) {
+        errors.push({ field: "location", message: "Please enter your city or country (2–160 characters)." });
       }
       if (!data.interest) {
         errors.push({ field: "interest", message: "Please select what you're interested in." });
@@ -156,7 +156,8 @@ import FaultLine from "../components/FaultLine.astro";
       }
 
       try {
-        const { db } = await import("../lib/firebase.js");
+        const { db, ensureAppCheck } = await import("../lib/firebase.js");
+        await ensureAppCheck();
         const { collection, addDoc, serverTimestamp } = await import("firebase/firestore");
 
         await addDoc(collection(db, "Applications"), {

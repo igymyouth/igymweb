@@ -16,3 +16,26 @@ const firebaseConfig = {
 // Initialize Firebase
 export const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app);
+
+/** @type {Promise<void> | undefined} */
+let appCheckPromise;
+
+/**
+ * Activate Firebase App Check (reCAPTCHA v3) on demand when
+ * PUBLIC_FIREBASE_APP_CHECK_SITE_KEY is configured.
+ */
+export async function ensureAppCheck() {
+  if (typeof window === "undefined") return;
+  const siteKey = import.meta.env.PUBLIC_FIREBASE_APP_CHECK_SITE_KEY?.trim();
+  if (!siteKey) return;
+
+  if (!appCheckPromise) {
+    appCheckPromise = import("firebase/app-check").then(({ initializeAppCheck, ReCaptchaV3Provider }) => {
+      initializeAppCheck(app, {
+        provider: new ReCaptchaV3Provider(siteKey),
+        isTokenAutoRefreshEnabled: true,
+      });
+    });
+  }
+  await appCheckPromise;
+}

@@ -1,0 +1,47 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Chapter directory: read by Astro at build time via client SDK; never writable from browsers.
+    // Once build-time chapter reads authenticate via Firebase Admin SDK, change `read` to `false`.
+    match /Chapters/{chapterId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Application drop-box (/get-involved): visitors can create validated entries, never read/modify/delete.
+    match /Applications/{applicationId} {
+      allow read, update, delete: if false;
+
+      allow create: if
+        request.resource.data.keys().hasOnly([
+          'name', 'email', 'location', 'interest', 'message', 'timestamp'
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 120
+        && request.resource.data.email is string
+        && request.resource.data.email.size() >= 3
+        && request.resource.data.email.size() <= 254
+        && request.resource.data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && request.resource.data.location is string
+        && request.resource.data.location.size() >= 2
+        && request.resource.data.location.size() <= 160
+        && request.resource.data.interest in [
+          'Joining an existing chapter',
+          'Starting a new chapter',
+          'Volunteering as a coordinator',
+          'Partnering or supporting I-GYM'
+        ]
+        && request.resource.data.message is string
+        && request.resource.data.message.size() <= 1000
+        && request.resource.data.timestamp == request.time;
+    }
+
+    // Deny access to any other collection by default.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

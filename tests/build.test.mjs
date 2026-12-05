@@ -118,3 +118,34 @@ test("heavy globe bundle is dynamically imported rather than statically linked i
     assert.doesNotMatch(content, /Natural Earth/, "chapter-globe should not be statically inlined in entry chunk");
   }
 });
+
+test("firebase.json security headers and firestore.rules stay aligned with app routes and forms", () => {
+  const firebaseCfg = JSON.parse(fs.readFileSync(path.join(root, "firebase.json"), "utf8"));
+  assert.equal(firebaseCfg.firestore?.rules, "firestore.rules");
+
+  const globalHeaderRule = firebaseCfg.hosting?.headers?.find((h) => h.source === "**");
+  assert.ok(globalHeaderRule, "Expected global hosting headers rule in firebase.json");
+  const headerMap = Object.fromEntries(globalHeaderRule.headers.map((h) => [h.key, h.value]));
+
+  assert.equal(headerMap["X-Content-Type-Options"], "nosniff");
+  assert.equal(headerMap["X-Frame-Options"], "SAMEORIGIN");
+  assert.ok(headerMap["Referrer-Policy"], "Expected Referrer-Policy header");
+  assert.ok(headerMap["Permissions-Policy"], "Expected Permissions-Policy header");
+  assert.match(headerMap["Content-Security-Policy"] ?? "", /frame-ancestors 'self'/);
+  assert.match(headerMap["Content-Security-Policy"] ?? "", /worker-src 'self' blob:/);
+
+  const rules = fs.readFileSync(path.join(root, "firestore.rules"), "utf8");
+  assert.match(rules, /match \/Chapters\/\{chapterId\}[\s\S]*allow write:\s*if false;/);
+  assert.match(rules, /match \/Applications\/\{applicationId\}[\s\S]*allow read, update, delete:\s*if false;/);
+
+  const getInvolvedSource = fs.readFileSync(path.join(root, "src/pages/get-involved.astro"), "utf8");
+  const selectMatch = getInvolvedSource.match(/<select[^>]*id="interest"[^>]*>([\s\S]*?)<\/select>/);
+  assert.ok(selectMatch, "Expected #interest <select> in src/pages/get-involved.astro");
+  const optionValues = [...selectMatch[1].matchAll(/<option(?:\s+value="([^"]*)")?>([^<]+)<\/option>/g)]
+    .filter((m) => m[1] !== "")
+    .map((m) => m[1] ?? m[2].trim());
+  assert.ok(optionValues.length > 0, "Expected non-empty interest options");
+  for (const opt of optionValues) {
+    assert.ok(rules.includes(`'${opt}'`), `Expected firestore.rules Applications interest allowlist to contain '${opt}'`);
+  }
+});
