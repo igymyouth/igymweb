@@ -21,11 +21,14 @@ import { getChapters } from "../lib/chapters";
 const allChapters = await getChapters();
 const chapterCount = allChapters.length;
 const memberCount = allChapters.reduce((sum, c) => sum + c.members.length, 0);
+// shown rounded down, e.g. 112 -> "100+" (and 205 -> "200+", 87 -> "80+")
+const memberStep = memberCount >= 100 ? 100 : 10;
+const memberRounded = Math.floor(memberCount / memberStep) * memberStep;
 
 const log = [
   { k: "Founded", n: "2023" },
   { k: "Launched", n: "2024", d: "August 2024" },
-  { k: "Members", n: String(memberCount), d: `from ${chapterCount} different countries worldwide` },
+  { k: "Members", n: String(memberRounded), suffix: "+", d: `from ${chapterCount} different countries worldwide` },
   { k: "Chapters", n: String(chapterCount) },
 ];
 
