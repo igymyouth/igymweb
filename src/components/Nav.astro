@@ -4,10 +4,18 @@ const links = [
   { href: "/about", label: "About us" },
   { href: "/mentors", label: "Our Mentors" },
   { href: "/youth-leaders", label: "Youth Leaders" },
-  { href: "/events", label: "Events" },
+  {
+    href: "/events",
+    label: "Events",
+    children: [
+      { href: "/events/past", label: "Past Events", desc: "For I-GYM programs" },
+      { href: "/events/outreach", label: "Outreach Initiatives", desc: "Programs hosted by Youth Leaders" },
+    ],
+  },
   { href: "/get-involved", label: "Get Involved" },
 ];
 
+import { Image } from "astro:assets";
 import LOGO from "../media/logo.png";
 import IGEO_LOGO from "../media/igeo-logo.png";
 
@@ -17,10 +25,13 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
 <header class="site-nav">
   <div class="container nav-inner">
     <a href="/" class="brand" aria-label="International Geoscience Youth Movement">
-      <img
-        src={LOGO.src}
+      <Image
+        src={LOGO}
         alt="IGYM Logo"
         class="brand-logo"
+        width={104}
+        height={104}
+        loading="eager"
       />
 
       <span class="brand-text">
@@ -42,6 +53,45 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
         {links.map((l) => {
           const href = l.href.replace(/\/$/, "") || "/";
           const isCurrent = current === href;
+
+          if (l.children) {
+            const inSection = current === href || current.startsWith(href + "/");
+            const menuId = `sub-${href.replace(/\W+/g, "")}`;
+            return (
+              <li class="has-sub">
+                <div class="sub-head">
+                  <a
+                    href={l.href}
+                    aria-current={isCurrent ? "page" : undefined}
+                    class:list={[{ "is-active": inSection }]}
+                  >
+                    {l.label}
+                  </a>
+                  <button
+                    type="button"
+                    class="sub-toggle"
+                    aria-expanded="false"
+                    aria-controls={menuId}
+                    aria-label={`Show ${l.label} pages`}
+                  >
+                    <svg viewBox="0 0 10 6" aria-hidden="true" focusable="false">
+                      <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                </div>
+                <ul class="sub-menu" id={menuId}>
+                  {l.children.map((c) => (
+                    <li>
+                      <a href={c.href} aria-current={current === c.href ? "page" : undefined}>
+                        <span class="sub-label">{c.label}</span>
+                        {c.desc && <span class="sub-desc">{c.desc}</span>}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            );
+          }
 
           return (
             <li>
@@ -66,10 +116,13 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
           class="partner-link"
           aria-label="Supported by International GeoScience Education Organisation"
         >
-          <img 
-            src={IGEO_LOGO.src} 
-            alt="International GeoScience Education Organisation Logo" 
-            class="partner-logo-xl" 
+          <Image
+            src={IGEO_LOGO}
+            alt="International GeoScience Education Organisation Logo"
+            class="partner-logo-xl"
+            width={200}
+            height={200}
+            loading="eager"
           />
         </a>
       </div>
@@ -85,10 +138,13 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
         class="partner-link"
         aria-label="Supported by International GeoScience Education Organisation"
       >
-        <img 
-          src={IGEO_LOGO.src} 
-          alt="International GeoScience Education Organisation Logo" 
-          class="partner-logo-xl" 
+        <Image
+          src={IGEO_LOGO}
+          alt="International GeoScience Education Organisation Logo"
+          class="partner-logo-xl"
+          width={200}
+          height={200}
+          loading="eager"
         />
       </a>
     </div>
@@ -173,9 +229,100 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
   }
 
   .nav-links a:hover,
-  .nav-links a[aria-current="page"] {
+  .nav-links a[aria-current="page"],
+  .nav-links a.is-active {
     color: var(--rust);
     border-color: var(--rust);
+  }
+
+  /* ---------- Dropdown (Events) ---------- */
+  .has-sub { position: relative; }
+  .sub-head {
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+  }
+  .sub-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius);
+    background: none;
+    color: var(--ink-soft);
+    cursor: pointer;
+  }
+  .sub-toggle:hover { color: var(--rust); }
+  .sub-toggle:focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; }
+  .sub-toggle svg { width: 10px; height: 6px; transition: transform 0.2s ease; }
+  .has-sub.is-open .sub-toggle svg { transform: rotate(180deg); }
+
+  .sub-menu {
+    list-style: none;
+    margin: 0;
+    padding: 0.4rem 0;
+    position: absolute;
+    top: calc(100% + 0.9rem);
+    left: -1rem;
+    min-width: 240px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-top: 2px solid var(--rust);
+    border-radius: var(--radius);
+    box-shadow: 0 14px 30px -14px rgba(27, 44, 54, 0.4);
+    z-index: 60;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-4px);
+    /* closing waits 0.2s, so a pointer drifting off for a moment doesn't snap it shut */
+    transition: opacity 0.15s ease 0.2s, transform 0.15s ease 0.2s, visibility 0s linear 0.35s;
+  }
+  /* invisible bridge so the menu doesn't close while the pointer crosses the gap */
+  .sub-menu::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -1rem;
+    height: 1rem;
+  }
+  /* opening waits 0.12s, so sweeping across the nav doesn't flash the menu.
+     :has(:focus-visible) = keyboard focus only; a mouse click won't leave it stuck open */
+  .has-sub:hover .sub-menu,
+  .has-sub:has(:focus-visible) .sub-menu,
+  .has-sub.is-open .sub-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity 0.15s ease 0.12s, transform 0.15s ease 0.12s, visibility 0s linear 0.12s;
+  }
+  .has-sub.is-open .sub-menu,
+  .has-sub:has(:focus-visible) .sub-menu { transition-delay: 0s; }
+  .has-sub.is-dismissed .sub-menu { opacity: 0; visibility: hidden; transition: none; }
+
+  .nav-links .sub-menu a {
+    display: block;
+    padding: 0.7rem 1rem;
+    border-bottom: 0;
+    white-space: nowrap;
+  }
+  .sub-label, .sub-desc { display: block; }
+  .nav-links .sub-menu .sub-desc {
+    margin-top: 0.2rem;
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+  .nav-links .sub-menu a:hover,
+  .nav-links .sub-menu a[aria-current="page"] {
+    background: var(--stone);
+    color: var(--rust);
   }
 
   /* Partner Badge Layout */
@@ -319,7 +466,84 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
     }
 
     .nav-toggle-input:checked ~ nav[aria-label="Primary"] {
-      max-height: 600px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    /* Events dropdown expands inline inside the mobile menu */
+    .has-sub .sub-head {
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-links .has-sub .sub-head a {
+      flex: 1;
+      border-bottom: 0;
+    }
+    .sub-toggle {
+      width: 48px;
+      height: 48px;
+      margin-right: 0.5rem;
+    }
+    .sub-menu,
+    .has-sub:hover .sub-menu,
+    .has-sub:has(:focus-visible) .sub-menu {
+      position: static;
+      transition: none;
+      display: none;
+      min-width: 0;
+      padding: 0;
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      background: rgba(0, 0, 0, 0.025);
+    }
+    .sub-menu::before { content: none; }
+    .has-sub.is-open .sub-menu { display: block; }
+    .nav-links .sub-menu a {
+      padding: 0.8rem 1.25rem 0.8rem 2.25rem;
+      border-bottom: 1px solid var(--line);
     }
   }
 </style>
+<script>
+  const items = document.querySelectorAll<HTMLElement>(".site-nav .has-sub");
+
+  const setOpen = (item: HTMLElement, open: boolean) => {
+    item.classList.toggle("is-open", open);
+    item.querySelector(".sub-toggle")?.setAttribute("aria-expanded", String(open));
+  };
+  const closeAll = () => items.forEach((item) => setOpen(item, false));
+
+  items.forEach((item) => {
+    const toggle = item.querySelector<HTMLButtonElement>(".sub-toggle");
+    toggle?.addEventListener("click", () => {
+      const open = !item.classList.contains("is-open");
+      closeAll();
+      item.classList.remove("is-dismissed");
+      setOpen(item, open);
+    });
+
+    // Escape closes the menu even while it is open by hover/focus
+    item.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      setOpen(item, false);
+      item.classList.add("is-dismissed");
+      toggle?.focus();
+    });
+    item.addEventListener("mouseleave", () => item.classList.remove("is-dismissed"));
+    item.addEventListener("focusout", (e) => {
+      if (!item.contains(e.relatedTarget as Node)) {
+        item.classList.remove("is-dismissed");
+        setOpen(item, false);
+      }
+    });
+  });
+
+  // Click anywhere else closes it
+  document.addEventListener("click", (e) => {
+    if (!(e.target as HTMLElement).closest(".has-sub")) closeAll();
+  });
+</script>

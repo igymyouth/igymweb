@@ -38,7 +38,18 @@
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 
+/* Smooth page-to-page navigation: the header stays put, the page body cross-fades
+   (Chrome/Edge/Safari; other browsers simply navigate normally). */
+@view-transition { navigation: auto; }
+.site-nav { view-transition-name: site-header; }
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: 0.2s; }
+::view-transition-group(site-header),
+::view-transition-old(site-header),
+::view-transition-new(site-header) { animation: none; }
+
 @media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
   html { scroll-behavior: auto; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
