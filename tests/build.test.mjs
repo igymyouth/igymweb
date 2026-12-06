@@ -93,6 +93,8 @@ test("built HTML uses optimized images, descriptive alt text, accessible control
   const getInvolvedHtml = readDist("get-involved/index.html");
   assert.doesNotMatch(getInvolvedHtml, /path-id|Welcome to/);
   assert.match(getInvolvedHtml, /igymyouth@gmail\.com/);
+  assert.match(getInvolvedHtml, /<input[^>]*id="phone"[^>]*name="phone"[^>]*type="tel"[^>]*required/);
+  assert.match(getInvolvedHtml, /id="phone-error"/);
 
   for (const rel of pagesToCheck) {
     const html = readDist(rel);
@@ -154,6 +156,8 @@ test("firebase.json security headers and firestore.rules stay aligned with app r
   const rules = fs.readFileSync(path.join(root, "firestore.rules"), "utf8");
   assert.match(rules, /match \/Chapters\/\{chapterId\}[\s\S]*allow write:\s*if false;/);
   assert.match(rules, /match \/Applications\/\{applicationId\}[\s\S]*allow read, update, delete:\s*if false;/);
+  assert.match(rules, /'phone'/);
+  assert.match(rules, /request\.resource\.data\.phone\s+is\s+string/);
 
   const getInvolvedSource = fs.readFileSync(path.join(root, "src/pages/get-involved.astro"), "utf8");
   const selectMatch = getInvolvedSource.match(/<select[^>]*id="interest"[^>]*>([\s\S]*?)<\/select>/);
@@ -221,4 +225,79 @@ test("service-account Firestore REST decoder and JWT assertion helper work clean
   verifier.update(`${parts[0]}.${parts[1]}`);
   verifier.end();
   assert.equal(verifier.verify(publicKey, Buffer.from(parts[2], "base64url")), true);
+});
+
+test("get-involved contact number and application validation stay aligned with firestore.rules", async () => {
+  const {
+    INTEREST_OPTIONS,
+    validateApplication,
+    validatePhone,
+  } = await import(pathToFileURL(path.join(root, "src/lib/application-validation.js")).href);
+
+  const rules = fs.readFileSync(path.join(root, "firestore.rules"), "utf8");
+  const phoneRuleMatches = [...rules.matchAll(/request\.resource\.data\.phone\.matches\('([^']+)'\)/g)]
+    .map((m) => new RegExp(m[1].replace(/\\\\/g, "\\")));
+  assert.equal(phoneRuleMatches.length, 2, "Expected two phone regex checks in firestore.rules");
+
+  const validPhones = [
+    "+1 555 234 5678",
+    "+1 (555) 234-5678",
+    "(555) 234-5678",
+    "+91-98765-43210",
+    "+44 (0) 20 7946 0958",
+    "9876543210",
+    "1234567",
+  ];
+  for (const phone of validPhones) {
+    assert.equal(validatePhone(phone), null, `Expected valid phone '${phone}'`);
+    assert.ok(phone.length >= 7 && phone.length <= 25);
+    for (const rx of phoneRuleMatches) {
+      assert.match(phone, rx, `Expected firestore.rules phone regex ${rx} to accept '${phone}'`);
+    }
+  }
+
+  const invalidPhones = [
+    "",
+    "   ",
+    "123456",
+    "1234567890123456",
+    "abc-123-4567",
+    "+123-456-789-",
+    "---1234567",
+    "(555 123-4567",
+    "123++45678",
+    "+1 555 234 5678 9012 3456",
+  ];
+  for (const phone of invalidPhones) {
+    assert.notEqual(validatePhone(phone), null, `Expected invalid phone '${phone}'`);
+  }
+
+  const baseApp = {
+    name: "Ada Lovelace",
+    email: "ada@example.org",
+    phone: "+44 20 7946 0958",
+    location: "London, UK",
+    interest: INTEREST_OPTIONS[0],
+    message: "Excited to support regional outreach.",
+  };
+  assert.deepEqual(validateApplication(baseApp), []);
+
+  const missingPhoneErrors = validateApplication({ ...baseApp, phone: "" });
+  assert.deepEqual(missingPhoneErrors.map((e) => e.field), ["phone"]);
+
+  const badPhoneErrors = validateApplication({ ...baseApp, phone: "not-a-number" });
+  assert.deepEqual(badPhoneErrors.map((e) => e.field), ["phone"]);
+
+  const multiErrors = validateApplication({
+    name: "A",
+    email: "bad-email",
+    phone: "123",
+    location: "X",
+    interest: "Unknown option",
+    message: "m".repeat(1001),
+  });
+  assert.deepEqual(
+    multiErrors.map((e) => e.field),
+    ["name", "email", "phone", "location", "interest", "message"],
+  );
 });
