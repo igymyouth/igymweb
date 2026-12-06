@@ -51,6 +51,7 @@ test("built dist contains all core routes and custom 404 without Firebase boiler
     "events/index.html",
     "events/past/index.html",
     "events/past/igym-2025/index.html",
+    "events/past/igym-2026/index.html",
     "events/outreach/index.html",
     "get-involved/index.html",
     "privacy/index.html",

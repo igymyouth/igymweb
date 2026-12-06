@@ -1,0 +1,413 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import FaultLine from "../../../components/FaultLine.astro";
+
+const facts = [
+  { label: "Dates", value: "July 2026" },
+  { label: "Venue", value: "Prayoga Institute of Education Research" },
+  { label: "Location", value: "Bangalore, India" },
+  { label: "Format", value: "Two learning tracks" },
+];
+
+const tracks = [
+  {
+    num: "01",
+    eyebrow: "New batch",
+    title: "Foundational Geoscience Training",
+    paragraphs: [
+      "The newly inducted Youth Leaders underwent foundational training in Geosciences, drawing inspiration from the introductory and experiential learning framework established during the 2025 workshop.",
+      "The sessions focused on developing a fundamental understanding of geological materials, processes, and the interconnected Earth Systems.",
+      "Through hands-on activities, practical investigations, field observations, and interactive learning exercises, participants were introduced to the fundamentals of Geology and the importance of inquiry-based scientific exploration.",
+      "The objective was to equip new Youth Leaders with the necessary scientific understanding and educational approaches to initiate geoscience outreach activities within their respective communities.",
+    ],
+  },
+  {
+    num: "02",
+    eyebrow: "Returning batch",
+    title: "Advanced Geoscience Learning",
+    paragraphs: [
+      "The returning Youth Leaders participated in a more advanced learning programme that extended beyond the foundational concepts explored during the previous edition.",
+      "Building upon their existing knowledge, participants explored complex geological processes and scientific principles through detailed discussions and investigative hands-on learning.",
+    ],
+    topicsIntro: "Some of the key areas of exploration included:",
+    topics: [
+      { term: "Plate Tectonics & Continental Drift Theory", text: "Understanding the dynamic nature of Earth's lithosphere, plate boundaries, and the geological processes responsible for shaping our planet." },
+      { term: "Palaeomagnetism", text: "Exploring Earth's ancient magnetic field, magnetic signatures preserved in rocks, and their significance in understanding continental drift and plate movements." },
+      { term: "Advanced Earth Processes", text: "Developing a deeper understanding of the physical processes governing Earth's evolution and geological history." },
+    ],
+    after: "This advanced learning track provided returning Youth Leaders with an opportunity to strengthen their scientific knowledge, engage with more specialised geological concepts, and expand their capacity to communicate complex Earth Science topics.",
+  },
+];
+
+const aims = [
+  "Encourage inquiry-based and experiential approaches to Earth Science Education.",
+  "Empower Youth Leaders to initiate educational programmes within their respective countries.",
+  "Promote international collaboration and the exchange of educational practices.",
+  "Connect young individuals with geological heritage, environmental challenges, and scientific research.",
+  "Develop leadership, communication, and scientific outreach capabilities.",
+  "Build a sustainable global network of young Earth Science ambassadors.",
+];
+---
+<Layout
+  title="I-GYM International Workshop 2026"
+  description="The second I-GYM International Youth Leader Workshop, 2026, at Prayoga Institute of Education Research, Bangalore, India: foundational and advanced geoscience learning tracks."
+>
+  <section class="intro">
+    <div class="container">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/events">Events</a></li>
+          <li><a href="/events/past">Past Events</a></li>
+          <li aria-current="page">I-GYM'26</li>
+        </ol>
+      </nav>
+      <p class="eyebrow">I-GYM'26</p>
+      <h1>I-GYM International Workshop 2026</h1>
+      <p class="subtitle">Advancing Scientific Understanding Through Progressive Learning</p>
+
+      <dl class="facts">
+        {facts.map((f) => (
+          <div class="fact">
+            <dt>{f.label}</dt>
+            <dd>{f.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <FaultLine from="var(--stone)" to="var(--paper)" />
+
+  <section class="overview" style="background: var(--paper);">
+    <div class="container overview-inner">
+      <p class="eyebrow">Overview</p>
+      <div class="overview-body">
+        <p class="lede">
+          Building upon the foundation established during its inaugural 2025 workshop, I-GYM organised its second International Youth Leader Workshop in 2026 at Prayoga Institute of Education Research, Bangalore, India.
+        </p>
+        <p>
+          The 2026 edition introduced an interesting development in its educational approach by dividing participants into two learning groups: New Youth Leaders and Returning Youth Leaders.
+        </p>
+        <p>
+          This structure was designed to accommodate participants with varying levels of prior exposure to Geosciences, ensuring that newcomers received a strong conceptual foundation while returning participants had opportunities to explore more advanced geological concepts.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <FaultLine from="var(--paper)" to="var(--stone)" />
+
+  <section class="tracks-sec">
+    <div class="container">
+      <p class="eyebrow">The programme</p>
+      <h2>Two Learning Tracks, One Shared Vision</h2>
+
+      <div class="tracks">
+        {tracks.map((t) => (
+          <article class="track">
+            <header class="track-head">
+              <span class="track-num">{t.num}</span>
+              <div>
+                <p class="track-eyebrow">{t.eyebrow}</p>
+                <h3>{t.title}</h3>
+              </div>
+            </header>
+            <div class="track-body">
+              {t.paragraphs.map((p) => <p>{p}</p>)}
+              {t.topics && (
+                <div class="topics">
+                  <p>{t.topicsIntro}</p>
+                  <dl>
+                    {t.topics.map((topic) => (
+                      <div class="topic">
+                        <dt>{topic.term}</dt>
+                        <dd>{topic.text}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              )}
+              {t.after && <p>{t.after}</p>}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <FaultLine from="var(--stone)" to="var(--paper)" />
+
+  <section class="themes" style="background: var(--paper);">
+    <div class="container">
+      <div class="theme">
+        <p class="eyebrow">Continuity</p>
+        <div class="theme-body">
+          <h2>A Progressive Approach to Youth Development</h2>
+          <p class="lede">One of the defining aspects of the 2026 workshop was its emphasis on continuity in learning.</p>
+          <p>
+            By introducing separate foundational and advanced learning tracks, I-GYM established a framework through which Youth Leaders could progressively develop their scientific understanding across successive editions of the workshop.
+          </p>
+          <p>
+            While the new batch focused on building a strong foundation in Geosciences, returning participants were encouraged to advance towards more specialised areas of geological investigation.
+          </p>
+          <blockquote class="pull">
+            This approach reflects I-GYM's broader educational philosophy: learning should not remain confined to a single workshop or introductory experience but should evolve through continued exploration, collaboration, and intellectual engagement.
+          </blockquote>
+        </div>
+      </div>
+
+      <div class="theme">
+        <p class="eyebrow">Exchange</p>
+        <div class="theme-body">
+          <h2>International Collaboration and Knowledge Exchange</h2>
+          <p>
+            Beyond the academic sessions, the workshop provided a platform for international interaction, collaborative learning, and the exchange of ideas among young geoscience enthusiasts.
+          </p>
+          <p>
+            Through shared experiences and discussions, participants strengthened their understanding of Earth Science Education and explored ways to translate their learning into meaningful initiatives within their respective communities.
+          </p>
+          <p>
+            The 2026 edition further reinforced I-GYM's commitment to nurturing a globally connected network of informed, enthusiastic, and capable young Earth Science ambassadors.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <FaultLine from="var(--paper)" to="var(--slate)" />
+
+  <section class="closing dark">
+    <div class="container">
+      <div class="closing-grid">
+        <div>
+          <p class="eyebrow">Beyond the workshops</p>
+          <h2>A Growing Global Movement</h2>
+          <p>
+            The 2025 and 2026 International Youth Leader Workshops represent more than annual educational gatherings. They are an integral part of I-GYM's broader vision of establishing a collaborative international network of young individuals committed to advancing Earth Science Education.
+          </p>
+          <p>
+            By bringing together diverse perspectives, educational approaches, and scientific experiences, I-GYM continues to work towards a future in which Earth Science Education extends beyond conventional classrooms and becomes an engaging, inclusive, and globally accessible learning experience.
+          </p>
+        </div>
+        <div>
+          <p class="aims-intro">Through these initiatives, I-GYM seeks to:</p>
+          <ul class="aims">
+            {aims.map((a) => <li>{a}</li>)}
+          </ul>
+        </div>
+      </div>
+
+      <div class="vision">
+        <p class="vision-text">
+          Our vision is simple: to inspire young minds to understand the Earth, empower them to educate others, and unite them in shaping a more scientifically informed and environmentally responsible future.
+        </p>
+        <div class="vision-links">
+          <a href="/events/past/igym-2025" class="btn btn-ghost">Read about I-GYM'25</a>
+          <a href="/events/past" class="btn btn-ghost">&larr; All past events</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .intro { padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(3rem, 7vw, 5rem); }
+
+  .crumbs ol {
+    list-style: none;
+    margin: 0 0 2rem;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+  }
+  .crumbs li + li::before { content: "/"; margin-right: 0.5rem; opacity: 0.5; }
+  .crumbs a { text-decoration: none; }
+  .crumbs a:hover { color: var(--rust); }
+  .crumbs [aria-current] { color: var(--rust); }
+
+  .intro h1 { max-width: 18ch; margin-bottom: 0.75rem; }
+  .subtitle {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: var(--step-1);
+    color: var(--ink-soft);
+    margin-bottom: 2rem;
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    margin: 0;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .fact { background: var(--stone); padding: 1.1rem 1.25rem 1.2rem; }
+  .fact dt {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--rust);
+    margin-bottom: 0.35rem;
+  }
+  .fact dd { margin: 0; font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; line-height: 1.25; }
+
+  .overview { padding-block: clamp(3rem, 7vw, 5rem); }
+  .overview-inner {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+  .overview-body p { max-width: 68ch; }
+  .lede {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1.25;
+    color: var(--ink);
+    margin-bottom: 1.25em;
+  }
+
+  /* ---- the two learning tracks ---- */
+  .tracks-sec { padding-block: clamp(3rem, 7vw, 5rem); }
+  .tracks-sec h2 { margin-bottom: 2rem; max-width: 20ch; }
+  .tracks {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    align-items: start;
+  }
+  .track {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--rust);
+    border-radius: var(--radius);
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+  }
+  .track + .track { border-top-color: var(--ochre); }
+  .track-head {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    padding-bottom: 1.25rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .track-num {
+    font: 400 2.6rem/1 var(--font-display);
+    color: var(--rust);
+  }
+  .track-eyebrow {
+    margin: 0.2rem 0 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-soft);
+  }
+  .track-head h3 { font-size: var(--step-1); line-height: 1.2; margin: 0; }
+  .track-body > :last-child { margin-bottom: 0; }
+
+  .topics { margin-bottom: 1.25em; }
+  .topics dl { margin: 0; display: grid; gap: 0.6rem; }
+  .topic {
+    background: var(--stone);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--rust);
+    border-radius: var(--radius);
+    padding: 0.85rem 1rem;
+  }
+  .topic dt { font-weight: 600; color: var(--ink); margin-bottom: 0.2rem; }
+  .topic dd { margin: 0; font-size: 0.95rem; color: var(--ink-soft); }
+
+  /* ---- continuity and exchange ---- */
+  .themes { padding-block: clamp(3rem, 7vw, 5rem); }
+  .theme {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 2rem;
+    align-items: start;
+    padding-block: clamp(1.75rem, 4vw, 2.5rem);
+  }
+  .theme + .theme { border-top: 1px solid var(--line); }
+  .theme:first-child { padding-top: 0; }
+  .theme:last-child { padding-bottom: 0; }
+  .theme-body h2 { font-size: var(--step-2); max-width: 24ch; margin-bottom: 1rem; }
+  .theme-body p { max-width: 68ch; }
+  .theme-body .lede { font-size: var(--step-1); }
+  .theme-body > :last-child { margin-bottom: 0; }
+  .pull {
+    margin: 1.5rem 0 0;
+    max-width: 62ch;
+    padding: 1.25rem 1.5rem;
+    background: var(--stone);
+    border-left: 3px solid var(--ochre);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.15rem;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+
+  /* ---- closing ---- */
+  .closing { padding-block: clamp(3.5rem, 8vw, 6rem); }
+  .closing-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: start;
+  }
+  .closing h2 { max-width: 16ch; }
+  .aims-intro { color: var(--stone); font-weight: 600; }
+  .aims { list-style: none; margin: 0; padding: 0; }
+  .aims li {
+    position: relative;
+    padding: 0.8rem 0 0.8rem 1.5rem;
+    border-top: 1px solid var(--line-dark);
+    color: var(--on-dark);
+  }
+  .aims li:last-child { border-bottom: 1px solid var(--line-dark); }
+  .aims li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 1.35em;
+    width: 7px;
+    height: 7px;
+    background: var(--ochre);
+    transform: rotate(45deg);
+  }
+
+  .vision {
+    margin-top: clamp(3rem, 6vw, 4.5rem);
+    padding-top: clamp(2.5rem, 5vw, 3.5rem);
+    border-top: 1px solid var(--line-dark);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .vision-text {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1.3;
+    color: var(--stone);
+    max-width: 38ch;
+    margin-bottom: 2rem;
+  }
+  .vision-links { display: flex; gap: 0.85rem; flex-wrap: wrap; justify-content: center; }
+
+  @media (max-width: 860px) {
+    .facts { grid-template-columns: 1fr 1fr; }
+    .overview-inner, .theme { grid-template-columns: 1fr; gap: 0.5rem; }
+    .tracks, .closing-grid { grid-template-columns: 1fr; }
+  }
+</style>
