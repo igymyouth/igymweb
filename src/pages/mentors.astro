@@ -3,8 +3,23 @@ import Layout from "../layouts/Layout.astro";
 import { Image } from "astro:assets";
 import FaultLine from "../components/FaultLine.astro";
 
-import mentor1 from "../media/mentor1.jpeg";
-import mentor2 from "../media/mentor2.jpeg";
+import nirOrion from "../media/mentors/nir-orion.jpeg";
+import rShankar from "../media/mentors/r-shankar.jpeg";
+
+const shankarNow = [
+  "Adviser to the International Geoscience Education Organisation",
+  "Coordinator for the International Earth Science Olympiad",
+  "Advisor for Earth Science at Prayoga Institute of Education Research, Bengaluru",
+  "Member, Curricular Area Group (Science), National Council of Educational Research and Training, New Delhi",
+  "Trustee, GRAMA (an NGO)",
+];
+const shankarBefore = [
+  "National Coordinator for Earth Science Olympiad",
+  "Chair, International Earth Science Olympiad Advisory Board and Examination Board",
+  "Member, IESO Syllabus Commission",
+  "Member, IUGS Commission on Geoscience Education, Training and Technology Transfer",
+  "Foreign Secretary and Council Member, Geological Society of India",
+];
 ---
 
 <Layout
@@ -59,10 +74,10 @@ import mentor2 from "../media/mentor2.jpeg";
 
         <div class="mentor-photo">
           <Image
-            src={mentor1}
-            alt="Prof. Nir Orion"
-            width={900}
-            height={599}
+            src={nirOrion}
+            alt="Prof. Nir Orion, smiling, seated in his office in front of shelves of rock samples and Earth science books"
+            widths={[431]}
+            sizes="431px"
             loading="eager"
           />
         </div>
@@ -70,15 +85,23 @@ import mentor2 from "../media/mentor2.jpeg";
         <div class="mentor-bio">
 
           <p>
-            Prof. Nir Orion is a Full Professor in the Department of Science Teaching at the Weizmann Institute of Science and founder of its Earth and Environmental Sciences Education Group. He holds a BSc in Earth Sciences from the Hebrew University of Jerusalem and MSc and PhD degrees from the Weizmann Institute of Science.
+            Prof. Nir Orion is a Full Professor in the Department of Science Teaching at the Weizmann Institute of Science and founder and head of its Earth and Environmental Sciences Education Group. He holds a BSc in Earth Sciences (Geology) from the Hebrew University of Jerusalem, and MSc and PhD degrees from the Weizmann Institute of Science.
           </p>
 
           <p>
-            For over four decades, he has dedicated his work to advancing Earth science education worldwide. He developed the Earth System Education Approach, promoting systems thinking, scientific thinking, environmental understanding, and meaningful learning. His Blue Planet Earth-system curriculum was adopted by UNESCO and disseminated internationally.
+            For more than four decades, Prof. Orion has devoted his research, development, teaching, and international leadership to one central goal: advancing Earth science education in schools worldwide. Through long-term research and curriculum development, he developed the Earth System Education Approach, a holistic framework that uses the Earth sciences as a powerful platform for developing systems thinking, scientific thinking, environmental insight, and meaningful learning. His work integrates classroom, laboratory, computer-based, and outdoor learning environments and has led to the development of dozens of curricula and learning programs from elementary through high school levels.
           </p>
 
           <p>
-            Prof. Orion initiated the International Geoscience Education Organization (IGEO) and has led major initiatives including GLESE and I-GYM. His contributions have earned international recognition, including the IUGS Science Excellence Award in Geological Education.
+            A defining feature of Prof. Orion’s work has been its international implementation. Over the years, he has conducted dozens of workshops for teachers, students, and geoscience educators across the world, including in Argentina, Brazil, Chile, China, Ethiopia, Germany, Greece, India, Namibia, Peru, Portugal, Spain, Uruguay, Vietnam, and the United States. His Blue Planet Earth-system curriculum was adopted by UNESCO and translated and disseminated internationally.
+          </p>
+
+          <p>
+            Prof. Orion has also initiated major international frameworks designed to strengthen school geoscience education. In 1997, he initiated the establishment of the International Geoscience Education Organization (IGEO), later serving as its Chair, and he initiated and implemented GLESE and I-GYM. These initiatives reflect the same long-term mission that has guided his career: building a global community capable of bringing high-quality Earth science education to young people and schools around the world.
+          </p>
+
+          <p>
+            His contributions have been recognized internationally, including the IUGS Science Excellence Award in Geological Education and the Israeli Geological Society Medal for contribution to society through Earth science education.
           </p>
 
         </div>
@@ -112,10 +135,10 @@ import mentor2 from "../media/mentor2.jpeg";
 
       <div class="mentor-photo">
         <Image
-          src={mentor2}
-          alt="Prof. R. Shankar"
-          width={900}
-          height={409}
+          src={rShankar}
+          alt="Prof. R. Shankar, smiling, photographed by the sea with a rocky shoreline behind him"
+          widths={[500, 900]}
+          sizes="(max-width: 850px) 100vw, 500px"
           loading="lazy"
         />
       </div>
@@ -123,42 +146,35 @@ import mentor2 from "../media/mentor2.jpeg";
       <div class="mentor-bio">
 
         <p>
-          Prof. R. Shankar hails from Chitradurga, southern India, and
-          completed his early education there. He pursued an M.Sc. in Applied
-          Geology and a Ph.D. at IIT Bombay, securing First Rank and receiving
-          the Institute Medal and Institute Notional Prize. He was a Commonwealth
-          Academic Staff Fellow at the University of Edinburgh from 1991 to 1992.
+          Prof. R. Shankar hails from a small place called Chitradurga in southern India, where he had his early education (up to B.Sc.). He completed his higher education, an M.Sc. (Applied Geology) and a Ph.D., at the Indian Institute of Technology, Bombay, and was awarded the Institute Medal and the Institute Notional Prize for securing First Rank in M.Sc. He was a Commonwealth Academic Staff Fellow at the University of Edinburgh, Scotland, in 1991–92.
         </p>
 
         <p>
-          Though selected for a Class 1 position at the Geological Survey of
-          India, his passion for teaching and research led him to join Mangalore
-          University as a Lecturer in 1980. Inspired by both effective and
-          ineffective teaching practices, he became a strong advocate of
-          experiential learning and Earth Science Education, conducting
-          workshops, exhibitions, and public outreach programs.
+          Although he got a Class 1 job at the Geological Survey of India, his passion was teaching and research. So, he quit the job and joined the Department of Marine Geology, Mangalore University, as a Lecturer in 1980. After that, there was no looking back! He thoroughly enjoyed the profession. His interest in teaching was triggered by his observations of “good” and “not-so-good” teaching, and the germination experiment that he did as a schoolboy planted a germ of experiential learning in his mind. Although teaching M.Sc. students and research were his bread and butter, he engaged himself in school-level activities like Geology Teaching workshops, Geoscience Exhibitions, and talks on All India Radio and at public meetings.
         </p>
 
         <p>
-          His international journey began through his association with Prof.
-          P. G. Cooray and the IUGS Commission on Geoscience Education and
-          Training. He was among the pioneers involved in establishing the
-          International Geoscience Education Organisation (IGEO), contributed
-          to the International Earth Science Olympiad (IESO), and served IGEO
-          as Vice-Chair, Chair, Past Chair, and Advisor.
+          He had invited Prof. P. G. Cooray to conduct a workshop on Scientific Writing and Editing at Mangalore University in 1989. Interactions with him catapulted Shankar into the international arena: on the way to Mangalore airport, Prof. Cooray invited him to be a Member of the IUGS Commission on Geoscience Education and Training (of which Prof. Cooray was Chair), and subsequently Editor of its Newsletter. Shankar presented his Earth Science Education (ESE) work at international conferences and came in touch with several ESE experts and colleagues.
         </p>
 
         <p>
-          Prof. Shankar has received the National Mineral Award, Sir C. V.
-          Raman Award, and Young Scientist Award. He has visited 26 countries
-          and published over 85 refereed research articles.
+          He was one of the small group of enthusiasts that thought of establishing the International Geoscience Education Organisation. He was involved in the planning of the International Earth Science Olympiad (IESO), presenting papers at meetings in South Korea, and was a Member of the IESO Syllabus Commission. He organised the Indian National Team for IESO from 2007 onwards. In 2010, he was invited to be the Vice-Chair of IGEO, and then continued as its Chair, Past Chair and Advisor. His saga of ESE continues…
         </p>
 
         <p>
-          Currently, he serves as Adviser to IGEO, Coordinator for IESO,
-          Advisor for Earth Science at Prayoga Institute, a member of the NCERT
-          Science Curricular Area Group, and a Trustee of GRAMA.
+          Shankar was conferred the National Mineral Award, the Sir C. V. Raman Award and the Young Scientist Award. He has visited 26 countries in all continents (save for Antarctica) for research, training and Earth Science Olympiad activities, and has published more than 85 refereed research articles.
         </p>
+
+        <div class="mentor-roles">
+          <div>
+            <h3>Presently</h3>
+            <ul>{shankarNow.map((r) => <li>{r}</li>)}</ul>
+          </div>
+          <div>
+            <h3>Previously</h3>
+            <ul>{shankarBefore.map((r) => <li>{r}</li>)}</ul>
+          </div>
+        </div>
 
       </div>
 
@@ -281,7 +297,7 @@ import mentor2 from "../media/mentor2.jpeg";
       This centers the image against
       the biography only.
     */
-    align-items: center;
+    align-items: start;
 
     width: 100%;
   }
@@ -295,6 +311,8 @@ import mentor2 from "../media/mentor2.jpeg";
     width: 100%;
     display: flex;
     align-items: center;
+    position: sticky;
+    top: 7rem;
   }
 
   .mentor-photo img {
@@ -332,6 +350,55 @@ import mentor2 from "../media/mentor2.jpeg";
   .mentor-bio p:last-child {
     margin-bottom: 0;
   }
+
+  .mentor-roles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
+    margin-top: 2rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .mentor-roles h3 {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--rust);
+  }
+
+  .mentor-roles ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .mentor-roles li {
+    position: relative;
+    padding: 0.55rem 0 0.55rem 1.25rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.95rem;
+    line-height: 1.45;
+    color: var(--ink-soft);
+  }
+
+  .mentor-roles li:first-child { border-top: 0; padding-top: 0; }
+
+  .mentor-roles li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 1.05em;
+    width: 6px;
+    height: 6px;
+    background: var(--rust);
+    transform: rotate(45deg);
+  }
+
+  .mentor-roles li:first-child::before { top: 0.5em; }
 
 
   /* =========================
@@ -441,6 +508,11 @@ import mentor2 from "../media/mentor2.jpeg";
 
     .mentor-photo {
       max-width: 550px;
+      position: static;
+    }
+
+    .mentor-roles {
+      grid-template-columns: 1fr;
     }
 
     .mentor-bio {
