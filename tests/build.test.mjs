@@ -104,6 +104,7 @@ test("built HTML uses optimized images, descriptive alt text, accessible control
   assert.match(privacyHtml, /Privacy Policy/);
   assert.match(privacyHtml, /Cloudflare Web Analytics/);
   assert.match(privacyHtml, /igymyouth@gmail\.com/);
+  assert.doesNotMatch(privacyHtml, /\w<a\b/, "Expected whitespace before inline links on /privacy");
 
   for (const rel of pagesToCheck) {
     const html = readDist(rel);
