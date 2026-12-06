@@ -41,6 +41,7 @@ Website for the **International Geoscience Youth Movement (I-GYM)**, built with 
 │   ├── layouts/
 │   │   └── Layout.astro                   # Base HTML shell, metadata, and Google Fonts
 │   ├── lib/
+│   │   ├── application-validation.js      # Client-side /get-involved form & contact number validation
 │   │   ├── chapters.ts                    # Firestore Chapters loader, ISO code derivation, member helpers & showcases
 │   │   ├── firestore-rest.js              # Service Account OAuth2/REST reader used by CI builds
 │   │   └── firebase.js                    # Firebase app, Firestore client & optional App Check initialization
@@ -90,7 +91,7 @@ Website for the **International Geoscience Youth Movement (I-GYM)**, built with 
   - Optional **Chapter showcase** (`chapter.custom`) for country-specific projects (used on `/ca` to embed the Canadian Chapter's *Geological Sites of Canada* D3 atlas, CSV dataset, and photo credits)
   - Previous/next chapter navigation
 - `/events`, `/events/past`, `/events/past/igym-2025`, `/events/outreach` — Event calendar, past program highlights, workshop write-ups, and Youth Leader outreach initiatives (driven by `src/data/events.js`).
-- `/get-involved` — Application form that validates input client-side and writes submissions to Firestore (fallback email: `igymyouth@gmail.com`).
+- `/get-involved` — Application form that validates input client-side (including international contact number validation) and writes submissions to Firestore (fallback email: `igymyouth@gmail.com`).
 - `/404` (`src/pages/404.astro`) — Custom site-styled 404 page built to `dist/404.html`.
 
 ## Firestore Data & Static Generation
@@ -103,7 +104,7 @@ Firebase configuration lives in `src/lib/firebase.js`.
   - Because `astro.config.mjs` produces a static build (`output: "static"`), `Chapters` is queried **at build time** during `npm run build` (and per request during `npm run dev`). Updating `Chapters` in Firestore requires rebuilding and redeploying the site (for example via the manual `sheet-sync-deploy.yml` workflow) for production changes to take effect.
   - In CI/deploy workflows (`FIREBASE_SERVICE_ACCOUNT` set via `FIREBASE_SERVICE_ACCOUNT_IGYMWEB`), `src/lib/firestore-rest.js` authenticates directly with Firestore via Google OAuth2 so builds succeed even when browser API keys are referrer-restricted or App Check is enforced. Local and fork builds without a service account fall back to the Web SDK.
 - **`Applications` collection** (written client-side in `src/pages/get-involved.astro`):
-  - Stores `{ name, email, location, interest, message, timestamp }` on form submission (no email notification trigger/Cloud Function is configured in this repository; submissions are reviewed directly in Firebase Console).
+  - Stores `{ name, email, phone, location, interest, message, timestamp }` on form submission (no email notification trigger/Cloud Function is configured in this repository; submissions are reviewed directly in Firebase Console).
 
 ## Security Architecture & Firebase Configuration
 
@@ -112,7 +113,7 @@ Because this is a static site using the browser Web SDK (`src/lib/firebase.js`),
 1. **Firestore Security Rules ([firestore.rules](firestore.rules)):**
    - Wired via `firebase.json` (`"firestore": { "rules": "firestore.rules" }`) — deploy rule edits with `firebase deploy --only firestore:rules` or via **Firebase Console → Firestore → Rules**.
    - `Chapters`: all client writes denied (`allow write: if false`). Deploy builds read `Chapters` as an authenticated service account, so `allow read` can also be locked to `false` if desired.
-   - `Applications`: strict write-only drop-box (`allow read, update, delete: if false`) preventing PII reads from browsers, with `allow create` validating exact keys (`name`, `email`, `location`, `interest`, `message`, `timestamp`), string types/bounds (`name` 2–120, `email` 3–254 regex, `location` 2–160, `message` ≤ 1000), dropdown allowlist values, and `timestamp == request.time`.
+   - `Applications`: strict write-only drop-box (`allow read, update, delete: if false`) preventing PII reads from browsers, with `allow create` validating exact keys (`name`, `email`, `phone`, `location`, `interest`, `message`, `timestamp`), string types/bounds (`name` 2–120, `email` 3–254 regex, `phone` 7–25 chars / 7–15 digits regex, `location` 2–160, `message` ≤ 1000), dropdown allowlist values, and `timestamp == request.time`.
    - Default deny rule (`allow read, write: if false`) on all other collections.
 
 2. **Build-Time Service Account Auth (`src/lib/firestore-rest.js`):**

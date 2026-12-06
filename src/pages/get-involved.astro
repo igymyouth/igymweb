@@ -36,7 +36,23 @@ import FaultLine from "../components/FaultLine.astro";
         </div>
         <div class="field">
           <label for="email">Email</label>
-          <input id="email" name="email" type="email" required />
+          <input id="email" name="email" type="email" autocomplete="email" required />
+        </div>
+        <div class="field">
+          <label for="phone">Contact number</label>
+          <input
+            id="phone"
+            name="phone"
+            type="tel"
+            inputmode="tel"
+            autocomplete="tel"
+            maxlength="25"
+            placeholder="e.g. +1 555 234 5678"
+            aria-describedby="phone-hint phone-error"
+            required
+          />
+          <p class="field-hint" id="phone-hint">Include country code if outside your local region (7–15 digits).</p>
+          <p class="field-error-text" id="phone-error" role="alert" hidden></p>
         </div>
         <div class="field">
           <label for="location">City / country</label>
@@ -67,27 +83,54 @@ import FaultLine from "../components/FaultLine.astro";
  
 
   <script>
-    interface ApplicationData {
-      name: string;
-      email: string;
-      location: string;
-      interest: string;
-      message: string;
-    }
-
-    interface FieldError {
-      field: keyof ApplicationData;
-      message: string;
-    }
+    import {
+      validateApplication,
+      validatePhone,
+      type ApplicationData,
+    } from "../lib/application-validation.js";
 
     const formEl = document.getElementById("signup-form");
     const statusEl = formEl?.querySelector(".form-status");
     const submitBtn = formEl?.querySelector('button[type="submit"]');
+    const phoneInput = formEl?.querySelector("#phone");
+    const phoneErrorEl = formEl?.querySelector("#phone-error");
+
+    function setPhoneFieldError(message: string | null) {
+      if (!(phoneInput instanceof HTMLInputElement)) return;
+      const fieldWrapper = phoneInput.closest(".field");
+      if (message) {
+        fieldWrapper?.classList.add("field-error");
+        phoneInput.setAttribute("aria-invalid", "true");
+        if (phoneErrorEl instanceof HTMLElement) {
+          phoneErrorEl.textContent = message;
+          phoneErrorEl.hidden = false;
+        }
+      } else {
+        fieldWrapper?.classList.remove("field-error");
+        phoneInput.removeAttribute("aria-invalid");
+        if (phoneErrorEl instanceof HTMLElement) {
+          phoneErrorEl.textContent = "";
+          phoneErrorEl.hidden = true;
+        }
+      }
+    }
 
     // Attached first and unconditionally — guarantees the page can
     // never reload or change URL on submit, even if Firebase fails to load.
     if (formEl instanceof HTMLFormElement) {
       formEl.addEventListener("submit", (e) => handleSubmit(e, formEl));
+    }
+
+    if (phoneInput instanceof HTMLInputElement) {
+      phoneInput.addEventListener("blur", () => {
+        if (!phoneInput.value.trim()) return;
+        setPhoneFieldError(validatePhone(phoneInput.value));
+      });
+      phoneInput.addEventListener("input", () => {
+        if (phoneInput.closest(".field")?.classList.contains("field-error")) {
+          setPhoneFieldError(validatePhone(phoneInput.value));
+        }
+      });
     }
 
     function showStatus(message: string, type: "success" | "error") {
@@ -99,28 +142,7 @@ import FaultLine from "../components/FaultLine.astro";
 
     function clearFieldErrors(form: HTMLFormElement) {
       form.querySelectorAll(".field").forEach((f) => f.classList.remove("field-error"));
-    }
-
-    function validate(data: ApplicationData): FieldError[] {
-      const errors: FieldError[] = [];
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-      if (!data.name || data.name.trim().length < 2 || data.name.trim().length > 120) {
-        errors.push({ field: "name", message: "Please enter your full name (2–120 characters)." });
-      }
-      if (!data.email || data.email.trim().length > 254 || !emailRegex.test(data.email.trim())) {
-        errors.push({ field: "email", message: "Please enter a valid email address." });
-      }
-      if (!data.location || data.location.trim().length < 2 || data.location.trim().length > 160) {
-        errors.push({ field: "location", message: "Please enter your city or country (2–160 characters)." });
-      }
-      if (!data.interest) {
-        errors.push({ field: "interest", message: "Please select what you're interested in." });
-      }
-      if (data.message && data.message.length > 1000) {
-        errors.push({ field: "message", message: "Please keep your message under 1000 characters." });
-      }
-      return errors;
+      setPhoneFieldError(null);
     }
 
     async function handleSubmit(e: SubmitEvent, form: HTMLFormElement) {
@@ -133,14 +155,19 @@ import FaultLine from "../components/FaultLine.astro";
       const data: ApplicationData = {
         name: getStr("name"),
         email: getStr("email"),
+        phone: getStr("phone"),
         location: getStr("location"),
         interest: String(formData.get("interest") ?? ""),
         message: getStr("message"),
       };
 
-      const errors = validate(data);
+      const errors = validateApplication(data);
       if (errors.length) {
         errors.forEach((err) => {
+          if (err.field === "phone") {
+            setPhoneFieldError(err.message);
+            return;
+          }
           const fieldEl = form.querySelector(`#${err.field}`)?.closest(".field");
           if (fieldEl) fieldEl.classList.add("field-error");
         });
@@ -167,6 +194,7 @@ import FaultLine from "../components/FaultLine.astro";
 
         showStatus("Thanks! We've received your details — a coordinator will follow up soon.", "success");
         form.reset();
+        clearFieldErrors(form);
       } catch (err) {
         console.error("Firestore write failed:", err);
         showStatus("Something went wrong sending your details. Please try again, or email igymyouth@gmail.com directly.", "error");
@@ -229,6 +257,16 @@ import FaultLine from "../components/FaultLine.astro";
   .field-error select,
   .field-error textarea {
     border-color: var(--rust);
+  }
+  .field-hint {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+  }
+  .field-error-text {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--rust);
   }
   .signup-form .btn { align-self: flex-start; }
 
