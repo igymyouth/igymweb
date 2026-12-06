@@ -112,7 +112,7 @@ Because this is a static site using the browser Web SDK (`src/lib/firebase.js`),
 
 1. **Firestore Security Rules ([firestore.rules](firestore.rules)):**
    - Wired via `firebase.json` (`"firestore": { "rules": "firestore.rules" }`) — deploy rule edits with `firebase deploy --only firestore:rules` or via **Firebase Console → Firestore → Rules**.
-   - `Chapters`: all client writes denied (`allow write: if false`). Deploy builds read `Chapters` as an authenticated service account, so `allow read` can also be locked to `false` if desired.
+   - `Chapters`: all client reads and writes denied (`allow read: if false; allow write: if false`). Deploy builds read `Chapters` as an authenticated service account via `src/lib/firestore-rest.js`.
    - `Applications`: strict write-only drop-box (`allow read, update, delete: if false`) preventing PII reads from browsers, with `allow create` validating exact keys (`name`, `email`, `phone`, `location`, `interest`, `message`, `timestamp`), string types/bounds (`name` 2–120, `email` 3–254 regex, `phone` 7–25 chars / 7–15 digits regex, `location` 2–160, `message` ≤ 1000), dropdown allowlist values, and `timestamp == request.time`.
    - Default deny rule (`allow read, write: if false`) on all other collections.
 

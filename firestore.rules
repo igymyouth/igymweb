@@ -4,9 +4,9 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // Chapter directory: read at build time by CI (via Service Account REST in src/lib/firestore-rest.js);
-    // never writable from browsers. Set `allow read: if false;` if all unauthenticated client reads are disabled.
+    // never readable or writable directly from browsers.
     match /Chapters/{chapterId} {
-      allow read: if true;
+      allow read: if false;
       allow write: if false;
     }
 
@@ -28,8 +28,8 @@ service cloud.firestore {
         && request.resource.data.phone is string
         && request.resource.data.phone.size() >= 7
         && request.resource.data.phone.size() <= 25
-        && request.resource.data.phone.matches('^(\\+[\\s(]*)?[0-9(][0-9\\s\\-().]*[0-9]$')
-        && request.resource.data.phone.matches('^\\+?([\\s\\-().]*[0-9]){7,15}$')
+        && request.resource.data.phone.matches('^(\\+(\\s|\\()*)?([0-9]|\\()([0-9]|\\s|\\(|\\)|\\.|-)*[0-9]$')
+        && request.resource.data.phone.matches('^\\+?((\\s|\\(|\\)|\\.|-)*[0-9]){7,15}$')
         && request.resource.data.location is string
         && request.resource.data.location.size() >= 2
         && request.resource.data.location.size() <= 160

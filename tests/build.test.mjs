@@ -154,7 +154,7 @@ test("firebase.json security headers and firestore.rules stay aligned with app r
   assert.equal(caPhotosRule?.headers?.find((h) => h.key === "Cache-Control")?.value, "public, max-age=86400");
 
   const rules = fs.readFileSync(path.join(root, "firestore.rules"), "utf8");
-  assert.match(rules, /match \/Chapters\/\{chapterId\}[\s\S]*allow write:\s*if false;/);
+  assert.match(rules, /match \/Chapters\/\{chapterId\}[\s\S]*allow read:\s*if false;[\s\S]*allow write:\s*if false;/);
   assert.match(rules, /match \/Applications\/\{applicationId\}[\s\S]*allow read, update, delete:\s*if false;/);
   assert.match(rules, /'phone'/);
   assert.match(rules, /request\.resource\.data\.phone\s+is\s+string/);
@@ -236,7 +236,7 @@ test("get-involved contact number and application validation stay aligned with f
 
   const rules = fs.readFileSync(path.join(root, "firestore.rules"), "utf8");
   const phoneRuleMatches = [...rules.matchAll(/request\.resource\.data\.phone\.matches\('([^']+)'\)/g)]
-    .map((m) => new RegExp(m[1].replace(/\\\\/g, "\\")));
+    .map((m) => new RegExp(m[1].replace(/\\\\/g, "\\"), "v"));
   assert.equal(phoneRuleMatches.length, 2, "Expected two phone regex checks in firestore.rules");
 
   const validPhones = [
