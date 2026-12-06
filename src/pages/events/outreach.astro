@@ -158,7 +158,7 @@ const ratio = (folder: string, file: string, min: number, max: number) => {
                   </section>
                 )}
 
-                {story.afterword && <p class="story-afterword">{story.afterword}</p>}
+                {story.afterword && <div class="story-afterword"><p>{story.afterword}</p></div>}
                 {story.closing && <blockquote class="story-closing">{story.closing}</blockquote>}
               </article>
             );
@@ -320,14 +320,17 @@ const ratio = (folder: string, file: string, min: number, max: number) => {
   .acks-body p { color: var(--ink-soft); max-width: 70ch; }
   .acks-body p:last-child { margin-bottom: 0; }
   .story-afterword {
-    margin: clamp(2rem, 5vw, 2.75rem) auto 0;
-    max-width: 62ch;
+    margin: clamp(2.5rem, 6vw, 3.5rem) 0 0;
+    padding: clamp(2.5rem, 6vw, 4rem) clamp(1.25rem, 5vw, 4rem);
+    background: var(--slate);
+    border-radius: var(--radius);
     text-align: center;
     font-family: var(--font-display);
-    font-size: 1.2rem;
-    line-height: 1.5;
-    color: var(--ink);
+    font-size: var(--step-2);
+    line-height: 1.3;
+    color: var(--stone);
   }
+  .story-afterword p { max-width: 44ch; margin: 0 auto; color: var(--stone); text-wrap: balance; }
 
   .story-closing {
     margin: clamp(2.5rem, 6vw, 3.5rem) auto 0;
@@ -369,5 +372,6 @@ const ratio = (folder: string, file: string, min: number, max: number) => {
     .steps li, .steps li + li { padding: 1.25rem 0; border-left: 0; }
     .steps li + li { border-top: 1px solid var(--line); }
     .acks { grid-template-columns: 1fr; }
+    .story-afterword { font-size: var(--step-1); }
   }
 </style>
