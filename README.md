@@ -59,6 +59,7 @@ Website for the **International Geoscience Youth Movement (I-GYM)**, built with 
 │   │   │       ├── index.astro            # Past I-GYM programs archive
 │   │   │       └── igym-2025.astro        # I-GYM'25 Bangalore workshop write-up
 │   │   ├── get-involved.astro             # Application form submitting to Firestore
+│   │   ├── privacy.astro                  # Privacy Policy & data handling notice
 │   │   └── 404.astro                      # Custom not-found page (dist/404.html)
 │   ├── scripts/
 │   │   ├── chapter-globe.ts               # MapLibre 3D globe (/) and chapter locator map (/<iso2>)
@@ -92,6 +93,7 @@ Website for the **International Geoscience Youth Movement (I-GYM)**, built with 
   - Previous/next chapter navigation
 - `/events`, `/events/past`, `/events/past/igym-2025`, `/events/outreach` — Event calendar, past program highlights, workshop write-ups, and Youth Leader outreach initiatives (driven by `src/data/events.js`).
 - `/get-involved` — Application form that validates input client-side (including international contact number validation) and writes submissions to Firestore (fallback email: `igymyouth@gmail.com`).
+- `/privacy` — Privacy Policy explaining `/get-involved` application data handling, cookieless Cloudflare Web Analytics, Firebase App Check / Fraud Defense, and contact/deletion rights.
 - `/404` (`src/pages/404.astro`) — Custom site-styled 404 page built to `dist/404.html`.
 
 ## Firestore Data & Static Generation
