@@ -71,7 +71,7 @@ Website for the **International Geoscience Youth Movement (I-GYM)**, built with 
 ├── firebase.json                          # Firebase Hosting headers/CSP & Firestore rules path
 ├── firestore.rules                        # Firestore security & schema rules for Chapters and Applications
 ├── .firebaserc                            # Default Firebase project: igymweb
-├── .env.example                           # Optional env vars (e.g. App Check reCAPTCHA v3 site key)
+├── .env.example                           # Optional env vars (e.g. App Check reCAPTCHA Enterprise site key)
 ├── package.json
 ├── tests/
 │   └── build.test.mjs                     # Post-build, data schema, security rule/CSP, and JWT unit tests
@@ -121,8 +121,8 @@ Because this is a static site using the browser Web SDK (`src/lib/firebase.js`),
    - Node signs a short-lived RS256 OAuth2 JWT using `node:crypto` and queries Firestore REST API v1 cleanly even when browser API keys are referrer-restricted or App Check is enforced. Local and external-fork builds without credentials fall back to the Web SDK.
 
 3. **Firebase App Check & Spam Protection (`src/lib/firebase.js`, `/get-involved`):**
-   - `ensureAppCheck()` lazily loads `firebase/app-check` (`ReCaptchaV3Provider`) **only** on `/get-involved` form submission when `PUBLIC_FIREBASE_APP_CHECK_SITE_KEY` is set at build time (leaving `/` untouched).
-   - Production CI builds receive `PUBLIC_FIREBASE_APP_CHECK_SITE_KEY` from **GitHub Settings → Actions → Variables** (`vars.PUBLIC_FIREBASE_APP_CHECK_SITE_KEY`), while the private reCAPTCHA secret is stored inside **Firebase Console → App Check**.
+   - `ensureAppCheck()` lazily loads `firebase/app-check` (`ReCaptchaEnterpriseProvider` for Google Cloud Fraud Defense) **only** on `/get-involved` form submission when `PUBLIC_FIREBASE_APP_CHECK_SITE_KEY` is set at build time (leaving `/` untouched).
+   - Production CI builds receive `PUBLIC_FIREBASE_APP_CHECK_SITE_KEY` from **GitHub Settings → Actions → Variables** (`vars.PUBLIC_FIREBASE_APP_CHECK_SITE_KEY`), paired with the Fraud Defense / reCAPTCHA Enterprise provider registered in **Firebase Console → App Check**.
 
 4. **Google Cloud Console API Key Restrictions:**
    - The browser key in `src/lib/firebase.js` is restricted in Google Cloud Console (`igymweb`) to approved website HTTP referrers (`i-gymyouth.org`, `igymweb.web.app`, `igymweb.firebaseapp.com`) and the Firebase/Firestore/App Check APIs used by visitors.
