@@ -143,6 +143,8 @@ test("firebase.json security headers and firestore.rules stay aligned with app r
   assert.ok(headerMap["Permissions-Policy"], "Expected Permissions-Policy header");
   assert.match(headerMap["Content-Security-Policy"] ?? "", /frame-ancestors 'self'/);
   assert.match(headerMap["Content-Security-Policy"] ?? "", /worker-src 'self' blob:/);
+  assert.match(headerMap["Content-Security-Policy"] ?? "", /https:\/\/static\.cloudflareinsights\.com/);
+  assert.match(headerMap["Content-Security-Policy"] ?? "", /https:\/\/cloudflareinsights\.com/);
   assert.equal(headerMap["Cache-Control"], "no-cache");
 
   const astroAssetRule = firebaseCfg.hosting?.headers?.find((h) => h.source === "/_astro/**");
