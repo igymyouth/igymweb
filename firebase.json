@@ -9,6 +9,10 @@
       "**/.*",
       "**/node_modules/**"
     ],
+    "redirects": [
+      { "source": "/mentors", "destination": "/i-gym-committee", "type": 301 },
+      { "source": "/mentors/", "destination": "/i-gym-committee", "type": 301 }
+    ],
     "headers": [
       {
         "source": "**",
