@@ -21,8 +21,8 @@ export const db = getFirestore(app);
 let appCheckPromise;
 
 /**
- * Activate Firebase App Check (reCAPTCHA v3) on demand when
- * PUBLIC_FIREBASE_APP_CHECK_SITE_KEY is configured.
+ * Activate Firebase App Check (reCAPTCHA Enterprise / Fraud Defense) on demand
+ * when PUBLIC_FIREBASE_APP_CHECK_SITE_KEY is configured.
  */
 export async function ensureAppCheck() {
   if (typeof window === "undefined") return;
@@ -30,12 +30,14 @@ export async function ensureAppCheck() {
   if (!siteKey) return;
 
   if (!appCheckPromise) {
-    appCheckPromise = import("firebase/app-check").then(({ initializeAppCheck, ReCaptchaV3Provider }) => {
-      initializeAppCheck(app, {
-        provider: new ReCaptchaV3Provider(siteKey),
-        isTokenAutoRefreshEnabled: true,
-      });
-    });
+    appCheckPromise = import("firebase/app-check").then(
+      ({ initializeAppCheck, ReCaptchaEnterpriseProvider }) => {
+        initializeAppCheck(app, {
+          provider: new ReCaptchaEnterpriseProvider(siteKey),
+          isTokenAutoRefreshEnabled: true,
+        });
+      },
+    );
   }
   await appCheckPromise;
 }
