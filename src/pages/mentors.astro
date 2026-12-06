@@ -3,6 +3,7 @@ import Layout from "../layouts/Layout.astro";
 import { Image } from "astro:assets";
 import FaultLine from "../components/FaultLine.astro";
 
+import aswathaBiju from "../media/mentors/aswatha-biju.jpeg";
 import nirOrion from "../media/mentors/nir-orion.jpeg";
 import rShankar from "../media/mentors/r-shankar.jpeg";
 
@@ -23,8 +24,8 @@ const shankarBefore = [
 ---
 
 <Layout
-  title="Our Mentors"
-  description="Meet the mentors who support and guide I-GYM's young geoscience community."
+  title="I-GYM Committee"
+  description="Meet the I-GYM Committee: the coordinator and mentors who support and guide I-GYM's young geoscience community."
 >
 
   <!-- =========================
@@ -34,7 +35,7 @@ const shankarBefore = [
   <section class="intro">
     <div class="container intro-inner">
 
-      <p class="eyebrow">Our Mentors</p>
+      <p class="eyebrow">I-GYM Committee</p>
 
       <h1>
         Guided by Experience.<br />
@@ -42,7 +43,7 @@ const shankarBefore = [
       </h1>
 
       <p class="lede">
-      Behind every young scientist is someone who helps them ask better questions, explore new ideas, and see possibilities beyond the classroom. Our mentors bring together years of experience in geoscience, education, research, and scientific outreach to support the next generation of Earth scientists.
+      Behind every young scientist is someone who helps them ask better questions, explore new ideas, and see possibilities beyond the classroom. Our coordinator and mentors bring together years of experience in geoscience, education, research, and scientific outreach to support the next generation of Earth scientists.
       </p>
 
     </div>
@@ -52,11 +53,83 @@ const shankarBefore = [
 
 
   <!-- =========================
+       COORDINATOR
+       BIO LEFT — SMALL IMAGE RIGHT
+       ========================= -->
+
+  <section class="mentor mentor-reverse mentor-compact">
+    <div class="container mentor-container">
+
+      <div class="mentor-heading">
+        <p class="eyebrow">Coordinator</p>
+
+        <h2>Aswatha Biju</h2>
+
+        <p class="mentor-role">
+          Coordinator, I-GYM · Founder, Fossil Forever Club and Museum · Social Media Manager, IGEO
+        </p>
+      </div>
+
+      <div class="mentor-bio-layout">
+
+        <div class="mentor-photo">
+          <Image
+            src={aswathaBiju}
+            alt="Aswatha Biju seated at a fossil-collecting site on a shale slope, holding a fossil in her hand"
+            widths={[360, 720]}
+            sizes="(max-width: 850px) 320px, 360px"
+            loading="eager"
+          />
+        </div>
+
+        <div class="mentor-bio">
+
+          <p>
+            Aswatha Biju is a 19-year-old Young Palaeontologist from India, the Founder of Fossil Forever Club and Museum, Coordinator of the International Geoscience Youth Movement (I-GYM) and the Social Media Manager of the International Geoscience Education Organisation (IGEO). She is currently pursuing her second year of B.Sc. Geology at Fergusson College, Pune, India.
+          </p>
+
+          <p>
+            A passionate field enthusiast and aspiring Palaeontologist, Aswatha has curated a collection of 138 fossil specimens for educational purposes, collected from significant fossil-bearing localities across the world: Ariyalur and Gunduperumbedu in Tamil Nadu, India; Sironcha in Maharashtra, India; the Carboniferous shale beds of Beijing, China; the Jurassic beds of the Dorset Coast, UK; the Jurassic beds of Coimbra, Portugal; and the Miocene fossil beds of Armenia.
+          </p>
+
+          <p>
+            Her fascination with Palaeontology began at the age of five, while her active exploration of fossils and outreach initiatives started at the age of ten. Driven initially by her love for the ocean and curiosity about marine invertebrates, she gradually developed a deeper interest in ancient life and its evolutionary history. As she explored the subject further, she discovered that palaeontology extends far beyond the study of fossils, encompassing an interdisciplinary understanding of biology, geology, evolution and Earth's history. This realisation broadened her perspective and inspired her to explore Earth Science as the fundamental discipline connecting these diverse fields.
+          </p>
+
+          <p>
+            In recognition of her contributions and initiatives, Aswatha has received the Pradhan Mantri Rashtriya Bal Puraskar (2022) from the Government of India and the International Jon C. Graff Award from the Society of Vertebrate Palaeontology (SVP), USA. She participated in the Society of Vertebrate Palaeontology's 85th Annual Meeting in Birmingham, United Kingdom, where, alongside receiving her award, she presented a research poster titled “Holistic Grassroots Outreach Methods in India and Its Effectiveness in Palaeontological Education.”
+          </p>
+
+          <p>
+            Her international field experience also includes participation in a fully funded palaeontology field school program in Armenia, organised by JURASSICA Museum, Switzerland, focusing on the Miocene fossil beds.
+          </p>
+
+          <p>
+            Beyond fieldwork and science outreach, Aswatha actively contributes to scientific communication and educational publishing. She serves as the Editor-in-Chief of <em>Petrified Pages</em>, the annual magazine of Fossil Forever Club, and is the author of two educational books: <em>Fossil Melodies</em>, a Palaeo-jingles book, and <em>Rock Across Ages</em>, a book exploring the Rock Cycle.
+          </p>
+
+          <p>
+            Over the years, Aswatha has actively engaged in science communication and outreach, reaching and educating more than 40,000 students and enthusiasts through programs conducted across schools, colleges, research institutions and museums, both in India and internationally.
+          </p>
+
+          <p>
+            Through her continued journey in Earth Sciences, she aspires to expand her scientific knowledge, develop diverse research and field skills, and create meaningful learning opportunities for students and young enthusiasts across the globe. Firmly believing that science is meant to be shared, she remains committed to promoting the wonders of Earth's history and inspiring the next generation of Earth scientists, one fossil at a time.
+          </p>
+
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- =========================
        MENTOR 1
        IMAGE LEFT — BIO RIGHT
        ========================= -->
 
-  <section class="mentor">
+  <section class="mentor mentor-alt">
     <div class="container mentor-container">
 
       <div class="mentor-heading">
@@ -118,7 +191,7 @@ const shankarBefore = [
        ========================= -->
 
 
-<section class="mentor mentor-alt mentor-reverse">
+<section class="mentor mentor-reverse">
   <div class="container mentor-container">
 
     <div class="mentor-heading">
@@ -423,6 +496,11 @@ const shankarBefore = [
     order: 2;
   }
 
+  /* Smaller photo (used where the source image is low resolution). */
+  .mentor-compact.mentor-reverse .mentor-bio-layout {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+
   .mentor-reverse .mentor-bio {
     order: 1;
   }
@@ -434,7 +512,7 @@ const shankarBefore = [
 
   .closing {
     padding-block: clamp(4rem, 7vw, 6rem);
-    background: var(--paper);
+    background: var(--stone);
   }
 
   .closing-inner {
@@ -509,6 +587,10 @@ const shankarBefore = [
     .mentor-photo {
       max-width: 550px;
       position: static;
+    }
+
+    .mentor-compact .mentor-photo {
+      max-width: 320px;
     }
 
     .mentor-roles {
