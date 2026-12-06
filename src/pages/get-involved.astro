@@ -73,6 +73,9 @@ import FaultLine from "../components/FaultLine.astro";
           <textarea id="message" name="message" rows="4" placeholder="Your school or university, your olympiad background if any, and what you're hoping to do."></textarea>
         </div>
         <button type="submit" class="btn btn-primary">Send</button>
+        <p class="form-privacy-note">
+          We use your details only to follow up on your inquiry. See our <a href="/privacy">Privacy Policy</a>.
+        </p>
         <p class="form-status" role="status" aria-live="polite" hidden></p>
       </form>
     </div>
@@ -269,6 +272,15 @@ import FaultLine from "../components/FaultLine.astro";
     color: var(--rust);
   }
   .signup-form .btn { align-self: flex-start; }
+  .form-privacy-note {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+  }
+  .form-privacy-note a {
+    color: var(--rust);
+    text-underline-offset: 2px;
+  }
 
   .form-status {
     font-size: 0.85rem;

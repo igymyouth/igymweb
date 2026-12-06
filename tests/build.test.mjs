@@ -53,6 +53,7 @@ test("built dist contains all core routes and custom 404 without Firebase boiler
     "events/past/igym-2025/index.html",
     "events/outreach/index.html",
     "get-involved/index.html",
+    "privacy/index.html",
     "ca/index.html",
   ];
 
@@ -76,12 +77,14 @@ test("built HTML uses optimized images, descriptive alt text, accessible control
     "youth-leaders/index.html",
     "events/index.html",
     "get-involved/index.html",
+    "privacy/index.html",
     "ca/index.html",
   ];
 
   const indexHtml = readDist("index.html");
   assert.doesNotMatch(indexHtml, /alt="IGYM gallery photo"/);
   assert.match(indexHtml, /<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="primary-nav"/);
+  assert.match(indexHtml, /href="\/privacy"/);
   assert.doesNotMatch(indexHtml, /maplibre-gl\.css/);
 
   const youthHtml = readDist("youth-leaders/index.html");
@@ -95,6 +98,12 @@ test("built HTML uses optimized images, descriptive alt text, accessible control
   assert.match(getInvolvedHtml, /igymyouth@gmail\.com/);
   assert.match(getInvolvedHtml, /<input[^>]*id="phone"[^>]*name="phone"[^>]*type="tel"[^>]*required/);
   assert.match(getInvolvedHtml, /id="phone-error"/);
+  assert.match(getInvolvedHtml, /href="\/privacy"/);
+
+  const privacyHtml = readDist("privacy/index.html");
+  assert.match(privacyHtml, /Privacy Policy/);
+  assert.match(privacyHtml, /Cloudflare Web Analytics/);
+  assert.match(privacyHtml, /igymyouth@gmail\.com/);
 
   for (const rel of pagesToCheck) {
     const html = readDist(rel);
