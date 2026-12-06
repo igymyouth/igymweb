@@ -129,7 +129,7 @@ const shankarBefore = [
        IMAGE LEFT — BIO RIGHT
        ========================= -->
 
-  <section class="mentor mentor-alt">
+  <section class="mentor mentor-alt mentor-compact">
     <div class="container mentor-container">
 
       <div class="mentor-heading">
@@ -149,8 +149,8 @@ const shankarBefore = [
           <Image
             src={nirOrion}
             alt="Prof. Nir Orion, smiling, seated in his office in front of shelves of rock samples and Earth science books"
-            widths={[431]}
-            sizes="431px"
+            widths={[380, 431]}
+            sizes="(max-width: 850px) 320px, 380px"
             loading="eager"
           />
         </div>
@@ -497,6 +497,10 @@ const shankarBefore = [
   }
 
   /* Smaller photo (used where the source image is low resolution). */
+  .mentor-compact .mentor-bio-layout {
+    grid-template-columns: 380px minmax(0, 1fr);
+  }
+
   .mentor-compact.mentor-reverse .mentor-bio-layout {
     grid-template-columns: minmax(0, 1fr) 360px;
   }
