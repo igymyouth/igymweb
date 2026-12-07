@@ -11,7 +11,7 @@ const CSP_POLICY = [
   "connect-src 'self' https://firestore.googleapis.com https://*.googleapis.com https://www.google.com https://cloudflareinsights.com https://geohive.i-gymyouth.org",
   "worker-src 'self' blob:",
   "child-src 'self' blob:",
-  "frame-src 'self' https://www.google.com",
+  "frame-src 'self' https://www.google.com https://www.instagram.com",
   "frame-ancestors 'self'",
   "object-src 'none'",
   "base-uri 'self'",
