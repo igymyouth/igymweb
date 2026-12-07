@@ -129,7 +129,17 @@ const chapterMarkers = allChapters
         <p class="hero-lede">
           I-GYM program was launched during IESO 2024, and since then, we have been committed to driving meaningful change in the growth of Earth Science Education System (ESE) through inquiry based learning. We are proud to welcome many more passionate young leaders who share our vision of transforming the future of geosciences.
         </p>
-        <a href="/events" class="btn btn-primary">See upcoming events</a>
+        <div class="hero-actions">
+          <a href="/events" class="btn btn-primary">See upcoming events</a>
+          <a
+            href="https://geohive.i-gymyouth.org"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-ghost"
+          >
+            Open GeoHive <span aria-hidden="true">&#8599;</span>
+          </a>
+        </div>
       </div>
 
       <div class="hero-logo">
@@ -263,6 +273,12 @@ const chapterMarkers = allChapters
   .hero-title h1 { margin-bottom: 0; }
   .hero-title .eyebrow--nolinedash { margin-bottom: 0.9rem; }
   .hero-lede { margin: 1.1rem 0 1.5rem; font-size: 1.02rem; }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+  }
 
   /* the I-GYM seal, sized and shadowed as in the original hero */
   .hero-logo {

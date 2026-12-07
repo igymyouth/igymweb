@@ -112,6 +112,16 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
             </li>
           );
         })}
+        <li class="nav-cta-item">
+          <a
+            href="https://geohive.i-gymyouth.org"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="nav-geohive-btn"
+          >
+            GeoHive <span aria-hidden="true">&#8599;</span>
+          </a>
+        </li>
       </ul>
 
       <!-- Mobile IGEO Badge -->
@@ -220,7 +230,7 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
     list-style: none;
     display: flex;
     align-items: center;
-    gap: 2rem;
+    gap: clamp(1.1rem, 1.7vw, 2rem);
     margin: 0;
     padding: 0;
     font-family: var(--font-body);
@@ -236,7 +246,28 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
     line-height: 1.3;
     padding: 4px 0;
     border-bottom: 2px solid transparent;
+    white-space: nowrap;
     transition: color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .nav-links a.nav-geohive-btn {
+    background: var(--rust);
+    color: #fff;
+    padding: 0.45rem 0.9rem;
+    border-radius: var(--radius);
+    border-bottom: 0;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    transition: background 0.18s ease, color 0.18s ease;
+  }
+  .nav-links a.nav-geohive-btn:hover,
+  .nav-links a.nav-geohive-btn:focus-visible {
+    background: var(--ink);
+    color: #fff;
+    border-color: transparent;
   }
 
   .nav-links a:hover,
@@ -481,6 +512,18 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
       display: block;
       padding: 0.85rem 1.25rem;
       border-bottom: 1px solid var(--line);
+    }
+
+    .nav-links li.nav-cta-item {
+      padding: 0.75rem 1.25rem 0.25rem;
+    }
+
+    .nav-links li a.nav-geohive-btn {
+      display: inline-flex;
+      justify-content: center;
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border-bottom: 0;
     }
 
     .site-nav.is-menu-open nav[aria-label="Primary"] {
