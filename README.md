@@ -71,6 +71,8 @@ Website for the **International Geoscience Youth Movement (I-GYM)**, built with 
 ├── astro.config.mjs
 ├── firebase.json                          # Firebase Hosting headers/CSP & Firestore rules path
 ├── firestore.rules                        # Firestore security & schema rules for Chapters and Applications
+├── LICENSE-CODE                           # Verbatim GNU General Public License v3.0 (source code)
+├── LICENSE-CONTENT                        # Verbatim CC BY-SA 4.0 (content, docs, & media)
 ├── .firebaserc                            # Default Firebase project: igymweb
 ├── .env.example                           # Optional env vars (e.g. App Check reCAPTCHA Enterprise site key)
 ├── package.json
@@ -184,3 +186,13 @@ Firebase Hosting is configured in `firebase.json` (serving `dist/`) and `.fireba
 
 - Design tokens (colors, `--font-display`, `--font-body`, `--font-mono`, `.card`, `.tag`, `.btn`, `.sheet-rule`, `#main > .intro`) live in `src/styles/global.css`.
 - Google Fonts (`Fraunces`, `Figtree`, `IBM Plex Mono`) load from `https://fonts.googleapis.com` in `src/layouts/Layout.astro`.
+
+## License
+
+This repository uses **split (dual) licensing** depending on the type of material:
+
+- **Source code** — All application source code, scripts, components, templates, stylesheets, configuration, and tests (including `src/components/`, `src/layouts/`, `src/lib/`, `src/pages/`, `src/scripts/`, `src/styles/`, `tests/`, `.github/workflows/`, `astro.config.mjs`, `firebase.json`, `firestore.rules`, `package.json`, `tsconfig.json`, and interactive HTML/JS/CSS code in `public/ca/geological-sites-of-canada.html`):
+  Licensed under the **GNU General Public License v3.0 (`GPL-3.0-only`)** — see [LICENSE-CODE](./LICENSE-CODE).
+- **Content, documentation & media** — Editorial text, educational write-ups, `README.md`, `src/data/` content and datasets, `src/media/`, and static assets under `public/` (including `public/ca/` datasets and text files):
+  Licensed under **Creative Commons Attribution-ShareAlike 4.0 International (`CC BY-SA 4.0`)** — see [LICENSE-CONTENT](./LICENSE-CONTENT) or https://creativecommons.org/licenses/by-sa/4.0/.
+- **Third-party assets & trademarks** — Bundled third-party assets retain their respective upstream licenses and attributions (for example, Wikimedia Commons photographs documented in [public/ca/photo-credits.txt](./public/ca/photo-credits.txt) and Natural Earth public domain boundaries in `src/data/*.geojson`). Organization and partner logos (`src/media/logo.png`, `src/media/igeo-logo.*`) remain subject to their respective trademark and brand usage rights.

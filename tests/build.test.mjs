@@ -31,6 +31,14 @@ test("data modules and GeoJSON assets are valid", async () => {
   }
 });
 
+test("root split-license files exist verbatim for code (GPLv3) and content (CC BY-SA 4.0)", () => {
+  assert.equal(fs.existsSync(path.join(root, "LICENSE")), false, "Legacy single LICENSE file should be replaced");
+  const codeLicense = fs.readFileSync(path.join(root, "LICENSE-CODE"), "utf8");
+  const contentLicense = fs.readFileSync(path.join(root, "LICENSE-CONTENT"), "utf8");
+  assert.match(codeLicense, /GNU GENERAL PUBLIC LICENSE[\s\S]*Version 3, 29 June 2007/);
+  assert.match(contentLicense, /^Attribution-ShareAlike 4\.0 International/);
+});
+
 test("public/favicon.svg is optimized and well-formed", () => {
   const favPath = path.join(root, "public/favicon.svg");
   const stat = fs.statSync(favPath);
@@ -85,6 +93,8 @@ test("built HTML uses optimized images, descriptive alt text, accessible control
   assert.doesNotMatch(indexHtml, /alt="IGYM gallery photo"/);
   assert.match(indexHtml, /<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="primary-nav"/);
   assert.match(indexHtml, /href="\/privacy"/);
+  assert.match(indexHtml, /https:\/\/www\.gnu\.org\/licenses\/gpl-3\.0\.html/);
+  assert.match(indexHtml, /https:\/\/creativecommons\.org\/licenses\/by-sa\/4\.0\//);
   assert.doesNotMatch(indexHtml, /maplibre-gl\.css/);
 
   const youthHtml = readDist("youth-leaders/index.html");
