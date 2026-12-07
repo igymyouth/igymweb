@@ -1,0 +1,194 @@
+---
+export const prerender = false;
+import Layout from "../../layouts/Layout.astro";
+import FaultLine from "../../components/FaultLine.astro";
+import { flagSrc, initials } from "../../lib/chapters";
+import { getRuntimeEnv } from "../../lib/cf-env";
+import { fetchGeoHiveMemberBySlug, renderSafeMarkdown, resolveGeoHiveUrl } from "../../lib/geohive";
+
+const slug = (Astro.params.slug || "").trim();
+const runtimeEnv = await getRuntimeEnv();
+const member = slug ? await fetchGeoHiveMemberBySlug(slug, runtimeEnv) : null;
+
+if (!member) {
+  Astro.response.status = 404;
+  Astro.response.headers.set("Cache-Control", "no-store");
+} else {
+  Astro.response.headers.set("Cache-Control", "public, max-age=60, s-maxage=300, stale-while-revalidate=600");
+}
+
+const photoUrl = member?.photoUrl ? resolveGeoHiveUrl(member.photoUrl, runtimeEnv) : "";
+const bioHtml = member?.bioMd ? renderSafeMarkdown(member.bioMd) : "";
+const linkEntries = member?.links
+  ? Object.entries(member.links).filter(([, v]) => typeof v === "string" && v.trim())
+  : [];
+---
+
+{member ? (
+  <Layout
+    title={`${member.fullName} — ${member.chapterName}`}
+    description={member.bio || `${member.fullName} — ${member.roleTitle} in the I-GYM ${member.chapterName} chapter.`}
+  >
+    <section class="intro">
+      <div class="container">
+        <a href={`/${member.chapterCode}`} class="back-link">
+          <span aria-hidden="true">&larr;</span> {member.chapterName} Chapter
+        </a>
+
+        <div class="profile-head">
+          {photoUrl ? (
+            <img class="profile-avatar" src={photoUrl} alt={member.fullName} width="96" height="96" />
+          ) : (
+            <span class="profile-avatar profile-initials" aria-hidden="true">{initials(member.fullName)}</span>
+          )}
+          <div>
+            <p class="eyebrow">
+              <img class="flag-inline" src={flagSrc(member.chapterCode)} alt="" width="24" height="18" />{" "}
+              {member.chapterName} · {member.roleTitle || "Youth Leader"}
+            </p>
+            <h1>{member.fullName}</h1>
+            {member.institution && <p class="lede">{member.institution}</p>}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <FaultLine from="var(--stone)" to="var(--paper)" />
+
+    <section class="profile-body" style="background: var(--paper);">
+      <div class="container profile-grid">
+        <div class="card profile-main">
+          <p class="eyebrow">Biography</p>
+          {bioHtml ? (
+            <div class="bio-md" set:html={bioHtml} />
+          ) : member.bio ? (
+            <p>{member.bio}</p>
+          ) : (
+            <p>Active member of the I-GYM {member.chapterName} chapter.</p>
+          )}
+        </div>
+
+        <aside class="card profile-side">
+          <p class="eyebrow">Details</p>
+          <dl class="profile-dl">
+            <div>
+              <dt>Chapter</dt>
+              <dd><a href={`/${member.chapterCode}`}>{member.chapterName}</a></dd>
+            </div>
+            {member.roleTitle && (
+              <div>
+                <dt>Role</dt>
+                <dd>{member.roleTitle}</dd>
+              </div>
+            )}
+            {member.researchInterests && (
+              <div>
+                <dt>Focus &amp; Interests</dt>
+                <dd>{member.researchInterests}</dd>
+              </div>
+            )}
+          </dl>
+
+          {linkEntries.length > 0 && (
+            <div class="profile-links">
+              <p class="eyebrow">Links</p>
+              <div class="links-row">
+                {linkEntries.map(([label, href]) => (
+                  <a href={href} target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
+                    {label.toUpperCase()} <span aria-hidden="true">&#8599;</span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+        </aside>
+      </div>
+    </section>
+  </Layout>
+) : (
+  <Layout title="Member not found" description="The requested I-GYM member profile could not be found.">
+    <section class="intro">
+      <div class="container">
+        <p class="eyebrow">404 — Off the Map</p>
+        <h1>Member profile not found.</h1>
+        <p class="lede">This Youth Leader profile could not be found or has not been published yet.</p>
+        <a href="/youth-leaders" class="btn btn-primary">Explore Chapters</a>
+      </div>
+    </section>
+  </Layout>
+)}
+
+<style>
+  .intro { padding-block: clamp(2.5rem, 6vw, 4.5rem); }
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    color: var(--ink-soft);
+    margin-bottom: 1.5rem;
+  }
+  .back-link:hover { color: var(--rust); }
+
+  .profile-head {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .profile-avatar {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--rust);
+    flex-shrink: 0;
+  }
+  .profile-initials {
+    display: grid;
+    place-items: center;
+    background: var(--slate);
+    color: var(--stone);
+    font-family: var(--font-mono);
+    font-size: 1.5rem;
+  }
+  .flag-inline {
+    vertical-align: middle;
+    border: 1px solid var(--line);
+    margin-right: 0.35rem;
+  }
+  .intro h1 { margin-bottom: 0.35rem; }
+  .intro .lede { margin: 0; font-size: var(--step-1); color: var(--ink-soft); }
+
+  .profile-body { padding-block: clamp(3rem, 7vw, 5rem); }
+  .profile-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+  .profile-main, .profile-side { background: var(--stone); }
+  .bio-md :global(p) { max-width: 65ch; color: var(--ink-soft); }
+  .profile-dl { margin: 0; }
+  .profile-dl div { padding-block: 0.75rem; border-bottom: 1px solid var(--line); }
+  .profile-dl div:last-child { border-bottom: 0; }
+  .profile-dl dt {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--rust);
+    margin-bottom: 0.2rem;
+  }
+  .profile-dl dd { margin: 0; color: var(--ink); }
+  .profile-links { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+  .links-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+  @media (max-width: 820px) {
+    .profile-grid { grid-template-columns: 1fr; }
+  }
+</style>

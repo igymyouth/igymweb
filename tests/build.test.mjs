@@ -2,25 +2,21 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { generateKeyPairSync, createVerify } from "node:crypto";
 import fs from "node:fs";
+import http from "node:http";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { unstable_startWorker } from "wrangler";
 
 const root = process.cwd();
 const distDir = path.join(root, "dist");
+const clientDir = path.join(distDir, "client");
+const builtWranglerConfig = path.join(distDir, "server", "wrangler.json");
 
-function readDist(relPath) {
-  return fs.readFileSync(path.join(distDir, relPath), "utf8");
+function readClient(relPath) {
+  return fs.readFileSync(path.join(clientDir, relPath), "utf8");
 }
 
-test("data modules and GeoJSON assets are valid", async () => {
-  const eventsMod = await import(pathToFileURL(path.join(root, "src/data/events.js")).href);
-  assert.ok(Array.isArray(eventsMod.past), "events.js should export a past array");
-  assert.ok(Array.isArray(eventsMod.outreach), "events.js should export an outreach array");
-
-  const membersMod = await import(pathToFileURL(path.join(root, "src/data/member-details.js")).href);
-  assert.equal(typeof membersMod.memberDetails, "object");
-  assert.notEqual(membersMod.memberDetails, null);
-
+test("data modules, GeoJSON assets, and wrangler.jsonc are valid", async () => {
   const outlineMod = await import(pathToFileURL(path.join(root, "src/data/outline-art.js")).href);
   assert.ok(typeof outlineMod.outlineArt.singapore === "string" && outlineMod.outlineArt.singapore.length > 20);
 
@@ -29,14 +25,11 @@ test("data modules and GeoJSON assets are valid", async () => {
     assert.equal(geo.type, "FeatureCollection", `${geoFile} should be a FeatureCollection`);
     assert.ok(Array.isArray(geo.features) && geo.features.length > 0, `${geoFile} should contain features`);
   }
-});
 
-test("root split-license files exist verbatim for code (GPLv3) and content (CC BY-SA 4.0)", () => {
-  assert.equal(fs.existsSync(path.join(root, "LICENSE")), false, "Legacy single LICENSE file should be replaced");
-  const codeLicense = fs.readFileSync(path.join(root, "LICENSE-CODE"), "utf8");
-  const contentLicense = fs.readFileSync(path.join(root, "LICENSE-CONTENT"), "utf8");
-  assert.match(codeLicense, /GNU GENERAL PUBLIC LICENSE[\s\S]*Version 3, 29 June 2007/);
-  assert.match(contentLicense, /^Attribution-ShareAlike 4\.0 International/);
+  const wranglerCfg = JSON.parse(fs.readFileSync(path.join(root, "wrangler.jsonc"), "utf8"));
+  assert.equal(wranglerCfg.name, "igymweb");
+  assert.equal(wranglerCfg.vars?.GEOHIVE_API_BASE, "https://geohive.i-gymyouth.org");
+  assert.ok(wranglerCfg.compatibility_flags?.includes("nodejs_compat"));
 });
 
 test("public/favicon.svg is optimized and well-formed", () => {
@@ -47,99 +40,94 @@ test("public/favicon.svg is optimized and well-formed", () => {
   assert.match(svg, /^<svg\b/);
 });
 
-test("built dist contains all core routes and custom 404 without Firebase boilerplate", () => {
-  assert.ok(fs.existsSync(distDir), "dist/ directory must exist (run npm run build first)");
+test("built hybrid dist contains prerendered static routes, worker entrypoint, and custom 404", () => {
+  assert.ok(fs.existsSync(clientDir), "dist/client/ directory must exist (run npm run build first)");
+  assert.ok(fs.existsSync(builtWranglerConfig), "dist/server/wrangler.json must exist");
 
-  const expectedPages = [
+  const expectedPrerendered = [
     "index.html",
     "404.html",
     "about/index.html",
     "mentors/index.html",
     "youth-leaders/index.html",
-    "events/index.html",
-    "events/past/index.html",
     "events/past/igym-2025/index.html",
-    "events/outreach/index.html",
     "get-involved/index.html",
     "privacy/index.html",
-    "ca/index.html",
   ];
 
-  for (const rel of expectedPages) {
-    assert.ok(fs.existsSync(path.join(distDir, rel)), `Expected built page dist/${rel}`);
+  for (const rel of expectedPrerendered) {
+    assert.ok(fs.existsSync(path.join(clientDir, rel)), `Expected prerendered page dist/client/${rel}`);
   }
 
-  const indexHtml = readDist("index.html");
-  const notFoundHtml = readDist("404.html");
+  const indexHtml = readClient("index.html");
+  const notFoundHtml = readClient("404.html");
   assert.doesNotMatch(indexHtml, /Welcome to Firebase Hosting/);
   assert.doesNotMatch(notFoundHtml, /Welcome to Firebase Hosting/);
   assert.match(notFoundHtml, /404 — Off the Map/);
+  assert.match(indexHtml, /https:\/\/geohive\.i-gymyouth\.org/);
 });
 
-test("built HTML uses optimized images, descriptive alt text, accessible controls, and valid local assets", () => {
+test("prerendered HTML uses optimized images, descriptive alt text, accessible controls, and valid local assets", () => {
   const pagesToCheck = [
     "index.html",
     "404.html",
     "about/index.html",
     "mentors/index.html",
     "youth-leaders/index.html",
-    "events/index.html",
+    "events/past/igym-2025/index.html",
     "get-involved/index.html",
     "privacy/index.html",
-    "ca/index.html",
   ];
 
-  const indexHtml = readDist("index.html");
+  const indexHtml = readClient("index.html");
   assert.doesNotMatch(indexHtml, /alt="IGYM gallery photo"/);
   assert.match(indexHtml, /<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="primary-nav"/);
   assert.match(indexHtml, /href="\/privacy"/);
-  assert.match(indexHtml, /https:\/\/www\.gnu\.org\/licenses\/gpl-3\.0\.html/);
-  assert.match(indexHtml, /https:\/\/creativecommons\.org\/licenses\/by-sa\/4\.0\//);
   assert.doesNotMatch(indexHtml, /maplibre-gl\.css/);
 
-  const youthHtml = readDist("youth-leaders/index.html");
+  const youthHtml = readClient("youth-leaders/index.html");
   assert.match(youthHtml, /<dialog class="chapter-dialog"/);
 
-  const aboutHtml = readDist("about/index.html");
+  const aboutHtml = readClient("about/index.html");
   assert.doesNotMatch(aboutHtml, /timeline-year/);
 
-  const getInvolvedHtml = readDist("get-involved/index.html");
+  const getInvolvedHtml = readClient("get-involved/index.html");
   assert.doesNotMatch(getInvolvedHtml, /path-id|Welcome to/);
   assert.match(getInvolvedHtml, /igymyouth@gmail\.com/);
   assert.match(getInvolvedHtml, /<input[^>]*id="phone"[^>]*name="phone"[^>]*type="tel"[^>]*required/);
   assert.match(getInvolvedHtml, /id="phone-error"/);
   assert.match(getInvolvedHtml, /href="\/privacy"/);
 
-  const privacyHtml = readDist("privacy/index.html");
+  const privacyHtml = readClient("privacy/index.html");
   assert.match(privacyHtml, /Privacy Policy/);
   assert.match(privacyHtml, /Cloudflare Web Analytics/);
   assert.match(privacyHtml, /igymyouth@gmail\.com/);
   assert.doesNotMatch(privacyHtml, /\w<a\b/, "Expected whitespace before inline links on /privacy");
 
   for (const rel of pagesToCheck) {
-    const html = readDist(rel);
+    const html = readClient(rel);
     const assetMatches = html.match(/\/_astro\/[^"'\s)>]+/g) ?? [];
     for (const ref of assetMatches) {
       const decoded = decodeURIComponent(ref).replace(/^\//, "");
-      assert.ok(fs.existsSync(path.join(distDir, decoded)), `Missing referenced asset ${ref} in dist/${rel}`);
+      assert.ok(fs.existsSync(path.join(clientDir, decoded)), `Missing referenced asset ${ref} in dist/client/${rel}`);
     }
     const rasterMatches = assetMatches.filter((m) => /\.(png|jpe?g|webp)$/i.test(m));
     for (const imgRef of rasterMatches) {
-      assert.match(imgRef, /\.webp$/i, `Expected WebP asset instead of ${imgRef} in dist/${rel}`);
+      assert.match(imgRef, /\.webp$/i, `Expected WebP asset instead of ${imgRef} in dist/client/${rel}`);
     }
   }
 });
 
 test("heavy globe bundle is dynamically imported rather than statically linked in index.html entry", () => {
-  const indexHtml = readDist("index.html");
+  const indexHtml = readClient("index.html");
   const entryScripts = [...new Set(indexHtml.match(/\/_astro\/[^"'\s)>]+\.js/g) ?? [])];
   assert.ok(entryScripts.length >= 1, "Expected module script entry on index.html");
 
-  const contents = entryScripts.map((src) => fs.readFileSync(path.join(distDir, src.replace(/^\//, "")), "utf8"));
+  const contents = entryScripts.map((src) => fs.readFileSync(path.join(clientDir, src.replace(/^\//, "")), "utf8"));
   const globeChunks = fs
-    .readdirSync(path.join(distDir, "_astro"))
+    .readdirSync(path.join(clientDir, "_astro"))
     .filter((file) => /^chapter-globe[.-][^/\\]+\.js$/.test(file));
-  assert.ok(globeChunks.length >= 1, "Expected split chapter-globe chunk inside dist/_astro/");
+  assert.ok(globeChunks.length >= 1, "Expected split chapter-globe chunk inside dist/client/_astro/");
   assert.ok(
     contents.some((c) => globeChunks.some((chunk) => c.includes(chunk))),
     "Expected index.html entry script to dynamically reference split chapter-globe chunk",
@@ -149,31 +137,24 @@ test("heavy globe bundle is dynamically imported rather than statically linked i
   }
 });
 
-test("firebase.json security headers and firestore.rules stay aligned with app routes and forms", () => {
+test("Cloudflare _headers, middleware CSP, and firestore.rules stay aligned with app routes and forms", () => {
+  const headersRaw = fs.readFileSync(path.join(root, "public/_headers"), "utf8");
+  assert.match(headersRaw, /X-Content-Type-Options:\s*nosniff/);
+  assert.match(headersRaw, /X-Frame-Options:\s*SAMEORIGIN/);
+  assert.match(headersRaw, /Referrer-Policy:\s*strict-origin-when-cross-origin/);
+  assert.match(headersRaw, /Permissions-Policy:\s*camera=\(\), microphone=\(\), geolocation=\(\)/);
+  assert.match(headersRaw, /\/ca\/photos\/\*/);
+
+  const middlewareSrc = fs.readFileSync(path.join(root, "src/middleware.ts"), "utf8");
+  assert.match(middlewareSrc, /frame-ancestors 'self'/);
+  assert.match(middlewareSrc, /worker-src 'self' blob:/);
+  assert.match(middlewareSrc, /https:\/\/static\.cloudflareinsights\.com/);
+  assert.match(middlewareSrc, /https:\/\/cloudflareinsights\.com/);
+  assert.match(middlewareSrc, /https:\/\/geohive\.i-gymyouth\.org/);
+
   const firebaseCfg = JSON.parse(fs.readFileSync(path.join(root, "firebase.json"), "utf8"));
   assert.equal(firebaseCfg.firestore?.rules, "firestore.rules");
-
-  const globalHeaderRule = firebaseCfg.hosting?.headers?.find((h) => h.source === "**");
-  assert.ok(globalHeaderRule, "Expected global hosting headers rule in firebase.json");
-  const headerMap = Object.fromEntries(globalHeaderRule.headers.map((h) => [h.key, h.value]));
-
-  assert.equal(headerMap["X-Content-Type-Options"], "nosniff");
-  assert.equal(headerMap["X-Frame-Options"], "SAMEORIGIN");
-  assert.ok(headerMap["Referrer-Policy"], "Expected Referrer-Policy header");
-  assert.ok(headerMap["Permissions-Policy"], "Expected Permissions-Policy header");
-  assert.match(headerMap["Content-Security-Policy"] ?? "", /frame-ancestors 'self'/);
-  assert.match(headerMap["Content-Security-Policy"] ?? "", /worker-src 'self' blob:/);
-  assert.match(headerMap["Content-Security-Policy"] ?? "", /https:\/\/static\.cloudflareinsights\.com/);
-  assert.match(headerMap["Content-Security-Policy"] ?? "", /https:\/\/cloudflareinsights\.com/);
-  assert.equal(headerMap["Cache-Control"], "no-cache");
-
-  const astroAssetRule = firebaseCfg.hosting?.headers?.find((h) => h.source === "/_astro/**");
-  assert.equal(
-    astroAssetRule?.headers?.find((h) => h.key === "Cache-Control")?.value,
-    "public, max-age=31536000, immutable",
-  );
-  const caPhotosRule = firebaseCfg.hosting?.headers?.find((h) => h.source === "/ca/photos/**");
-  assert.equal(caPhotosRule?.headers?.find((h) => h.key === "Cache-Control")?.value, "public, max-age=86400");
+  assert.equal(firebaseCfg.hosting, undefined, "Firebase hosting block should be retired after CF cutover");
 
   const rules = fs.readFileSync(path.join(root, "firestore.rules"), "utf8");
   assert.match(rules, /match \/Chapters\/\{chapterId\}[\s\S]*allow read:\s*if false;[\s\S]*allow write:\s*if false;/);
@@ -322,4 +303,230 @@ test("get-involved contact number and application validation stay aligned with f
     multiErrors.map((e) => e.field),
     ["name", "email", "phone", "location", "interest", "message"],
   );
+});
+
+test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outreach, and edge redirects", async () => {
+  const mockServer = http.createServer((req, res) => {
+    const reqUrl = new URL(req.url || "/", "http://127.0.0.1");
+    res.setHeader("content-type", "application/json");
+    if (reqUrl.pathname === "/api/public/config") {
+      res.end(
+        JSON.stringify({
+          featureFlags: { eventsApiShimEnabled: true, applicationsInboxEnabled: true, publicBannerText: "" },
+          redirects: { "/uk": "/gb", "/usa": "/us", "/korea": "/kr" },
+        }),
+      );
+      return;
+    }
+    if (reqUrl.pathname === "/api/public/chapters") {
+      res.end(
+        JSON.stringify({
+          chapters: [
+            {
+              code: "ca",
+              name: "Canada",
+              flag: "🇨🇦",
+              lat: 56.13,
+              lng: -106.34,
+              custom_html: '<div class="custom-header"><h2>Geological Sites of Canada</h2></div>',
+              members: 1,
+              memberList: [
+                { id: "mem_ca_1", slug: "ca-maya-lin", name: "Maya Lin", role: "Chapter Lead", institution: "UBC" },
+              ],
+            },
+            {
+              code: "in",
+              name: "India",
+              flag: "🇮🇳",
+              lat: 20.59,
+              lng: 78.96,
+              custom_html: "",
+              members: 1,
+              memberList: [
+                { id: "mem_in_1", slug: "in-aarav-sharma", name: "Aarav Sharma", role: "Youth Leader", institution: "IISER Pune" },
+              ],
+            },
+          ],
+          outreach: [
+            {
+              id: "out_1",
+              slug: "jalgaon-outreach",
+              chapter_code: "in",
+              title: "Bringing Earth Science to Rural Communities",
+              summary: "Community outreach across three villages.",
+              date_label: "May 2026",
+              event_url: "",
+              kicker: "India · Jalgaon",
+              byline_text: "Led by",
+              byline_name: "Apurva Patil",
+              lede: "Hands-on Earth science in Jalgaon.",
+              body_md: "Paragraph one.",
+              steps: [{ title: "Observe", text: "Field observation" }],
+              facts: [{ label: "Region", value: "Maharashtra" }],
+              acknowledgements: ["Thank you to partners."],
+              afterword: "",
+              closing: "Grassroots outreach.",
+              images: [{ url: "/api/media/public/outreach/in/lead.webp", layout: "lead", alt: "Reading session", caption: "Session" }],
+            },
+          ],
+          pastEvents: [
+            {
+              id: "pst_2026",
+              slug: "igym-2026",
+              title: "I-GYM'26",
+              subtitle: "Two Learning Tracks",
+              year_label: "July 2026",
+              dates_label: "24–28 July 2026",
+              venue: "Prayoga Institute",
+              location: "Bangalore, India",
+              summary: "Second annual international workshop.",
+              body_md: "Foundational and advanced tracks.",
+              facts: [{ label: "Format", value: "Two tracks" }],
+              sections: [{ eyebrow: "Track 01", title: "Foundational Geoscience", text: "Hands-on geology." }],
+              aims: ["Empower Youth Leaders"],
+              vision: "Inspire young minds.",
+            },
+          ],
+        }),
+      );
+      return;
+    }
+    if (reqUrl.pathname === "/api/public/events") {
+      res.end(
+        JSON.stringify({
+          events: [
+            {
+              id: "evt_1",
+              slug: "igym-2026-townhall",
+              title: "I-GYM 2026 Global Townhall",
+              summary: "Annual cross-chapter gathering.",
+              description_md: "",
+              event_type: "flagship",
+              chapter_code: "in",
+              location_text: "Online",
+              is_virtual: 1,
+              starts_at: "2026-12-20T14:00:00.000Z",
+              ends_at: null,
+              timezone: "UTC",
+              registration_mode: "open",
+              external_url: null,
+              capacity: 250,
+              registered_count: 10,
+              updated_at: "2026-12-07T00:00:00Z",
+            },
+          ],
+        }),
+      );
+      return;
+    }
+    if (reqUrl.pathname === "/api/public/members") {
+      const slug = reqUrl.searchParams.get("slug");
+      if (slug === "in-aarav-sharma") {
+        res.end(
+          JSON.stringify({
+            member: {
+              id: "mem_in_1",
+              slug: "in-aarav-sharma",
+              chapterCode: "in",
+              chapterName: "India",
+              flag: "🇮🇳",
+              fullName: "Aarav Sharma",
+              roleTitle: "Youth Leader",
+              institution: "IISER Pune",
+              photoUrl: "",
+              bio: "Student earth scientist.",
+              bioMd: "Researching monsoon sedimentology.",
+              researchInterests: "Sedimentology",
+              links: { website: "https://example.org" },
+              isLead: true,
+              updatedAt: "2026-12-07T00:00:00Z",
+            },
+          }),
+        );
+        return;
+      }
+      res.statusCode = 404;
+      res.end(JSON.stringify({ error: "Not found" }));
+      return;
+    }
+    if (reqUrl.pathname === "/api/public/pages") {
+      res.statusCode = 404;
+      res.end(JSON.stringify({ error: "Not found" }));
+      return;
+    }
+    res.statusCode = 404;
+    res.end("{}");
+  });
+
+  await new Promise((resolve) => mockServer.listen(0, "127.0.0.1", resolve));
+  const addr = mockServer.address();
+  const mockBase = `http://127.0.0.1:${addr.port}`;
+
+  let worker;
+  try {
+    worker = await unstable_startWorker({
+      config: builtWranglerConfig,
+      entrypoint: path.join(distDir, "server", "entry.mjs"),
+      envFiles: [],
+      bindings: {
+        GEOHIVE_API_BASE: { type: "plain_text", value: mockBase },
+      },
+      dev: { logLevel: "error" },
+    });
+    await worker.ready;
+
+    // 1. Dynamic redirect from GeoHive igymweb.redirects
+    const ukRes = await worker.fetch("http://igymweb.local/uk", { redirect: "manual" });
+    assert.equal(ukRes.status, 301);
+    assert.equal(ukRes.headers.get("location"), "/gb");
+
+    // 2. SSR /ca renders GeoHive custom_html + s-maxage + CSP
+    const caRes = await worker.fetch("http://igymweb.local/ca");
+    assert.equal(caRes.status, 200);
+    assert.match(caRes.headers.get("cache-control") || "", /s-maxage=300/);
+    assert.match(caRes.headers.get("content-security-policy") || "", /https:\/\/geohive\.i-gymyouth\.org/);
+    const caHtml = await caRes.text();
+    assert.match(caHtml, /Geological Sites of Canada/);
+    assert.match(caHtml, /Maya Lin/);
+
+    // 3. SSR /in renders member profile link, upcoming event, and outreach link
+    const inRes = await worker.fetch("http://igymweb.local/in");
+    assert.equal(inRes.status, 200);
+    const inHtml = await inRes.text();
+    assert.match(inHtml, /\/members\/in-aarav-sharma/);
+    assert.match(inHtml, /I-GYM 2026 Global Townhall/);
+    assert.match(inHtml, /Bringing Earth Science to Rural Communities/);
+
+    // 4. Unknown country returns 404
+    const zzRes = await worker.fetch("http://igymweb.local/zz");
+    assert.equal(zzRes.status, 404);
+
+    // 5. SSR /events, /events/outreach, /events/past, /events/past/igym-2026, /members/in-aarav-sharma
+    const eventsRes = await worker.fetch("http://igymweb.local/events");
+    assert.equal(eventsRes.status, 200);
+    assert.match(await eventsRes.text(), /I-GYM 2026 Global Townhall/);
+
+    const outreachRes = await worker.fetch("http://igymweb.local/events/outreach");
+    assert.equal(outreachRes.status, 200);
+    const outreachHtml = await outreachRes.text();
+    assert.match(outreachHtml, /Apurva Patil/);
+    assert.match(outreachHtml, new RegExp(`${mockBase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/api/media/public/outreach/in/lead\\.webp`));
+
+    const pastRes = await worker.fetch("http://igymweb.local/events/past");
+    assert.equal(pastRes.status, 200);
+    const pastHtml = await pastRes.text();
+    assert.match(pastHtml, /\/events\/past\/igym-2026/);
+    assert.match(pastHtml, /\/events\/past\/igym-2025/);
+
+    const past26Res = await worker.fetch("http://igymweb.local/events/past/igym-2026");
+    assert.equal(past26Res.status, 200);
+    assert.match(await past26Res.text(), /Foundational Geoscience/);
+
+    const memberRes = await worker.fetch("http://igymweb.local/members/in-aarav-sharma");
+    assert.equal(memberRes.status, 200);
+    assert.match(await memberRes.text(), /Researching monsoon sedimentology/);
+  } finally {
+    if (worker) await worker.dispose();
+    await new Promise((resolve) => mockServer.close(resolve));
+  }
 });

@@ -1,215 +1,287 @@
 ---
+export const prerender = false;
 import Layout from "../layouts/Layout.astro";
 import FaultLine from "../components/FaultLine.astro";
-import { enrichChapterMembers, flagSrc, formatCoordinates, getChapters, initials, type Chapter } from "../lib/chapters";
+import {
+  enrichChapterMembers,
+  flagSrc,
+  formatCoordinates,
+  getChapters,
+  initials,
+  type Chapter,
+} from "../lib/chapters";
+import { getRuntimeEnv } from "../lib/cf-env";
+import {
+  fetchGeoHiveChaptersBundle,
+  fetchGeoHiveEvents,
+  getGeoHiveBaseUrl,
+  resolveGeoHiveUrl,
+} from "../lib/geohive";
 
-interface Props {
-  chapter: Chapter & { code: string };
-  prevChapter: (Chapter & { code: string }) | null;
-  nextChapter: (Chapter & { code: string }) | null;
+const rawCode = (Astro.params.country || "").trim().toLowerCase();
+const runtimeEnv = await getRuntimeEnv();
+
+const allChapters = (await getChapters(runtimeEnv)).filter(
+  (c): c is Chapter & { code: string } => Boolean(c.code),
+);
+const idx = /^[a-z]{2}$/.test(rawCode) ? allChapters.findIndex((c) => c.code === rawCode) : -1;
+const chapter = idx >= 0 ? allChapters[idx] : null;
+const prevChapter = idx > 0 ? allChapters[idx - 1] : null;
+const nextChapter = idx >= 0 && idx < allChapters.length - 1 ? allChapters[idx + 1] : null;
+
+if (!chapter) {
+  Astro.response.status = 404;
+  Astro.response.headers.set("Cache-Control", "no-store");
+} else {
+  Astro.response.headers.set("Cache-Control", "public, max-age=60, s-maxage=300, stale-while-revalidate=600");
 }
 
-export async function getStaticPaths() {
-  const chapters = (await getChapters()).filter(
-    (c): c is Chapter & { code: string } => Boolean(c.code),
-  );
+const [upcomingChapterEvents, bundle] = chapter
+  ? await Promise.all([
+      fetchGeoHiveEvents({ chapter: chapter.code, upcoming: true }, runtimeEnv),
+      fetchGeoHiveChaptersBundle(runtimeEnv),
+    ])
+  : [[], null];
 
-  return chapters.map((chapter, index) => ({
-    params: { country: chapter.code },
-    props: {
-      chapter,
-      prevChapter: index > 0 ? chapters[index - 1] : null,
-      nextChapter: index < chapters.length - 1 ? chapters[index + 1] : null,
-    },
-  }));
+const chapterOutreach = chapter && bundle
+  ? bundle.outreach.filter((o) => o.chapter_code?.toLowerCase() === chapter.code)
+  : [];
+
+const geohiveBase = getGeoHiveBaseUrl(runtimeEnv);
+const members = chapter ? enrichChapterMembers(chapter.name, chapter.members) : [];
+const hasMembers = members.length > 0;
+const memberLabel = members.length === 1 ? "Youth Leader" : "Youth Leaders";
+const hasCoordinates = Boolean(chapter && chapter.lat !== null && chapter.lng !== null);
+const coordinatesLabel =
+  chapter && hasCoordinates
+    ? formatCoordinates(chapter.lat as number, chapter.lng as number)
+    : null;
+const description = chapter
+  ? hasMembers
+    ? `Meet the ${members.length} student ${members.length === 1 ? "leader" : "leaders"} coordinating the I-GYM ${chapter.name} chapter.`
+    : `Explore the I-GYM ${chapter.name} chapter, coordinators, and regional Earth science outreach.`
+  : "The requested I-GYM chapter page could not be found.";
+
+function formatEventStart(startsAt: string, tz: string): string {
+  const d = new Date(startsAt);
+  if (Number.isNaN(d.getTime())) return startsAt;
+  try {
+    return new Intl.DateTimeFormat("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      timeZone: tz || "UTC",
+    }).format(d);
+  } catch {
+    return startsAt;
+  }
 }
-
-const { chapter, prevChapter, nextChapter } = Astro.props;
-
-// Presentation: flag images (as on the Youth Leaders cards), initials for members
-// without a photo, and any extra member details from src/data/member-details.js
-const members = enrichChapterMembers(chapter.name, chapter.members);
-const hasMembers = chapter.members.length > 0;
-const memberLabel = chapter.members.length === 1 ? "Youth Leader" : "Youth Leaders";
-const hasCoordinates = chapter.lat !== null && chapter.lng !== null;
-const coordinatesLabel = hasCoordinates
-  ? formatCoordinates(chapter.lat as number, chapter.lng as number)
-  : null;
-const description = hasMembers
-  ? `Meet the ${chapter.members.length} student ${chapter.members.length === 1 ? "leader" : "leaders"} coordinating the I-GYM ${chapter.name} chapter.`
-  : `Explore the I-GYM ${chapter.name} chapter, coordinators, and regional Earth science outreach.`;
 ---
 
-<Layout title={`${chapter.name} Chapter`} description={description}>
-  <section class="intro">
-    <div class="container">
-      <a href="/youth-leaders" class="back-link">
-        <span aria-hidden="true">&larr;</span> All chapters
-      </a>
-      <p class="eyebrow">Chapter · {chapter.code.toUpperCase()}</p>
-      <h1><img class="flag-img" src={flagSrc(chapter.code)} alt="" width="64" height="48" /> {chapter.name}</h1>
-      <p class="lede">
-        {hasMembers ? (
-          <>
-            Coordinated by {chapter.members.length} student{" "}
-            {chapter.members.length === 1 ? "leader" : "leaders"} advancing inquiry-based Earth
-            science education and local outreach across {chapter.name}.
-          </>
-        ) : (
-          <>
-            Advancing inquiry-based Earth science education, field exploration, and student-led
-            outreach across {chapter.name}.
-          </>
-        )}
-      </p>
+{chapter ? (
+  <Layout title={`${chapter.name} Chapter`} description={description}>
+    <section class="intro">
+      <div class="container">
+        <a href="/youth-leaders" class="back-link">
+          <span aria-hidden="true">&larr;</span> All chapters
+        </a>
+        <p class="eyebrow">Chapter · {chapter.code.toUpperCase()}</p>
+        <h1><img class="flag-img" src={flagSrc(chapter.code)} alt="" width="64" height="48" /> {chapter.name}</h1>
+        <p class="lede">
+          {hasMembers ? (
+            <>
+              Coordinated by {members.length} student{" "}
+              {members.length === 1 ? "leader" : "leaders"} advancing inquiry-based Earth
+              science education and local outreach across {chapter.name}.
+            </>
+          ) : (
+            <>
+              Advancing inquiry-based Earth science education, field exploration, and student-led
+              outreach across {chapter.name}.
+            </>
+          )}
+        </p>
 
-      <div class="meta-tags">
-        <span class="tag meta-tag-accent">
-          {hasMembers ? `${chapter.members.length} ${memberLabel}` : "Chapter Directory"}
-        </span>
-        <span class="tag">Code · {chapter.code.toUpperCase()}</span>
-        {coordinatesLabel && <span class="tag">{coordinatesLabel}</span>}
-      </div>
-    </div>
-  </section>
-
-  <FaultLine from="var(--stone)" to="var(--paper)" />
-
-  <section class="chapter-body" style="background: var(--paper);">
-    <div class="container">
-      <div class:list={["chapter-layout", !hasCoordinates && "chapter-layout--single"]}>
-        <div class="leaders-col">
-          <p class="eyebrow">Youth Leaders</p>
-          <h2>Chapter coordinators</h2>
-          <div class="card leaders-card">
-            {hasMembers ? (
-              <ul class="leader-grid">
-                {members.map((m) => (
-                  <li class="leader-item">
-                    {m.photo
-                      ? <img class="avatar" src={m.photo} alt="" width="44" height="44" loading="lazy" />
-                      : <span class="avatar" aria-hidden="true">{initials(m.name)}</span>}
-                    <div class="leader-info">
-                      <span class="member-name">{m.name}</span>
-                      {m.role && <p class="member-role">{m.role}</p>}
-                      {m.institution && <p class="member-institution">{m.institution}</p>}
-                      {m.bio && <p class="member-bio">{m.bio}</p>}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p class="leaders-empty">
-                Youth leader profiles for {chapter.name} will appear here once added to the
-                chapter directory.
-              </p>
-            )}
-          </div>
+        <div class="meta-tags">
+          <span class="tag meta-tag-accent">
+            {hasMembers ? `${members.length} ${memberLabel}` : "Chapter Directory"}
+          </span>
+          <span class="tag">Code · {chapter.code.toUpperCase()}</span>
+          {coordinatesLabel && <span class="tag">{coordinatesLabel}</span>}
         </div>
-
-        {hasCoordinates && (
-          <aside class="map-col">
-            <p class="eyebrow">Location</p>
-            <h2>Chapter footprint</h2>
-            <div class="card map-card">
-              <div
-                id="chapter-map"
-                class="chapter-map"
-                data-name={chapter.name}
-                data-lat={chapter.lat}
-                data-lng={chapter.lng}
-                data-members={chapter.members.length}
-                aria-label={`Map showing the ${chapter.name} chapter location`}
-              ></div>
-              <div class="map-meta">
-                <span>{chapter.name}</span>
-                <span>{coordinatesLabel}</span>
-              </div>
-            </div>
-          </aside>
-        )}
       </div>
+    </section>
 
-      {chapter.custom && (
-        <div class="custom-section">
-          <div class="custom-header">
-            <div>
-              <p class="eyebrow">{chapter.custom.eyebrow}</p>
-              <h2>{chapter.custom.title}</h2>
-              {chapter.custom.description && (
-                <p class="custom-copy">{chapter.custom.description}</p>
+    <FaultLine from="var(--stone)" to="var(--paper)" />
+
+    <section class="chapter-body" style="background: var(--paper);">
+      <div class="container">
+        <div class:list={["chapter-layout", !hasCoordinates && "chapter-layout--single"]}>
+          <div class="leaders-col">
+            <p class="eyebrow">Youth Leaders</p>
+            <h2>Chapter coordinators</h2>
+            <div class="card leaders-card">
+              {hasMembers ? (
+                <ul class="leader-grid">
+                  {members.map((m) => (
+                    <li class="leader-item">
+                      {m.photo
+                        ? <img class="avatar" src={m.photo} alt="" width="44" height="44" loading="lazy" />
+                        : <span class="avatar" aria-hidden="true">{initials(m.name)}</span>}
+                      <div class="leader-info">
+                        {m.slug ? (
+                          <a href={`/members/${m.slug}`} class="member-name member-name-link">{m.name}</a>
+                        ) : (
+                          <span class="member-name">{m.name}</span>
+                        )}
+                        {m.role && <p class="member-role">{m.role}</p>}
+                        {m.institution && <p class="member-institution">{m.institution}</p>}
+                        {m.bio && <p class="member-bio">{m.bio}</p>}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p class="leaders-empty">
+                  Youth leader profiles for {chapter.name} will appear here once added to the
+                  chapter directory.
+                </p>
               )}
             </div>
-            {chapter.custom.links && chapter.custom.links.length > 0 && (
-              <div class="custom-actions">
-                {chapter.custom.links.map((link) => (
-                  <a
-                    href={link.href}
-                    download={link.download}
-                    target={link.external ? "_blank" : undefined}
-                    rel={link.external ? "noopener noreferrer" : undefined}
-                    class:list={["btn", link.primary ? "btn-primary" : "btn-ghost"]}
-                  >
-                    {link.label}
-                    {link.external && <span aria-hidden="true">&#8599;</span>}
-                  </a>
-                ))}
-              </div>
-            )}
           </div>
 
-          {chapter.custom.embedUrl && (
-            <div class="card custom-shell">
-              <iframe
-                src={chapter.custom.embedUrl}
-                title={chapter.custom.embedTitle ?? chapter.custom.title}
-                class="custom-frame"
-                loading="lazy"
-              ></iframe>
-            </div>
+          {hasCoordinates && (
+            <aside class="map-col">
+              <p class="eyebrow">Location</p>
+              <h2>Chapter footprint</h2>
+              <div class="card map-card">
+                <div
+                  id="chapter-map"
+                  class="chapter-map"
+                  data-name={chapter.name}
+                  data-lat={chapter.lat}
+                  data-lng={chapter.lng}
+                  data-members={members.length}
+                  aria-label={`Map showing the ${chapter.name} chapter location`}
+                ></div>
+                <div class="map-meta">
+                  <span>{chapter.name}</span>
+                  <span>{coordinatesLabel}</span>
+                </div>
+              </div>
+            </aside>
           )}
         </div>
-      )}
 
-      {(prevChapter || nextChapter) && (
-        <nav class="chapter-pager" aria-label="Chapter navigation">
-          {prevChapter ? (
-            <a href={`/${prevChapter.code}`} class="card pager-card">
-              <span class="pager-dir">&larr; Previous chapter</span>
-              <span class="pager-name">
-                <img class="flag-img" src={flagSrc(prevChapter.code)} alt="" width="32" height="24" loading="lazy" /> {prevChapter.name}
-              </span>
-            </a>
-          ) : <div />}
+        {upcomingChapterEvents.length > 0 && (
+          <div class="chapter-extras">
+            <p class="eyebrow">Upcoming Events</p>
+            <h2>{chapter.name} schedule</h2>
+            <ul class="chapter-extra-list">
+              {upcomingChapterEvents.map((ev) => {
+                const rsvpHref = resolveGeoHiveUrl(ev.external_url, runtimeEnv) || `${geohiveBase}/events/${ev.slug}`;
+                return (
+                  <li class="card chapter-extra-item">
+                    <div>
+                      <span class="tag">{ev.event_type}</span>
+                      <h3>{ev.title}</h3>
+                      <p class="mono extra-meta">
+                        {formatEventStart(ev.starts_at, ev.timezone)} · {ev.is_virtual ? "Virtual" : ev.location_text || chapter.name}
+                      </p>
+                      {ev.summary && <p class="extra-copy">{ev.summary}</p>}
+                    </div>
+                    <a href={rsvpHref} target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
+                      View &amp; RSVP <span aria-hidden="true">&#8599;</span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
 
-          {nextChapter ? (
-            <a href={`/${nextChapter.code}`} class="card pager-card pager-card--next">
-              <span class="pager-dir">Next chapter &rarr;</span>
-              <span class="pager-name">
-                <img class="flag-img" src={flagSrc(nextChapter.code)} alt="" width="32" height="24" loading="lazy" /> {nextChapter.name}
-              </span>
-            </a>
-          ) : <div />}
-        </nav>
-      )}
-    </div>
-  </section>
+        {chapterOutreach.length > 0 && (
+          <div class="chapter-extras">
+            <p class="eyebrow">Chapter Outreach</p>
+            <h2>Outreach in {chapter.name}</h2>
+            <ul class="chapter-extra-list">
+              {chapterOutreach.map((o) => (
+                <li class="card chapter-extra-item">
+                  <div>
+                    {o.date_label && <p class="mono extra-meta">{o.date_label}</p>}
+                    <h3>{o.title}</h3>
+                    {(o.lede || o.summary) && <p class="extra-copy">{o.lede || o.summary}</p>}
+                  </div>
+                  <a href={`/events/outreach${o.slug || o.id ? `#${o.slug || o.id}` : ""}`} class="btn btn-ghost">
+                    Read outreach &rarr;
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
-  <FaultLine from="var(--paper)" to="var(--slate)" />
+        {chapter.customHtml && (
+          <div class="custom-section" set:html={chapter.customHtml} />
+        )}
 
-  <section class="cta dark">
-    <div class="container cta-inner">
-      <div>
-        <p class="eyebrow">Want to be part of I-GYM?</p>
-        <h2>Interested in joining or collaborating with the {chapter.name} chapter?</h2>
+        {(prevChapter || nextChapter) && (
+          <nav class="chapter-pager" aria-label="Chapter navigation">
+            {prevChapter ? (
+              <a href={`/${prevChapter.code}`} class="card pager-card">
+                <span class="pager-dir">&larr; Previous chapter</span>
+                <span class="pager-name">
+                  <img class="flag-img" src={flagSrc(prevChapter.code)} alt="" width="32" height="24" loading="lazy" /> {prevChapter.name}
+                </span>
+              </a>
+            ) : <div />}
+
+            {nextChapter ? (
+              <a href={`/${nextChapter.code}`} class="card pager-card pager-card--next">
+                <span class="pager-dir">Next chapter &rarr;</span>
+                <span class="pager-name">
+                  <img class="flag-img" src={flagSrc(nextChapter.code)} alt="" width="32" height="24" loading="lazy" /> {nextChapter.name}
+                </span>
+              </a>
+            ) : <div />}
+          </nav>
+        )}
       </div>
-      <div class="cta-actions">
-        <a href="/get-involved" class="btn btn-primary">Get Started</a>
-        <a href="/youth-leaders" class="btn btn-ghost">All Chapters</a>
+    </section>
+
+    <FaultLine from="var(--paper)" to="var(--slate)" />
+
+    <section class="cta dark">
+      <div class="container cta-inner">
+        <div>
+          <p class="eyebrow">Want to be part of I-GYM?</p>
+          <h2>Interested in joining or collaborating with the {chapter.name} chapter?</h2>
+        </div>
+        <div class="cta-actions">
+          <a href="/get-involved" class="btn btn-primary">Get Started</a>
+          <a href="/youth-leaders" class="btn btn-ghost">All Chapters</a>
+        </div>
       </div>
-    </div>
-  </section>
-</Layout>
+    </section>
+  </Layout>
+) : (
+  <Layout title="Page not found" description="The requested I-GYM page could not be found.">
+    <section class="intro">
+      <div class="container">
+        <p class="eyebrow">404 — Off the Map</p>
+        <h1>This page isn't on the survey sheet.</h1>
+        <p class="lede">
+          The link may have moved or the URL may be mistyped. Head back to explore our chapters, upcoming programs, or join I-GYM.
+        </p>
+        <div class="meta-tags">
+          <a href="/" class="btn btn-primary">Back to Home</a>
+          <a href="/youth-leaders" class="btn btn-ghost">Explore Chapters</a>
+          <a href="/events" class="btn btn-ghost">View Events</a>
+        </div>
+      </div>
+    </section>
+  </Layout>
+)}
 
 <style>
   .intro { padding-block: clamp(2.5rem, 6vw, 4.5rem); }
@@ -316,6 +388,14 @@ const description = hasMembers
     line-height: 1.3;
     color: var(--ink);
   }
+  .member-name-link {
+    text-decoration: none;
+  }
+  .member-name-link:hover {
+    color: var(--rust);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
   .member-role {
     margin: 0.2rem 0 0;
     font-family: var(--font-mono);
@@ -359,12 +439,42 @@ const description = hasMembers
     letter-spacing: 0.05em;
   }
 
+  .chapter-extras {
+    margin-top: 3rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--line);
+  }
+  .chapter-extra-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+  .chapter-extra-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    background: var(--stone);
+  }
+  .chapter-extra-item h3 { margin: 0.35rem 0; font-size: var(--step-1); }
+  .extra-meta {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    margin: 0 0 0.35rem;
+  }
+  .extra-copy { margin: 0; color: var(--ink-soft); max-width: 60ch; }
+
   .custom-section {
     margin-top: 3.5rem;
     padding-top: 3rem;
     border-top: 1px solid var(--line);
   }
-  .custom-header {
+  .custom-section :global(.custom-header) {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
@@ -372,25 +482,25 @@ const description = hasMembers
     flex-wrap: wrap;
     margin-bottom: 1.5rem;
   }
-  .custom-header h2 {
+  .custom-section :global(.custom-header h2) {
     margin-bottom: 0.5rem;
   }
-  .custom-copy {
+  .custom-section :global(.custom-copy) {
     margin: 0;
     max-width: 58ch;
   }
-  .custom-actions {
+  .custom-section :global(.custom-actions) {
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
   }
-  .custom-shell {
+  .custom-section :global(.custom-shell) {
     padding: 0;
     overflow: hidden;
     background: var(--stone);
     border-color: var(--ink);
   }
-  .custom-frame {
+  .custom-section :global(.custom-frame) {
     display: block;
     width: 100%;
     height: clamp(580px, 80vh, 860px);

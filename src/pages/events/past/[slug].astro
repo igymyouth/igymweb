@@ -1,0 +1,201 @@
+---
+export const prerender = false;
+import Layout from "../../../layouts/Layout.astro";
+import FaultLine from "../../../components/FaultLine.astro";
+import { getRuntimeEnv } from "../../../lib/cf-env";
+import { fetchGeoHiveChaptersBundle, renderSafeMarkdown } from "../../../lib/geohive";
+
+const slug = (Astro.params.slug || "").trim();
+const runtimeEnv = await getRuntimeEnv();
+const bundle = await fetchGeoHiveChaptersBundle(runtimeEnv);
+const event = bundle?.pastEvents.find((p) => p.slug === slug) ?? null;
+
+if (!event) {
+  Astro.response.status = 404;
+  Astro.response.headers.set("Cache-Control", "no-store");
+} else {
+  Astro.response.headers.set(
+    "Cache-Control",
+    "public, max-age=60, s-maxage=300, stale-while-revalidate=600",
+  );
+}
+
+const facts = event
+  ? [
+      ...(event.dates_label || event.year_label
+        ? [{ label: "Dates", value: event.dates_label || event.year_label }]
+        : []),
+      ...(event.venue ? [{ label: "Venue", value: event.venue }] : []),
+      ...(event.location ? [{ label: "Location", value: event.location }] : []),
+      ...(event.facts ?? []),
+    ]
+  : [];
+
+const bodyHtml = event?.body_md ? renderSafeMarkdown(event.body_md) : "";
+---
+
+{event ? (
+  <Layout title={event.title} description={event.summary || event.subtitle || event.title}>
+    <section class="intro">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="/events">Events</a></li>
+            <li><a href="/events/past">Past Events</a></li>
+            <li aria-current="page">{event.title}</li>
+          </ol>
+        </nav>
+        <p class="eyebrow">{event.year_label || "Past Event"}</p>
+        <h1>{event.title}</h1>
+        {event.subtitle && <p class="subtitle">{event.subtitle}</p>}
+
+        {facts.length > 0 && (
+          <dl class="facts">
+            {facts.map((f) => (
+              <div class="fact">
+                <dt>{f.label}</dt>
+                <dd>{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </div>
+    </section>
+
+    <FaultLine from="var(--stone)" to="var(--paper)" />
+
+    <section class="overview" style="background: var(--paper);">
+      <div class="container overview-inner">
+        <p class="eyebrow">Overview</p>
+        <div class="overview-body">
+          {event.summary && <p class="lede">{event.summary}</p>}
+          {bodyHtml && <div class="body-md" set:html={bodyHtml} />}
+        </div>
+      </div>
+    </section>
+
+    {event.sections && event.sections.length > 0 && (
+      <section class="sections-band">
+        <div class="container">
+          <div class="sections-grid">
+            {event.sections.map((sec) => (
+              <article class="card sec-card">
+                {typeof sec.eyebrow === "string" && <p class="eyebrow">{sec.eyebrow}</p>}
+                {typeof sec.title === "string" && <h2>{sec.title}</h2>}
+                {typeof sec.text === "string" && <p>{sec.text}</p>}
+                {Array.isArray(sec.paragraphs) &&
+                  sec.paragraphs.map((p) => (typeof p === "string" ? <p>{p}</p> : null))}
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+
+    {((event.aims && event.aims.length > 0) || event.vision) && (
+      <>
+        <FaultLine from="var(--paper)" to="var(--slate)" />
+        <section class="closing dark">
+          <div class="container">
+            {event.aims && event.aims.length > 0 && (
+              <ul class="aims">
+                {event.aims.map((a) => <li>{a}</li>)}
+              </ul>
+            )}
+            {event.vision && <p class="vision-text">{event.vision}</p>}
+            <div class="vision-links">
+              <a href="/events/past" class="btn btn-ghost">&larr; All past events</a>
+            </div>
+          </div>
+        </section>
+      </>
+    )}
+  </Layout>
+) : (
+  <Layout title="Past event not found" description="The requested past event could not be found.">
+    <section class="intro">
+      <div class="container">
+        <p class="eyebrow">404 — Off the Map</p>
+        <h1>Past event not found.</h1>
+        <p class="subtitle">This past event write-up is not published yet.</p>
+        <a href="/events/past" class="btn btn-primary">Back to Past Events</a>
+      </div>
+    </section>
+  </Layout>
+)}
+
+<style>
+  .intro { padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(3rem, 7vw, 5rem); }
+  .crumbs ol {
+    list-style: none;
+    margin: 0 0 2rem;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+  }
+  .crumbs li + li::before { content: "/"; margin-right: 0.5rem; opacity: 0.5; }
+  .crumbs a { text-decoration: none; }
+  .crumbs [aria-current] { color: var(--rust); }
+
+  .subtitle {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: var(--step-1);
+    color: var(--ink-soft);
+    margin-bottom: 2rem;
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1px;
+    margin: 0;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .fact { background: var(--stone); padding: 1.1rem 1.25rem; }
+  .fact dt {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--rust);
+    margin-bottom: 0.35rem;
+  }
+  .fact dd { margin: 0; font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; }
+
+  .overview { padding-block: clamp(3rem, 7vw, 5rem); }
+  .overview-inner {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+  .lede { font-family: var(--font-display); font-size: var(--step-2); line-height: 1.25; }
+  .body-md :global(p) { max-width: 68ch; color: var(--ink-soft); }
+
+  .sections-band { padding-block: clamp(2.5rem, 6vw, 4rem); }
+  .sections-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; }
+
+  .closing { padding-block: clamp(3rem, 7vw, 5rem); text-align: center; }
+  .aims { list-style: none; max-width: 60ch; margin: 0 auto 2rem; padding: 0; text-align: left; }
+  .aims li { padding: 0.75rem 0; border-top: 1px solid var(--line-dark); color: var(--on-dark); }
+  .vision-text {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    max-width: 38ch;
+    margin: 0 auto 1.75rem;
+    color: var(--stone);
+  }
+
+  @media (max-width: 820px) {
+    .overview-inner { grid-template-columns: 1fr; gap: 0.5rem; }
+  }
+</style>
