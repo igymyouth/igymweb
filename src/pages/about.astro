@@ -1,17 +1,24 @@
 ---
+export const prerender = true;
 import Layout from "../layouts/Layout.astro";
 import { Image } from "astro:assets";
 import FaultLine from "../components/FaultLine.astro";
 import img8 from "../media/img8.jpeg"
 import img99 from "../media/image 99.png"
+import { fetchGeoHivePage } from "../lib/geohive";
+
+const cmsAbout = await fetchGeoHivePage("about");
 ---
-<Layout title="About us" description="IGYM's mission, values, and structure — a student-led movement launched by IGEO to advance Earth science education worldwide.">
+<Layout
+  title={cmsAbout?.seo_title || "About us"}
+  description={cmsAbout?.seo_description || "IGYM's mission, values, and structure — a student-led movement launched by IGEO to advance Earth science education worldwide."}
+>
   <section class="intro">
     <div class="container intro-inner">
-      <p class="eyebrow">About IGYM</p>
-      <h1>Grounded in Science and Driven by Youth.</h1>
+      <p class="eyebrow">{cmsAbout?.eyebrow || "About IGYM"}</p>
+      <h1>{cmsAbout?.title || "Grounded in Science and Driven by Youth."}</h1>
       <p class="lede" style="text-align: justify;">
-       The International Geoscience Education Organisation (IGEO), the global organization that hosts the International Earth Science Olympiad (IESO), also leads several flagship initiatives aimed at strengthening Earth Science education worldwide. One of its key initiatives is the International Geoscience Youth Movement (I-GYM), a global program that inspires and empowers young geoscience enthusiasts through inquiry-based, experiential learning. By promoting hands-on scientific exploration, collaboration, and innovation, I-GYM nurtures the next generation of Earth Scientists and Environmental Leaders across the world.
+       {cmsAbout?.summary || "The International Geoscience Education Organisation (IGEO), the global organization that hosts the International Earth Science Olympiad (IESO), also leads several flagship initiatives aimed at strengthening Earth Science education worldwide. One of its key initiatives is the International Geoscience Youth Movement (I-GYM), a global program that inspires and empowers young geoscience enthusiasts through inquiry-based, experiential learning. By promoting hands-on scientific exploration, collaboration, and innovation, I-GYM nurtures the next generation of Earth Scientists and Environmental Leaders across the world."}
       </p>
     </div>
   </section>

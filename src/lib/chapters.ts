@@ -1,34 +1,21 @@
-import { collection, getDocs } from "firebase/firestore";
-import { db } from "./firebase.js";
-import { fetchCollectionWithServiceAccount } from "./firestore-rest.js";
-import { memberDetails } from "../data/member-details.js";
+import {
+  fetchGeoHiveChaptersBundle,
+  resolveGeoHiveUrl,
+  type GeoHiveChapter,
+} from "./geohive";
 
 export interface ChapterMember {
+  id?: string;
+  slug?: string | null;
   name: string;
   role?: string;
   institution?: string;
   bio?: string;
   photo?: string;
+  isLead?: boolean;
 }
 
 export type MemberExtra = Omit<ChapterMember, "name">;
-
-export interface ChapterCustomLink {
-  label: string;
-  href: string;
-  primary?: boolean;
-  download?: string;
-  external?: boolean;
-}
-
-export interface ChapterCustomContent {
-  eyebrow: string;
-  title: string;
-  description?: string;
-  embedUrl?: string;
-  embedTitle?: string;
-  links?: ChapterCustomLink[];
-}
 
 export interface Chapter {
   id: string;
@@ -38,41 +25,27 @@ export interface Chapter {
   lat: number | null;
   lng: number | null;
   members: ChapterMember[];
-  custom?: ChapterCustomContent;
+  customHtml?: string;
 }
 
 const REGIONAL_INDICATOR_START = 0x1f1e6;
 const REGIONAL_INDICATOR_END = 0x1f1ff;
 
-/** Country-specific custom sections keyed by lowercase ISO 3166-1 alpha-2 code. */
-const CHAPTER_CUSTOM_CONTENT: Record<string, ChapterCustomContent> = {
-  ca: {
-    eyebrow: "Chapter showcase",
-    title: "Geological Sites of Canada",
-    description:
-      "An interactive atlas built by the I-GYM Canadian Chapter featuring 73 fossil sites, rock and mineral localities, landforms, and museums across all 13 provinces and territories.",
-    embedUrl: "/ca/geological-sites-of-canada.html",
-    embedTitle: "Geological Sites of Canada — I-GYM Canadian Chapter",
-    links: [
-      {
-        label: "Open full-screen",
-        href: "/ca/geological-sites-of-canada.html",
-        primary: true,
-        external: true,
-      },
-      {
-        label: "Download CSV",
-        href: "/ca/geological-sites-of-canada.csv",
-        download: "geological-sites-of-canada.csv",
-      },
-      {
-        label: "Photo credits",
-        href: "/ca/photo-credits.txt",
-        external: true,
-      },
-    ],
-  },
-};
+const CANADA_SHOWCASE_FALLBACK_HTML = `<div class="custom-header">
+  <div>
+    <p class="eyebrow">Chapter showcase</p>
+    <h2>Geological Sites of Canada</h2>
+    <p class="custom-copy">An interactive atlas built by the I-GYM Canadian Chapter featuring 73 fossil sites, rock and mineral localities, landforms, and museums across all 13 provinces and territories.</p>
+  </div>
+  <div class="custom-actions">
+    <a href="/ca/geological-sites-of-canada.html" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Open full-screen <span aria-hidden="true">&#8599;</span></a>
+    <a href="/ca/geological-sites-of-canada.csv" download="geological-sites-of-canada.csv" class="btn btn-ghost">Download CSV</a>
+    <a href="/ca/photo-credits.txt" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Photo credits <span aria-hidden="true">&#8599;</span></a>
+  </div>
+</div>
+<div class="card custom-shell">
+  <iframe src="/ca/geological-sites-of-canada.html" title="Geological Sites of Canada — I-GYM Canadian Chapter" class="custom-frame" loading="lazy"></iframe>
+</div>`;
 
 const CANADA_FALLBACK: Chapter = {
   id: "canada",
@@ -82,6 +55,7 @@ const CANADA_FALLBACK: Chapter = {
   lat: 56.1304,
   lng: -106.3468,
   members: [],
+  customHtml: CANADA_SHOWCASE_FALLBACK_HTML,
 };
 
 /** Convert a two-character regional indicator flag emoji to a lowercase ISO 3166-1 alpha-2 code. */
@@ -122,13 +96,12 @@ export function initials(name: string): string {
     .toUpperCase();
 }
 
-/** Merge optional member profile extras from src/data/member-details.js onto chapter members. */
-export function enrichChapterMembers(chapterName: string, members: ChapterMember[]): ChapterMember[] {
-  const chapterExtras = memberDetails[chapterName] ?? {};
-  return members.map((m) => ({ ...m, ...(chapterExtras[m.name] ?? {}) }));
+/** Return chapter members as provided by GeoHive (kept as compatibility helper). */
+export function enrichChapterMembers(_chapterName: string, members: ChapterMember[]): ChapterMember[] {
+  return members;
 }
 
-function normalizeMember(entry: unknown): ChapterMember | null {
+function normalizeFirestoreMember(entry: unknown): ChapterMember | null {
   if (typeof entry === "string" && entry.trim()) {
     return { name: entry.trim() };
   }
@@ -139,7 +112,35 @@ function normalizeMember(entry: unknown): ChapterMember | null {
   return null;
 }
 
-function toChapter(id: string, data: Record<string, unknown>): Chapter {
+function fromGeoHiveChapter(c: GeoHiveChapter, runtimeEnv?: Record<string, unknown>): Chapter {
+  const code =
+    typeof c.code === "string" && /^[a-z]{2}$/i.test(c.code.trim())
+      ? c.code.trim().toLowerCase()
+      : flagToIsoCode(c.flag);
+  const customHtml = (c.custom_html || "").trim() || (code === "ca" ? CANADA_SHOWCASE_FALLBACK_HTML : undefined);
+
+  return {
+    id: code || c.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+    name: c.name,
+    flag: c.flag || "",
+    code,
+    lat: typeof c.lat === "number" ? c.lat : null,
+    lng: typeof c.lng === "number" ? c.lng : null,
+    members: (c.memberList || []).map((m) => ({
+      id: m.id,
+      slug: m.slug ?? null,
+      name: m.name,
+      role: m.role || undefined,
+      institution: m.institution || undefined,
+      bio: m.bio || undefined,
+      photo: m.photoUrl ? resolveGeoHiveUrl(m.photoUrl, runtimeEnv) : undefined,
+      isLead: Boolean(m.isLead),
+    })),
+    customHtml,
+  };
+}
+
+function fromFirestoreChapter(id: string, data: Record<string, unknown>): Chapter {
   const flag = typeof data.flag === "string" ? data.flag : "";
   const explicitCode =
     typeof data.code === "string" && /^[a-z]{2}$/i.test(data.code.trim())
@@ -156,35 +157,41 @@ function toChapter(id: string, data: Record<string, unknown>): Chapter {
     lat: typeof data.lat === "number" ? data.lat : null,
     lng: typeof data.lng === "number" ? data.lng : null,
     members: rawMembers
-      .map(normalizeMember)
+      .map(normalizeFirestoreMember)
       .filter((m): m is ChapterMember => m !== null),
-    custom: code ? CHAPTER_CUSTOM_CONTENT[code] : undefined,
+    customHtml: code === "ca" ? CANADA_SHOWCASE_FALLBACK_HTML : undefined,
   };
 }
 
 /**
- * Fetch all I-GYM chapters from Firestore with normalized ISO codes, member lists, and custom chapter sections.
- * Uses Service Account credentials in CI when FIREBASE_SERVICE_ACCOUNT or GOOGLE_APPLICATION_CREDENTIALS is set.
+ * Fetch all I-GYM chapters from GeoHive's edge-cached /api/public/chapters feed.
+ * Falls back to Firestore Service Account during offline/local static builds if configured.
  */
-export async function getChapters(): Promise<Chapter[]> {
-  const saInput =
-    process.env.FIREBASE_SERVICE_ACCOUNT?.trim() ||
-    process.env.GOOGLE_APPLICATION_CREDENTIALS?.trim();
+export async function getChapters(runtimeEnv?: Record<string, unknown>): Promise<Chapter[]> {
+  const bundle = await fetchGeoHiveChaptersBundle(runtimeEnv);
+  let chapters: Chapter[] = [];
 
-  const rawDocs = saInput
-    ? await fetchCollectionWithServiceAccount(saInput, "Chapters")
-    : (await getDocs(collection(db, "Chapters"))).docs.map((doc) => ({
-        id: doc.id,
-        data: doc.data() as Record<string, unknown>,
-      }));
-
-  const chapters: Chapter[] = rawDocs.map((doc) => toChapter(doc.id, doc.data));
+  if (bundle && bundle.chapters.length > 0) {
+    chapters = bundle.chapters.map((c) => fromGeoHiveChapter(c, runtimeEnv));
+  } else {
+    const saInput =
+      typeof process !== "undefined"
+        ? process.env?.FIREBASE_SERVICE_ACCOUNT?.trim() ||
+          process.env?.GOOGLE_APPLICATION_CREDENTIALS?.trim()
+        : undefined;
+    if (saInput) {
+      try {
+        const { fetchCollectionWithServiceAccount } = await import("./firestore-rest.js");
+        const rawDocs = await fetchCollectionWithServiceAccount(saInput, "Chapters");
+        chapters = rawDocs.map((doc) => fromFirestoreChapter(doc.id, doc.data));
+      } catch {
+        // Fall through to CANADA_FALLBACK
+      }
+    }
+  }
 
   if (!chapters.some((c) => c.code === "ca")) {
-    chapters.push({
-      ...CANADA_FALLBACK,
-      custom: CHAPTER_CUSTOM_CONTENT.ca,
-    });
+    chapters.push({ ...CANADA_FALLBACK });
   }
 
   return chapters.sort((a, b) => a.name.localeCompare(b.name));

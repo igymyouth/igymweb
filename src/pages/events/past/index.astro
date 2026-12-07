@@ -1,7 +1,34 @@
 ---
+export const prerender = false;
 import Layout from "../../../layouts/Layout.astro";
 import FaultLine from "../../../components/FaultLine.astro";
-import { past } from "../../../data/events.js";
+import { getRuntimeEnv } from "../../../lib/cf-env";
+import { fetchGeoHiveChaptersBundle } from "../../../lib/geohive";
+
+const runtimeEnv = await getRuntimeEnv();
+const bundle = await fetchGeoHiveChaptersBundle(runtimeEnv);
+const remotePast = bundle?.pastEvents ?? [];
+
+Astro.response.headers.set(
+  "Cache-Control",
+  "public, max-age=60, s-maxage=300, stale-while-revalidate=600",
+);
+
+const pastList: Array<{ date: string; title: string; location: string; href?: string }> = remotePast.map((p) => ({
+  date: p.dates_label || p.year_label || "Past Event",
+  title: p.title,
+  location: p.location || p.venue || "International",
+  href: `/events/past/${p.slug}`,
+}));
+
+if (!remotePast.some((p) => p.slug === "igym-2025")) {
+  pastList.push({
+    date: "July 2025",
+    title: "I-GYM'25",
+    location: "Bangalore, India",
+    href: "/events/past/igym-2025",
+  });
+}
 ---
 <Layout title="Past Events" description="A look back at past I-GYM programs and gatherings.">
   <section class="intro">
@@ -20,7 +47,7 @@ import { past } from "../../../data/events.js";
     <div class="container">
       <p class="eyebrow">Past highlights</p>
       <ul class="past-list">
-        {past.map((e) => (
+        {pastList.map((e) => (
           <li>
             <span class="past-date">{e.date}</span>
             <span class="past-title">
@@ -61,7 +88,7 @@ import { past } from "../../../data/events.js";
   }
   .past-list li {
     display: grid;
-    grid-template-columns: 120px 1fr auto 7.5rem;
+    grid-template-columns: 140px 1fr auto 7.5rem;
     gap: 1.5rem;
     align-items: baseline;
     padding-block: 1.25rem;

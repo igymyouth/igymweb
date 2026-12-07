@@ -1,9 +1,39 @@
 ---
+export const prerender = false;
 import Layout from "../../layouts/Layout.astro";
 import FaultLine from "../../components/FaultLine.astro";
-import { outreach } from "../../data/events.js";
+import { getRuntimeEnv } from "../../lib/cf-env";
+import {
+  fetchGeoHiveChaptersBundle,
+  renderSafeMarkdown,
+  resolveGeoHiveUrl,
+  type GeoHiveOutreachImage,
+} from "../../lib/geohive";
+
+const runtimeEnv = await getRuntimeEnv();
+const bundle = await fetchGeoHiveChaptersBundle(runtimeEnv);
+const outreach = bundle?.outreach ?? [];
+
+Astro.response.headers.set(
+  "Cache-Control",
+  "public, max-age=60, s-maxage=300, stale-while-revalidate=600",
+);
+
+function isRichStory(o: (typeof outreach)[number]): boolean {
+  return Boolean(
+    o.lede ||
+      o.body_md ||
+      (o.images && o.images.length > 0) ||
+      (o.facts && o.facts.length > 0) ||
+      (o.steps && o.steps.length > 0),
+  );
+}
+
+function imgsByLayout(images: GeoHiveOutreachImage[] | undefined, layout: GeoHiveOutreachImage["layout"]) {
+  return (images ?? []).filter((i) => i.layout === layout);
+}
 ---
-<Layout title="Outreach" description="I-GYM outreach: programs hosted by our Youth Leaders.">
+<Layout title="Outreach" description="I-GYM outreach initiatives: Earth Science education programs led by our Youth Leaders in their communities.">
   <section class="intro">
     <div class="container">
       <p class="eyebrow">Outreach</p>
@@ -18,20 +48,176 @@ import { outreach } from "../../data/events.js";
 
   <section class="outreach" style="background: var(--paper);">
     <div class="container">
-      <p class="eyebrow">Outreach activities</p>
+      <p class="eyebrow">Outreach initiatives</p>
       {outreach.length > 0 ? (
-        <ul class="event-list">
-          {outreach.map((e) => (
-            <li class="event-row">
-              <div class="event-date">{e.date}</div>
-              <div class="event-body">
-                <h3>{e.title}</h3>
-                <p class="event-location">{e.location}</p>
-                {e.copy && <p>{e.copy}</p>}
-              </div>
-            </li>
-          ))}
-        </ul>
+        <div class="stories">
+          {outreach.map((story) => {
+            const anchor = story.slug || story.id;
+            const extUrl = resolveGeoHiveUrl(story.event_url, runtimeEnv);
+            if (!isRichStory(story)) {
+              return (
+                <article class="story story-compact" id={anchor}>
+                  <div class="event-row">
+                    <div class="event-date">
+                      {story.date_label || "Outreach"}
+                      {story.chapter_code && (
+                        <div>
+                          <a href={`/${story.chapter_code}`} class="tag" style="margin-top: 0.4rem;">
+                            {story.chapter_code.toUpperCase()}
+                          </a>
+                        </div>
+                      )}
+                    </div>
+                    <div class="event-body">
+                      <h3>{story.title}</h3>
+                      {story.summary && <p>{story.summary}</p>}
+                      {extUrl && (
+                        <a href={extUrl} target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
+                          Learn more <span aria-hidden="true">&#8599;</span>
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              );
+            }
+
+            const lead = imgsByLayout(story.images, "lead");
+            const tall = imgsByLayout(story.images, "tall");
+            const wide = imgsByLayout(story.images, "wide");
+            const more = imgsByLayout(story.images, "more");
+            const bodyHtml = story.body_md ? renderSafeMarkdown(story.body_md) : "";
+            const totalPhotos = lead.length + tall.length + wide.length + more.length;
+
+            return (
+              <article class="story" id={anchor}>
+                <header class="story-head">
+                  {(story.kicker || story.date_label) && (
+                    <p class="story-kicker">
+                      {story.kicker || story.date_label}
+                      {story.chapter_code && (
+                        <>
+                          {" · "}
+                          <a href={`/${story.chapter_code}`}>{story.chapter_code.toUpperCase()} Chapter</a>
+                        </>
+                      )}
+                    </p>
+                  )}
+                  <h2>{story.title}</h2>
+                  {(story.byline_text || story.byline_name) && (
+                    <p class="story-byline">
+                      {story.byline_text}{" "}
+                      {story.byline_name && <strong>{story.byline_name}</strong>}
+                    </p>
+                  )}
+                </header>
+
+                {lead.map((img) => {
+                  const src = resolveGeoHiveUrl(img.url, runtimeEnv);
+                  return src ? (
+                    <figure class="story-lead">
+                      <img src={src} alt={img.alt || story.title} loading="lazy" />
+                      {img.caption && <figcaption>{img.caption}</figcaption>}
+                    </figure>
+                  ) : null;
+                })}
+
+                <div class:list={["story-body", !(story.facts && story.facts.length > 0) && "story-body--single"]}>
+                  <div class="story-text">
+                    {story.lede && <p class="lede">{story.lede}</p>}
+                    {!story.lede && story.summary && <p class="lede">{story.summary}</p>}
+                    {bodyHtml && <div class="story-md" set:html={bodyHtml} />}
+                  </div>
+                  {story.facts && story.facts.length > 0 && (
+                    <dl class="story-facts">
+                      {story.facts.map((f) => (
+                        <div><dt>{f.label}</dt><dd>{f.value}</dd></div>
+                      ))}
+                    </dl>
+                  )}
+                </div>
+
+                {story.steps && story.steps.length > 0 && (
+                  <ol class="steps" aria-label="Learning approach">
+                    {story.steps.map((st, i) => (
+                      <li>
+                        <span class="step-num">{String(i + 1).padStart(2, "0")}</span>
+                        <h3>{st.title}</h3>
+                        <p>{st.text}</p>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+
+                {totalPhotos > 0 && (
+                  <div class="galleries">
+                    {tall.length > 0 && (
+                      <div class="gallery gallery-tall">
+                        {tall.map((img) => {
+                          const src = resolveGeoHiveUrl(img.url, runtimeEnv);
+                          return src ? (
+                            <figure>
+                              <img src={src} alt={img.alt || story.title} loading="lazy" />
+                              {img.caption && <figcaption>{img.caption}</figcaption>}
+                            </figure>
+                          ) : null;
+                        })}
+                      </div>
+                    )}
+                    {wide.length > 0 && (
+                      <div class="gallery gallery-wide">
+                        {wide.map((img) => {
+                          const src = resolveGeoHiveUrl(img.url, runtimeEnv);
+                          return src ? (
+                            <figure>
+                              <img src={src} alt={img.alt || story.title} loading="lazy" />
+                              {img.caption && <figcaption>{img.caption}</figcaption>}
+                            </figure>
+                          ) : null;
+                        })}
+                      </div>
+                    )}
+                    {more.length > 0 && (
+                      <details class="more-photos">
+                        <summary>View all photos <span>({totalPhotos})</span></summary>
+                        <div class="gallery gallery-more">
+                          {more.map((img) => {
+                            const src = resolveGeoHiveUrl(img.url, runtimeEnv);
+                            return src ? (
+                              <figure>
+                                <img src={src} alt={img.alt || story.title} loading="lazy" />
+                                {img.caption && <figcaption>{img.caption}</figcaption>}
+                              </figure>
+                            ) : null;
+                          })}
+                        </div>
+                      </details>
+                    )}
+                  </div>
+                )}
+
+                {story.acknowledgements && story.acknowledgements.length > 0 && (
+                  <section class="acks" aria-labelledby={`${anchor}-acks`}>
+                    <h3 id={`${anchor}-acks`}>Acknowledgements</h3>
+                    <div class="acks-body">
+                      {story.acknowledgements.map((t) => <p>{t}</p>)}
+                    </div>
+                  </section>
+                )}
+
+                {story.afterword && <div class="story-afterword"><p>{story.afterword}</p></div>}
+                {story.closing && <blockquote class="story-closing">{story.closing}</blockquote>}
+                {extUrl && (
+                  <div style="margin-top: 1.5rem;">
+                    <a href={extUrl} target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
+                      View event link <span aria-hidden="true">&#8599;</span>
+                    </a>
+                  </div>
+                )}
+              </article>
+            );
+          })}
+        </div>
       ) : (
         <div class="empty-state">
           <h3>Outreach stories coming soon.</h3>
@@ -58,37 +244,156 @@ import { outreach } from "../../data/events.js";
 <style>
   .intro { padding-block: clamp(3rem, 7vw, 5rem); }
   .intro .lede { font-size: var(--step-1); max-width: 58ch; }
-
   .outreach { padding-block: clamp(3rem, 7vw, 5rem); }
 
-  .event-list {
-    list-style: none;
-    margin: 1rem 0 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-  }
+  .stories { display: flex; flex-direction: column; gap: clamp(4rem, 9vw, 6rem); margin-top: 1rem; }
+  .story + .story { padding-top: clamp(3rem, 7vw, 5rem); border-top: 1px solid var(--line); }
+
   .event-row {
     display: grid;
-    grid-template-columns: 140px 1fr;
+    grid-template-columns: 160px 1fr;
     gap: 1.75rem;
     align-items: start;
-    padding-block: 1.75rem;
-    border-top: 1px solid var(--line);
   }
-  .event-row:last-child { border-bottom: 1px solid var(--line); }
-  .event-date {
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-    color: var(--rust);
-    padding-top: 0.3rem;
-  }
-  .event-body h3 { margin: 0; font-size: var(--step-1); }
-  .event-location {
+  .event-date { font-family: var(--font-mono); font-size: 0.85rem; color: var(--rust); padding-top: 0.3rem; }
+  .event-body h3 { margin: 0 0 0.5rem; font-size: var(--step-1); }
+
+  .story-head { max-width: 46rem; margin-bottom: clamp(1.75rem, 4vw, 2.5rem); }
+  .story-kicker {
     font-family: var(--font-mono);
     font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--rust);
+    margin: 0 0 0.75rem;
+  }
+  .story-head h2 { margin: 0 0 0.85rem; max-width: 22ch; }
+  .story-byline { margin: 0; color: var(--ink-soft); font-size: var(--step-0); }
+  .story-byline strong { color: var(--ink); font-weight: 600; }
+
+  figure { margin: 0; }
+  figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    border-radius: var(--radius);
+    background: var(--stone);
+  }
+  figcaption { margin-top: 0.6rem; font-size: 0.85rem; color: var(--ink-soft); line-height: 1.45; }
+  .story-lead img { aspect-ratio: 16 / 9; object-position: center 45%; }
+
+  .story-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: start;
+    margin-block: clamp(2.25rem, 5vw, 3.25rem);
+  }
+  .story-body--single { grid-template-columns: 1fr; }
+  .story-text .lede { font-size: var(--step-1); line-height: 1.5; color: var(--ink); }
+  .story-text p, .story-md :global(p) { color: var(--ink-soft); max-width: 62ch; }
+
+  .story-facts {
+    margin: 0;
+    border-top: 3px solid var(--rust);
+    background: var(--stone);
+    padding: 0.25rem 1.5rem;
+  }
+  .story-facts div { padding-block: 1rem; border-bottom: 1px solid var(--line); }
+  .story-facts div:last-child { border-bottom: 0; }
+  .story-facts dt {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--ink-soft);
-    margin: 0.35rem 0 0.6rem;
+    margin-bottom: 0.3rem;
+  }
+  .story-facts dd { margin: 0; color: var(--ink); font-weight: 500; }
+
+  .gallery { display: grid; gap: clamp(1rem, 2.5vw, 1.5rem); }
+  .galleries { display: flex; flex-direction: column; gap: clamp(1.75rem, 3.5vw, 2.5rem); }
+  .gallery-tall { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .gallery-tall img { aspect-ratio: 3 / 4; }
+  .gallery-wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gallery-wide img { aspect-ratio: 16 / 10; }
+  .gallery-more { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 1.5rem; }
+  .gallery-more img { aspect-ratio: 2 / 1; }
+
+  .more-photos summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    list-style: none;
+    padding: 0.7rem 1.2rem;
+    border: 1px solid var(--ink);
+    border-radius: var(--radius);
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--ink);
+  }
+  .more-photos summary::-webkit-details-marker { display: none; }
+  .more-photos summary::after { content: "+"; font-family: var(--font-mono); margin-left: 0.25rem; }
+  .more-photos[open] summary::after { content: "−"; }
+  .more-photos summary span { font-weight: 400; color: var(--ink-soft); }
+
+  .steps {
+    list-style: none;
+    margin: 0 0 clamp(2.5rem, 6vw, 3.5rem);
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .steps li { padding: 1.5rem 1.5rem 1.5rem 0; }
+  .steps li + li { padding-left: 1.5rem; border-left: 1px solid var(--line); }
+  .step-num { font-family: var(--font-mono); font-size: 0.8rem; color: var(--rust); }
+  .steps h3 { margin: 0.4rem 0 0.4rem; font-size: var(--step-1); }
+  .steps p { margin: 0; color: var(--ink-soft); font-size: 0.95rem; }
+
+  .acks {
+    margin-top: clamp(2.5rem, 6vw, 3.5rem);
+    padding-top: clamp(2rem, 5vw, 2.75rem);
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr);
+    gap: clamp(1rem, 4vw, 3rem);
+  }
+  .acks h3 {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--rust);
+  }
+  .acks-body p { color: var(--ink-soft); max-width: 70ch; }
+  .story-afterword {
+    margin: clamp(2.5rem, 6vw, 3.5rem) 0 0;
+    padding: clamp(2.5rem, 6vw, 4rem) clamp(1.25rem, 5vw, 4rem);
+    background: var(--slate);
+    border-radius: var(--radius);
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1.3;
+    color: var(--stone);
+  }
+  .story-afterword p { max-width: 44ch; margin: 0 auto; color: var(--stone); }
+  .story-closing {
+    margin: clamp(2.5rem, 6vw, 3.5rem) auto 0;
+    padding-top: clamp(2rem, 5vw, 2.75rem);
+    border-top: 1px solid var(--line);
+    max-width: 40ch;
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1.3;
+    color: var(--ink);
   }
 
   .empty-state {
@@ -111,6 +416,9 @@ import { outreach } from "../../data/events.js";
   .next-inner h2 { font-size: var(--step-2); margin: 0; max-width: 28ch; }
 
   @media (max-width: 780px) {
-    .event-row { grid-template-columns: 1fr; gap: 0.5rem; }
+    .event-row, .story-body, .gallery-tall, .gallery-wide, .steps, .acks { grid-template-columns: 1fr; }
+    .gallery-more { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .steps li, .steps li + li { padding: 1.25rem 0; border-left: 0; }
+    .steps li + li { border-top: 1px solid var(--line); }
   }
 </style>
