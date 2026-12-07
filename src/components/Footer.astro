@@ -55,7 +55,11 @@ const year = new Date().getFullYear();
   </div>
 
   <div class="container footer-bottom">
-    <p>&copy; {year} International Geoscience Youth Movement.<br />Built by young earth scientists, for young earth scientists.</p>
+    <p>
+      &copy; {year} International Geoscience Youth Movement. Built by young earth scientists, for young earth scientists.<br />
+      Code licensed under <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">GPLv3</a>;
+      content &amp; media under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>.
+    </p>
   </div>
 </footer>
 
@@ -145,6 +149,16 @@ const year = new Date().getFullYear();
     color: rgba(248, 236, 214, 0.55);
     margin: 0;
     max-width: none;
+  }
+
+  .footer-bottom a {
+    color: rgba(248, 236, 214, 0.78);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .footer-bottom a:hover {
+    color: var(--ochre);
   }
 
   @media (max-width: 780px) {
