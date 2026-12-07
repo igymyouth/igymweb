@@ -6,6 +6,10 @@ on:
       - master
   pull_request:
 
+permissions:
+  contents: read
+  pull-requests: write
+
 jobs:
   verify_and_deploy:
     runs-on: ubuntu-latest
@@ -26,6 +30,25 @@ jobs:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_IGYMWEB }}
           PUBLIC_FIREBASE_APP_CHECK_SITE_KEY: ${{ vars.PUBLIC_FIREBASE_APP_CHECK_SITE_KEY }}
       - run: npm test
+
+      - name: Deploy PR Preview to Cloudflare Workers
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && env.HAS_CF_TOKEN == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          npx wrangler versions upload --preview-alias "pr-${PR_NUMBER}" 2>&1 | tee /tmp/wrangler-preview.log
+          PREVIEW_URL=$(grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev' /tmp/wrangler-preview.log | grep -E "pr-${PR_NUMBER}-" | tail -n1 || true)
+          if [ -z "$PREVIEW_URL" ]; then
+            PREVIEW_URL=$(grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev' /tmp/wrangler-preview.log | tail -n1 || true)
+          fi
+          if [ -n "$PREVIEW_URL" ]; then
+            echo "### Cloudflare Workers PR Preview" >> "$GITHUB_STEP_SUMMARY"
+            echo "- Preview URL: $PREVIEW_URL" >> "$GITHUB_STEP_SUMMARY"
+            gh pr comment "$PR_NUMBER" --repo "${{ github.repository }}" --body "Cloudflare Workers preview for commit \`${{ github.event.pull_request.head.sha }}\`: $PREVIEW_URL"
+          fi
 
       - name: Deploy to Cloudflare Workers
         if: github.event_name == 'push' && github.ref == 'refs/heads/master' && env.HAS_CF_TOKEN == 'true'
