@@ -18,27 +18,51 @@ const CSP_POLICY = [
   "form-action 'self'",
 ].join("; ");
 
+function getWorkersDefaultCache(): Cache | undefined {
+  if (typeof caches === "undefined") return undefined;
+  return (caches as unknown as { default?: Cache }).default;
+}
+
 export const onRequest = defineMiddleware(async (context, next) => {
   const { request, url } = context;
   const runtimeEnv = await getRuntimeEnv();
+  const isGetOrHead = request.method === "GET" || request.method === "HEAD";
+  const cleanPath = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, "") : url.pathname;
+  const isStaticAsset = /\.[a-z0-9]{2,8}$/i.test(cleanPath);
 
-  if (request.method === "GET" || request.method === "HEAD") {
-    const cleanPath = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, "") : url.pathname;
-    // Skip redirect fetch for static assets with extensions
-    if (!/\.[a-z0-9]{2,8}$/i.test(cleanPath)) {
-      const cfg = await fetchGeoHiveConfig(runtimeEnv);
-      const target = cfg.redirects[cleanPath] ?? cfg.redirects[url.pathname];
-      if (typeof target === "string" && target.startsWith("/")) {
-        const dest = new URL(target, url.origin);
-        dest.search = url.search;
-        return new Response(null, {
-          status: 301,
-          headers: {
-            Location: dest.pathname + dest.search,
-            "Cache-Control": "public, max-age=60, s-maxage=300",
-          },
+  if (isGetOrHead && !isStaticAsset) {
+    const cfg = await fetchGeoHiveConfig(runtimeEnv);
+    const target = cfg.redirects[cleanPath] ?? cfg.redirects[url.pathname];
+    if (typeof target === "string" && target.startsWith("/")) {
+      const dest = new URL(target, url.origin);
+      dest.search = url.search;
+      return new Response(null, {
+        status: 301,
+        headers: {
+          Location: dest.pathname + dest.search,
+          "Cache-Control": "public, max-age=60, s-maxage=300",
+        },
+      });
+    }
+  }
+
+  const cache = request.method === "GET" && !isStaticAsset ? getWorkersDefaultCache() : undefined;
+  const cacheKey = cache ? new Request(`${url.origin}${url.pathname}${url.search}`, { method: "GET" }) : null;
+
+  if (cache && cacheKey) {
+    try {
+      const cached = await cache.match(cacheKey);
+      if (cached) {
+        const hitHeaders = new Headers(cached.headers);
+        hitHeaders.set("X-Edge-Cache", "HIT");
+        return new Response(cached.body, {
+          status: cached.status,
+          statusText: cached.statusText,
+          headers: hitHeaders,
         });
       }
+    } catch {
+      // Ignore cache lookup errors in local/non-CF environments
     }
   }
 
@@ -58,6 +82,27 @@ export const onRequest = defineMiddleware(async (context, next) => {
     if (!headers.has("Cache-Control")) {
       headers.set("Cache-Control", "no-cache");
     }
+  }
+
+  const cacheControl = headers.get("cache-control") || "";
+  const isCacheableSsr =
+    Boolean(cache && cacheKey) &&
+    response.status === 200 &&
+    cacheControl.includes("s-maxage=");
+
+  if (isCacheableSsr && cache && cacheKey) {
+    headers.set("X-Edge-Cache", "MISS");
+    const finalResponse = new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
+    try {
+      await cache.put(cacheKey, finalResponse.clone());
+    } catch {
+      // Ignore cache write errors in local/non-CF environments
+    }
+    return finalResponse;
   }
 
   return new Response(response.body, {
