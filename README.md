@@ -78,6 +78,8 @@ Website for the **International Geoscience Youth Movement (I-GYM)**, built with 
 │   └── styles/
 │       └── global.css                     # Design tokens, typography, view transitions, cards, tags, buttons
 ├── astro.config.mjs                       # @astrojs/cloudflare Hybrid SSR config & /mentors -> /i-gym-committee redirect
+├── AGENTS.md                              # Agent execution standards (docs sync, legal notices & mandatory turn commits)
+├── TODO.md                                # SSR-native & GeoHive-native refactor roadmap
 ├── wrangler.jsonc                         # Cloudflare Worker config (ASSETS, GEOHIVE_API_BASE)
 ├── firebase.json                          # Firestore rules deployment config (hosting retired)
 ├── firestore.rules                        # Firestore security & schema rules for Chapters and Applications
@@ -134,6 +136,7 @@ npm run preview     # Runs local Wrangler dev server
 - **Automatic CI/CD (`.github/workflows/ci.yml` & `geohive-deploy.yml`):**
   - Same-repo pull requests run verification + upload an isolated Worker preview (`wrangler versions upload --preview-alias pr-<N>`) and comment the preview URL on the PR.
   - Pushes to `master` (and GeoHive-triggered `geohive-deploy.yml` runs) verify, build, test, and deploy to Cloudflare Workers (`igymweb` → `https://i-gymyouth.org`).
+- **Execution & Documentation Standards ([AGENTS.md](./AGENTS.md), [TODO.md](./TODO.md)):** Every work turn must update `TODO.md`, `README.md` (if structure/routes/commands change), parent `PROJECT_CONTEXT.md` & `EXPANSION_CONTEXT.md`, and `/privacy` (if data handling changes), run verification checks before code changes, and commit repository changes before finishing.
 
 ## License
 
