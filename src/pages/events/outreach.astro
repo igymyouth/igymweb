@@ -9,10 +9,17 @@ import {
   resolveGeoHiveUrl,
   type GeoHiveOutreachImage,
 } from "../../lib/geohive";
+import { localOutreach } from "../../data/outreach-local";
 
 const runtimeEnv = await getRuntimeEnv();
 const bundle = await fetchGeoHiveChaptersBundle(runtimeEnv);
-const outreach = bundle?.outreach ?? [];
+const remoteOutreach = bundle?.outreach ?? [];
+// Stories kept in the site show until GeoHive publishes one with the same slug.
+const remoteSlugs = new Set(remoteOutreach.map((o) => o.slug || o.id));
+const outreach = [
+  ...remoteOutreach,
+  ...localOutreach.filter((o) => !remoteSlugs.has(o.slug || o.id)),
+];
 
 Astro.response.headers.set(
   "Cache-Control",

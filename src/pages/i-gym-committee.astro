@@ -1,0 +1,644 @@
+---
+export const prerender = true;
+import Layout from "../layouts/Layout.astro";
+import { Image } from "astro:assets";
+import FaultLine from "../components/FaultLine.astro";
+
+import aswathaBiju from "../media/mentors/aswatha-biju.jpeg";
+import nirOrion from "../media/mentors/nir-orion.jpeg";
+import rShankar from "../media/mentors/r-shankar.jpeg";
+
+const shankarNow = [
+  "Adviser to the International Geoscience Education Organisation",
+  "Coordinator for the International Earth Science Olympiad",
+  "Advisor for Earth Science at Prayoga Institute of Education Research, Bengaluru",
+  "Member, Curricular Area Group (Science), National Council of Educational Research and Training, New Delhi",
+  "Trustee, GRAMA (an NGO)",
+];
+const shankarBefore = [
+  "National Coordinator for Earth Science Olympiad",
+  "Chair, International Earth Science Olympiad Advisory Board and Examination Board",
+  "Member, IESO Syllabus Commission",
+  "Member, IUGS Commission on Geoscience Education, Training and Technology Transfer",
+  "Foreign Secretary and Council Member, Geological Society of India",
+];
+---
+
+<Layout
+  title="I-GYM Committee"
+  description="Meet the I-GYM Committee: the coordinator and mentors who support and guide I-GYM's young geoscience community."
+>
+
+  <!-- =========================
+       HERO
+       ========================= -->
+
+  <section class="intro">
+    <div class="container intro-inner">
+
+      <p class="eyebrow">I-GYM Committee</p>
+
+      <h1>
+        Guided by Experience.<br />
+        Driven by Curiosity.
+      </h1>
+
+      <p class="lede">
+      Behind every young scientist is someone who helps them ask better questions, explore new ideas, and see possibilities beyond the classroom. Our coordinator and mentors bring together years of experience in geoscience, education, research, and scientific outreach to support the next generation of Earth scientists.
+      </p>
+
+    </div>
+  </section>
+
+  <FaultLine from="var(--stone)" to="var(--paper)" />
+
+
+  <!-- =========================
+       COORDINATOR
+       BIO LEFT — SMALL IMAGE RIGHT
+       ========================= -->
+
+  <section class="mentor mentor-reverse mentor-compact">
+    <div class="container mentor-container">
+
+      <div class="mentor-heading">
+        <p class="eyebrow">Coordinator</p>
+
+        <h2>Aswatha Biju</h2>
+
+        <p class="mentor-role">
+          Coordinator, I-GYM · Founder, Fossil Forever Club and Museum · Social Media Manager, IGEO
+        </p>
+      </div>
+
+      <div class="mentor-bio-layout">
+
+        <div class="mentor-photo">
+          <Image
+            src={aswathaBiju}
+            alt="Aswatha Biju seated at a fossil-collecting site on a shale slope, holding a fossil in her hand"
+            widths={[360, 720]}
+            sizes="(max-width: 850px) 320px, 360px"
+            loading="eager"
+          />
+        </div>
+
+        <div class="mentor-bio">
+
+          <p>
+            Aswatha Biju is a 19-year-old Young Palaeontologist from India, the Founder of Fossil Forever Club and Museum, Coordinator of the International Geoscience Youth Movement (I-GYM) and the Social Media Manager of the International Geoscience Education Organisation (IGEO). She is currently pursuing her second year of B.Sc. Geology at Fergusson College, Pune, India.
+          </p>
+
+          <p>
+            A passionate field enthusiast and aspiring Palaeontologist, Aswatha has curated a collection of 138 fossil specimens for educational purposes, collected from significant fossil-bearing localities across the world: Ariyalur and Gunduperumbedu in Tamil Nadu, India; Sironcha in Maharashtra, India; the Carboniferous shale beds of Beijing, China; the Jurassic beds of the Dorset Coast, UK; the Jurassic beds of Coimbra, Portugal; and the Miocene fossil beds of Armenia.
+          </p>
+
+          <p>
+            Her fascination with Palaeontology began at the age of five, while her active exploration of fossils and outreach initiatives started at the age of ten. Driven initially by her love for the ocean and curiosity about marine invertebrates, she gradually developed a deeper interest in ancient life and its evolutionary history. As she explored the subject further, she discovered that palaeontology extends far beyond the study of fossils, encompassing an interdisciplinary understanding of biology, geology, evolution and Earth's history. This realisation broadened her perspective and inspired her to explore Earth Science as the fundamental discipline connecting these diverse fields.
+          </p>
+
+          <p>
+            In recognition of her contributions and initiatives, Aswatha has received the Pradhan Mantri Rashtriya Bal Puraskar (2022) from the Government of India and the International Jon C. Graff Award from the Society of Vertebrate Palaeontology (SVP), USA. She participated in the Society of Vertebrate Palaeontology's 85th Annual Meeting in Birmingham, United Kingdom, where, alongside receiving her award, she presented a research poster titled “Holistic Grassroots Outreach Methods in India and Its Effectiveness in Palaeontological Education.”
+          </p>
+
+          <p>
+            Her international field experience also includes participation in a fully funded palaeontology field school program in Armenia, organised by JURASSICA Museum, Switzerland, focusing on the Miocene fossil beds.
+          </p>
+
+          <p>
+            Beyond fieldwork and science outreach, Aswatha actively contributes to scientific communication and educational publishing. She serves as the Editor-in-Chief of <em>Petrified Pages</em>, the annual magazine of Fossil Forever Club, and is the author of two educational books: <em>Fossil Melodies</em>, a Palaeo-jingles book, and <em>Rock Across Ages</em>, a book exploring the Rock Cycle.
+          </p>
+
+          <p>
+            Over the years, Aswatha has actively engaged in science communication and outreach, reaching and educating more than 40,000 students and enthusiasts through programs conducted across schools, colleges, research institutions and museums, both in India and internationally.
+          </p>
+
+          <p>
+            Through her continued journey in Earth Sciences, she aspires to expand her scientific knowledge, develop diverse research and field skills, and create meaningful learning opportunities for students and young enthusiasts across the globe. Firmly believing that science is meant to be shared, she remains committed to promoting the wonders of Earth's history and inspiring the next generation of Earth scientists, one fossil at a time.
+          </p>
+
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- =========================
+       MENTOR 1
+       IMAGE LEFT — BIO RIGHT
+       ========================= -->
+
+  <section class="mentor mentor-alt mentor-compact">
+    <div class="container mentor-container">
+
+      <div class="mentor-heading">
+        <p class="eyebrow">Mentor</p>
+
+        <h2>Prof. Nir Orion</h2>
+
+        <p class="mentor-role">
+          Full Professor · Department of Science Teaching · Weizmann Institute of Science
+        </p>
+      </div>
+
+
+      <div class="mentor-bio-layout">
+
+        <div class="mentor-photo">
+          <Image
+            src={nirOrion}
+            alt="Prof. Nir Orion, smiling, seated in his office in front of shelves of rock samples and Earth science books"
+            widths={[380, 431]}
+            sizes="(max-width: 850px) 320px, 380px"
+            loading="eager"
+          />
+        </div>
+
+        <div class="mentor-bio">
+
+          <p>
+            Prof. Nir Orion is a Full Professor in the Department of Science Teaching at the Weizmann Institute of Science and founder and head of its Earth and Environmental Sciences Education Group. He holds a BSc in Earth Sciences (Geology) from the Hebrew University of Jerusalem, and MSc and PhD degrees from the Weizmann Institute of Science.
+          </p>
+
+          <p>
+            For more than four decades, Prof. Orion has devoted his research, development, teaching, and international leadership to one central goal: advancing Earth science education in schools worldwide. Through long-term research and curriculum development, he developed the Earth System Education Approach, a holistic framework that uses the Earth sciences as a powerful platform for developing systems thinking, scientific thinking, environmental insight, and meaningful learning. His work integrates classroom, laboratory, computer-based, and outdoor learning environments and has led to the development of dozens of curricula and learning programs from elementary through high school levels.
+          </p>
+
+          <p>
+            A defining feature of Prof. Orion’s work has been its international implementation. Over the years, he has conducted dozens of workshops for teachers, students, and geoscience educators across the world, including in Argentina, Brazil, Chile, China, Ethiopia, Germany, Greece, India, Namibia, Peru, Portugal, Spain, Uruguay, Vietnam, and the United States. His Blue Planet Earth-system curriculum was adopted by UNESCO and translated and disseminated internationally.
+          </p>
+
+          <p>
+            Prof. Orion has also initiated major international frameworks designed to strengthen school geoscience education. In 1997, he initiated the establishment of the International Geoscience Education Organization (IGEO), later serving as its Chair, and he initiated and implemented GLESE and I-GYM. These initiatives reflect the same long-term mission that has guided his career: building a global community capable of bringing high-quality Earth science education to young people and schools around the world.
+          </p>
+
+          <p>
+            His contributions have been recognized internationally, including the IUGS Science Excellence Award in Geological Education and the Israeli Geological Society Medal for contribution to society through Earth science education.
+          </p>
+
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- =========================
+       MENTOR 2
+       BIO LEFT — IMAGE RIGHT
+       ========================= -->
+
+
+<section class="mentor mentor-reverse">
+  <div class="container mentor-container">
+
+    <div class="mentor-heading">
+      <p class="eyebrow">Mentor</p>
+
+      <h2>Prof. R. Shankar</h2>
+
+      <p class="mentor-role">
+        Adviser, IGEO · Coordinator, IESO · Earth Science Adviser, Prayoga Institute
+      </p>
+    </div>
+
+    <div class="mentor-bio-layout">
+
+      <div class="mentor-photo">
+        <Image
+          src={rShankar}
+          alt="Prof. R. Shankar, smiling, photographed by the sea with a rocky shoreline behind him"
+          widths={[500, 900]}
+          sizes="(max-width: 850px) 100vw, 500px"
+          loading="lazy"
+        />
+      </div>
+
+      <div class="mentor-bio">
+
+        <p>
+          Prof. R. Shankar hails from a small place called Chitradurga in southern India, where he had his early education (up to B.Sc.). He completed his higher education, an M.Sc. (Applied Geology) and a Ph.D., at the Indian Institute of Technology, Bombay, and was awarded the Institute Medal and the Institute Notional Prize for securing First Rank in M.Sc. He was a Commonwealth Academic Staff Fellow at the University of Edinburgh, Scotland, in 1991–92.
+        </p>
+
+        <p>
+          Although he got a Class 1 job at the Geological Survey of India, his passion was teaching and research. So, he quit the job and joined the Department of Marine Geology, Mangalore University, as a Lecturer in 1980. After that, there was no looking back! He thoroughly enjoyed the profession. His interest in teaching was triggered by his observations of “good” and “not-so-good” teaching, and the germination experiment that he did as a schoolboy planted a germ of experiential learning in his mind. Although teaching M.Sc. students and research were his bread and butter, he engaged himself in school-level activities like Geology Teaching workshops, Geoscience Exhibitions, and talks on All India Radio and at public meetings.
+        </p>
+
+        <p>
+          He had invited Prof. P. G. Cooray to conduct a workshop on Scientific Writing and Editing at Mangalore University in 1989. Interactions with him catapulted Shankar into the international arena: on the way to Mangalore airport, Prof. Cooray invited him to be a Member of the IUGS Commission on Geoscience Education and Training (of which Prof. Cooray was Chair), and subsequently Editor of its Newsletter. Shankar presented his Earth Science Education (ESE) work at international conferences and came in touch with several ESE experts and colleagues.
+        </p>
+
+        <p>
+          He was one of the small group of enthusiasts that thought of establishing the International Geoscience Education Organisation. He was involved in the planning of the International Earth Science Olympiad (IESO), presenting papers at meetings in South Korea, and was a Member of the IESO Syllabus Commission. He organised the Indian National Team for IESO from 2007 onwards. In 2010, he was invited to be the Vice-Chair of IGEO, and then continued as its Chair, Past Chair and Advisor. His saga of ESE continues…
+        </p>
+
+        <p>
+          Shankar was conferred the National Mineral Award, the Sir C. V. Raman Award and the Young Scientist Award. He has visited 26 countries in all continents (save for Antarctica) for research, training and Earth Science Olympiad activities, and has published more than 85 refereed research articles.
+        </p>
+
+        <div class="mentor-roles">
+          <div>
+            <h3>Presently</h3>
+            <ul>{shankarNow.map((r) => <li>{r}</li>)}</ul>
+          </div>
+          <div>
+            <h3>Previously</h3>
+            <ul>{shankarBefore.map((r) => <li>{r}</li>)}</ul>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+
+
+
+  <!-- =========================
+       CLOSING
+       ========================= -->
+
+  <section class="closing">
+    <div class="container closing-inner">
+
+      <p class="eyebrow">Learning beyond the classroom</p>
+
+      <h2>Experience meets curiosity.</h2>
+
+      <p>
+        Our mentors help turn questions into exploration, ideas into action,
+        and young curiosity into meaningful scientific learning.
+      </p>
+
+    </div>
+  </section>
+
+</Layout>
+
+
+<style>
+
+  /* =========================
+     HERO
+     ========================= */
+
+  .intro {
+    padding-block: clamp(4rem, 8vw, 7rem);
+  }
+
+  .intro-inner {
+    width: 100%;
+    max-width: 1100px;
+    margin-inline: auto;
+  }
+
+  .intro-inner h1 {
+    max-width: 1050px;
+    margin-top: 0.4rem;
+    margin-bottom: 2rem;
+  }
+
+  .intro-inner .lede {
+    max-width: 800px;
+    font-size: var(--step-1);
+    line-height: 1.55;
+  }
+
+
+  /* =========================
+     MENTOR SECTION
+     ========================= */
+
+  .mentor {
+    padding-block: clamp(4rem, 7vw, 6rem);
+    background: var(--paper);
+  }
+
+  .mentor-alt {
+    background: var(--stone);
+  }
+
+  .mentor-container {
+    max-width: 1300px;
+    margin-inline: auto;
+  }
+
+
+  /* =========================
+     MENTOR HEADING
+     ========================= */
+
+  .mentor-heading {
+    margin-bottom: 2.75rem;
+  }
+
+  .mentor-heading h2 {
+    margin-top: 0.25rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .mentor-role {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--rust);
+  }
+
+
+  /* =========================
+     IMAGE + BIOGRAPHY
+     ========================= */
+
+  .mentor-bio-layout {
+    display: grid;
+
+    /*
+      Image width | Biography width
+    */
+    grid-template-columns: 500px minmax(0, 1fr);
+
+    gap: clamp(3rem, 5vw, 5rem);
+
+    /*
+      IMPORTANT:
+      This centers the image against
+      the biography only.
+    */
+    align-items: start;
+
+    width: 100%;
+  }
+
+
+  /* =========================
+     IMAGE
+     ========================= */
+
+  .mentor-photo {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    position: sticky;
+    top: 7rem;
+  }
+
+  .mentor-photo img {
+    width: 100%;
+    height: auto;
+    display: block;
+
+    /*
+      Do NOT crop the photograph.
+    */
+    object-fit: contain;
+
+    border-radius: var(--radius);
+  }
+
+
+  /* =========================
+     BIOGRAPHY
+     ========================= */
+
+  .mentor-bio {
+    width: 100%;
+    max-width: 760px;
+  }
+
+  .mentor-bio p {
+    margin-top: 0;
+    margin-bottom: 1.2rem;
+
+    line-height: 1.55;
+
+    text-align: justify;
+  }
+
+  .mentor-bio p:last-child {
+    margin-bottom: 0;
+  }
+
+  .mentor-roles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
+    margin-top: 2rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .mentor-roles h3 {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--rust);
+  }
+
+  .mentor-roles ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .mentor-roles li {
+    position: relative;
+    padding: 0.55rem 0 0.55rem 1.25rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.95rem;
+    line-height: 1.45;
+    color: var(--ink-soft);
+  }
+
+  .mentor-roles li:first-child { border-top: 0; padding-top: 0; }
+
+  .mentor-roles li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 1.05em;
+    width: 6px;
+    height: 6px;
+    background: var(--rust);
+    transform: rotate(45deg);
+  }
+
+  .mentor-roles li:first-child::before { top: 0.5em; }
+
+
+  /* =========================
+     ALTERNATE LAYOUT
+     ========================= */
+
+  /*
+    Default:
+
+    IMAGE | BIO
+
+    mentor-reverse:
+
+    BIO | IMAGE
+  */
+
+  .mentor-reverse .mentor-bio-layout {
+    grid-template-columns: minmax(0, 1fr) 500px;
+  }
+
+  .mentor-reverse .mentor-photo {
+    order: 2;
+  }
+
+  /* Smaller photo (used where the source image is low resolution). */
+  .mentor-compact .mentor-bio-layout {
+    grid-template-columns: 380px minmax(0, 1fr);
+  }
+
+  .mentor-compact.mentor-reverse .mentor-bio-layout {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+
+  .mentor-reverse .mentor-bio {
+    order: 1;
+  }
+
+
+  /* =========================
+     CLOSING
+     ========================= */
+
+  .closing {
+    padding-block: clamp(4rem, 7vw, 6rem);
+    background: var(--stone);
+  }
+
+  .closing-inner {
+    max-width: 700px;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .closing-inner h2 {
+    margin-top: 0.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .closing-inner p:last-child {
+    line-height: 1.6;
+  }
+
+
+  /* =========================
+     LAPTOP
+     ========================= */
+
+  @media (max-width: 1100px) {
+
+    .mentor-container {
+      max-width: 900px;
+    }
+
+    .mentor-bio-layout {
+      grid-template-columns: 400px minmax(0, 1fr);
+      gap: 3rem;
+    }
+
+    .mentor-reverse .mentor-bio-layout {
+      grid-template-columns: minmax(0, 1fr) 400px;
+    }
+
+  }
+
+
+  /* =========================
+     TABLET
+     ========================= */
+
+  @media (max-width: 850px) {
+
+    .intro-inner {
+      max-width: 100%;
+    }
+
+    .intro-inner h1 {
+      max-width: 800px;
+    }
+
+    .mentor-bio-layout,
+    .mentor-reverse .mentor-bio-layout {
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+    }
+
+    /*
+      On mobile, always show image first.
+    */
+    .mentor-reverse .mentor-photo {
+      order: 1;
+    }
+
+    .mentor-reverse .mentor-bio {
+      order: 2;
+    }
+
+    .mentor-photo {
+      max-width: 550px;
+      position: static;
+    }
+
+    .mentor-compact .mentor-photo {
+      max-width: 320px;
+    }
+
+    .mentor-roles {
+      grid-template-columns: 1fr;
+    }
+
+    .mentor-bio {
+      max-width: 100%;
+    }
+
+  }
+
+
+  /* =========================
+     MOBILE
+     ========================= */
+
+  @media (max-width: 600px) {
+
+    .intro {
+      padding-block: 3.5rem;
+    }
+
+    .mentor {
+      padding-block: 3.5rem;
+    }
+
+    .mentor-heading {
+      margin-bottom: 2rem;
+    }
+
+    .mentor-role {
+      font-size: 0.72rem;
+    }
+
+    .mentor-bio p {
+      text-align: left;
+    }
+
+    .closing {
+      padding-block: 3.5rem;
+    }
+
+  }
+
+</style>

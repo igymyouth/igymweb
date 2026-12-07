@@ -49,7 +49,7 @@ Website for the **International Geoscience Youth Movement (I-GYM)**, built with 
 │   ├── pages/
 │   │   ├── index.astro                    # Landing page (hero topo canvas, 3D globe, milestones, reflections)
 │   │   ├── about.astro                    # Mission, values, and newsletter teaser
-│   │   ├── mentors.astro                  # Mentor profiles
+│   │   ├── i-gym-committee.astro          # I-GYM Committee: coordinator & mentor profiles
 │   │   ├── youth-leaders.astro            # Chapter directory with country-outline cards & member modal
 │   │   ├── [country].astro                # Dynamic static routes at /<iso2> (e.g., /au, /ca, /in, /gb, /us)
 │   │   ├── events/

@@ -2,7 +2,7 @@
 const links = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About us" },
-  { href: "/mentors", label: "Our Mentors" },
+  { href: "/i-gym-committee", label: "I-GYM Committee" },
   { href: "/youth-leaders", label: "Youth Leaders" },
   {
     href: "/events",
@@ -250,6 +250,13 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
     transition: color 0.15s ease, border-color 0.15s ease;
   }
 
+  /* Narrower desktops: tighten the link spacing so every label stays on one line. */
+  @media (max-width: 1400px) and (min-width: 1241px) {
+    .nav-links { gap: 1.1rem; }
+    .partner-badge-desktop { padding-left: 1rem; }
+    .partner-badge-desktop .partner-label { display: none; }
+  }
+
   .nav-links a.nav-geohive-btn {
     background: var(--rust);
     color: #fff;
@@ -455,7 +462,7 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
     top: 8px;
   }
 
-  @media (max-width: 1024px) {
+  @media (max-width: 1240px) {
     .partner-badge-desktop {
       display: none;
     }

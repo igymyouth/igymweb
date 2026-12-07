@@ -7,4 +7,8 @@ export default defineConfig({
   adapter: cloudflare({
     imageService: "compile",
   }),
+  // Old URLs that moved.
+  redirects: {
+    "/mentors": "/i-gym-committee",
+  },
 });

@@ -21,6 +21,16 @@ const pastList: Array<{ date: string; title: string; location: string; href?: st
   href: `/events/past/${p.slug}`,
 }));
 
+// Events with a page in the site itself, listed until GeoHive has them.
+if (!remotePast.some((p) => p.slug === "igym-2026")) {
+  pastList.push({
+    date: "July 2026",
+    title: "I-GYM'26",
+    location: "Bangalore, India",
+    href: "/events/past/igym-2026",
+  });
+}
+
 if (!remotePast.some((p) => p.slug === "igym-2025")) {
   pastList.push({
     date: "July 2025",
@@ -29,6 +39,15 @@ if (!remotePast.some((p) => p.slug === "igym-2025")) {
     href: "/events/past/igym-2025",
   });
 }
+
+const aims = [
+  "Encourage inquiry-based and experiential approaches to Earth Science Education.",
+  "Empower Youth Leaders to initiate educational programs within their respective countries.",
+  "Promote international collaboration and the exchange of educational practices.",
+  "Connect young individuals with geological heritage, environmental challenges, and scientific research.",
+  "Develop leadership, communication, and scientific outreach capabilities.",
+  "Build a sustainable global network of young Earth Science ambassadors.",
+];
 ---
 <Layout title="Past Events" description="A look back at past I-GYM programs and gatherings.">
   <section class="intro">
@@ -41,7 +60,36 @@ if (!remotePast.some((p) => p.slug === "igym-2025")) {
     </div>
   </section>
 
-  <FaultLine from="var(--stone)" to="var(--slate)" />
+  <FaultLine from="var(--stone)" to="var(--paper)" />
+
+  <section class="movement">
+    <div class="container">
+      <div class="movement-grid">
+        <div>
+          <p class="eyebrow">Beyond the workshops</p>
+          <h2>A Growing Global Movement</h2>
+          <p>
+            The 2025 and 2026 International Youth Leader Workshops represent more than annual educational gatherings. They are an integral part of I-GYM's broader vision of establishing a collaborative international network of young individuals committed to advancing Earth Science Education.
+          </p>
+          <p>
+            By bringing together diverse perspectives, educational approaches, and scientific experiences, I-GYM continues to work towards a future in which Earth Science Education extends beyond conventional classrooms and becomes an engaging, inclusive, and globally accessible learning experience.
+          </p>
+        </div>
+        <div>
+          <p class="aims-intro">Through these initiatives, I-GYM seeks to:</p>
+          <ul class="aims">
+            {aims.map((a) => <li>{a}</li>)}
+          </ul>
+        </div>
+      </div>
+
+      <p class="vision-text">
+        Our vision is simple: to inspire young minds to understand the Earth, empower them to educate others, and unite them in shaping a more scientifically informed and environmentally responsible future.
+      </p>
+    </div>
+  </section>
+
+  <FaultLine from="var(--paper)" to="var(--slate)" />
 
   <section class="past dark">
     <div class="container">
@@ -77,6 +125,45 @@ if (!remotePast.some((p) => p.slug === "igym-2025")) {
 <style>
   .intro { padding-block: clamp(3rem, 7vw, 5rem); }
   .intro .lede { font-size: var(--step-1); max-width: 58ch; }
+
+  .movement { background: var(--paper); padding-block: clamp(3rem, 7vw, 5rem); }
+  .movement-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: start;
+  }
+  .movement h2 { max-width: 16ch; }
+  .aims-intro { font-weight: 600; color: var(--ink); }
+  .aims { list-style: none; margin: 0; padding: 0; }
+  .aims li {
+    position: relative;
+    padding: 0.8rem 0 0.8rem 1.5rem;
+    border-top: 1px solid var(--line);
+    color: var(--ink-soft);
+  }
+  .aims li:last-child { border-bottom: 1px solid var(--line); }
+  .aims li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 1.35em;
+    width: 7px;
+    height: 7px;
+    background: var(--rust);
+    transform: rotate(45deg);
+  }
+  .vision-text {
+    margin: clamp(2.5rem, 6vw, 4rem) auto 0;
+    padding-top: clamp(2rem, 5vw, 3rem);
+    border-top: 1px solid var(--line);
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1.3;
+    color: var(--ink);
+    text-align: center;
+    max-width: 38ch;
+  }
 
   .past { padding-block: clamp(3rem, 7vw, 5rem); }
   .past-list {
@@ -121,6 +208,10 @@ if (!remotePast.some((p) => p.slug === "igym-2025")) {
     flex-wrap: wrap;
   }
   .next-inner h2 { font-size: var(--step-2); margin: 0; max-width: 28ch; }
+
+  @media (max-width: 860px) {
+    .movement-grid { grid-template-columns: 1fr; }
+  }
 
   @media (max-width: 780px) {
     .past-list li { grid-template-columns: 1fr; gap: 0.25rem; }
