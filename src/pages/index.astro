@@ -117,6 +117,11 @@ const leaderVoices = [
     text: "It's very engaging. It's such a nice environment to socialize and I get to see how the other youth leaders take initiative, which is very inspiring. It's very assuring that even if a mistake is made, it's never called out rudely but in a respectful manner, and looking at everyone's efforts definitely encourages me to work harder, contribute more and learn more. The first word that comes to my mind when I think of being a youth leader of I-GYM is **secure, since there is no judgement and others inspire you to do more.**",
   },
   {
+    name: "Javad",
+    country: "Iran",
+    text: "As an IESO participant and medalist, I consider it a duty to take actions that make the path of Earth science knowledge more accessible and easier to follow. This allows other young enthusiasts to discover their abilities and follow their dreams. So I feel being a part of I-GYM **connects me to the planet I'm living in.** It makes me feel that I'm working for a good cause: helping trigger the rise of talented people who can work together to protect our beautiful planet.",
+  },
+  {
     name: "Imadh",
     country: "Sri Lanka",
     text: "I joined I-GYM when it first started in 2024 and haven't looked back since. As a youth leader in the International Geoscience Youth Movement, I try my best to **help other young minds fall in love with the Earth** — its rocks, landscapes, climate, and the stories hidden under our feet — while being part of a global movement making geoscience exciting and accessible, so youth can understand our planet, protect it, and ask bigger questions about how it works.",
@@ -140,6 +145,16 @@ const leaderVoices = [
 const voiceParas = (text: string) =>
   text.split(/\n\n+/).map((p) => p.split(/\*\*(.+?)\*\*/).map((part, i) => ({ part, hl: i % 2 === 1 })));
 const voiceCountries = new Set(leaderVoices.map((v) => v.country)).size;
+// Spread the cards over three columns, each going into the currently shortest
+// column (by an estimate of its height), so the bottom edge stays even.
+const voiceCols: (typeof leaderVoices)[] = [[], [], []];
+const colHeights = [0, 0, 0];
+for (const v of leaderVoices) {
+  const est = v.text.length + 260 + 120 * (voiceParas(v.text).length - 1);
+  const i = colHeights.indexOf(Math.min(...colHeights));
+  voiceCols[i].push(v);
+  colHeights[i] += est;
+}
 
 const chapterMarkers = allChapters
   .filter((c): c is typeof c & { lat: number; lng: number } => c.lat !== null && c.lng !== null)
@@ -264,7 +279,9 @@ const chapterMarkers = allChapters
           </p>
         </div>
         <div class="voices-grid">
-          {leaderVoices.map((v) => (
+          {voiceCols.map((col) => (
+            <div class="voices-col">
+          {col.map((v) => (
             <figure class="voice">
               <span class="voice-mark" aria-hidden="true">&ldquo;</span>
               <blockquote>
@@ -281,6 +298,8 @@ const chapterMarkers = allChapters
                 </span>
               </figcaption>
             </figure>
+          ))}
+            </div>
           ))}
         </div>
       </div>
@@ -674,11 +693,20 @@ const chapterMarkers = allChapters
     line-height: 1.55;
     color: var(--on-dark);
   }
-  /* masonry: cards of different lengths flow into balanced columns */
+  /* three balanced columns (filled in the frontmatter); two on tablets */
   .voices-grid {
-    columns: 3 300px;
-    column-gap: 22px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+    align-items: start;
     margin-top: 2.75rem;
+  }
+  .voices-col { display: flex; flex-direction: column; gap: 22px; }
+  .voices-col .voice { margin: 0; }
+  @media (max-width: 960px) {
+    .voices-grid { display: block; columns: 2; column-gap: 22px; }
+    .voices-col { display: contents; }
+    .voices-col .voice { margin-bottom: 22px; }
   }
   .voice {
     position: relative;
@@ -743,9 +771,11 @@ const chapterMarkers = allChapters
   }
   /* phones: a swipeable row, like the reflections above */
   @media (max-width: 640px) {
+    .voices-col { display: contents; }
     .voices-grid {
       columns: auto;
       display: grid;
+      grid-template-columns: none;
       grid-auto-flow: column;
       grid-auto-columns: 86%;
       gap: 16px;
@@ -758,7 +788,7 @@ const chapterMarkers = allChapters
       padding-inline: clamp(1.25rem, 4vw, 2.5rem);
       scroll-padding-inline: clamp(1.25rem, 4vw, 2.5rem);
     }
-    .voice { margin: 0; scroll-snap-align: start; padding: 24px 22px 22px; }
+    .voices-col .voice { margin: 0; scroll-snap-align: start; padding: 24px 22px 22px; }
   }
 
   /* ---------- Preview ---------- */
