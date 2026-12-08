@@ -103,6 +103,46 @@ const reflections = [
   }
 ];
 
+// Youth Leader testimonials. Paragraphs are separated by a blank line;
+// the phrase inside **…** is picked out in gold.
+const leaderVoices = [
+  {
+    name: "Washington",
+    country: "Brazil",
+    text: "Being part of I-GYM reminds me that knowledge has no borders, and that every culture holds a different piece of the world's wisdom. It is through sharing what we learn, listening to one another, and embracing our differences that we build connections capable of transforming the way we see the world. After all, **education is not only about discovering the Earth, but also about discovering one another.**",
+  },
+  {
+    name: "Nabilah",
+    country: "Sri Lanka",
+    text: "It's very engaging. It's such a nice environment to socialize and I get to see how the other youth leaders take initiative, which is very inspiring. It's very assuring that even if a mistake is made, it's never called out rudely but in a respectful manner, and looking at everyone's efforts definitely encourages me to work harder, contribute more and learn more. The first word that comes to my mind when I think of being a youth leader of I-GYM is **secure, since there is no judgement and others inspire you to do more.**",
+  },
+  {
+    name: "Imadh",
+    country: "Sri Lanka",
+    text: "I joined I-GYM when it first started in 2024 and haven't looked back since. As a youth leader in the International Geoscience Youth Movement, I try my best to **help other young minds fall in love with the Earth** — its rocks, landscapes, climate, and the stories hidden under our feet — while being part of a global movement making geoscience exciting and accessible, so youth can understand our planet, protect it, and ask bigger questions about how it works.",
+  },
+  {
+    name: "Manuli",
+    country: "Sri Lanka",
+    text: "Being a youth leader in I-GYM has been one of the most rewarding parts of my student life. It was a very unexpected encounter, but one that I don't regret.\n\nIt turned classroom geology into real-world impact: leading local mapping trips, helping my peers prepare for competitions, and connecting with students from completely different parts of the world and making friends.\n\nMore than anything, it showed me what's possible when young people collaborate across borders. **We don't just learn about the world, we learn how to change it, together as a community.**",
+  },
+  {
+    name: "Riddhi Ranjan",
+    country: "India",
+    text: "Being a part of I-GYM as a Youth Leader has been **an inspiring and memorable journey.** It has given me the opportunity to step up, collaborate with passionate peers, and contribute to meaningful initiatives while developing my leadership and communication skills. I am truly grateful for this platform and the growth it has brought me.",
+  },
+  {
+    name: "Yesui-Ujin",
+    country: "Mongolia",
+    text: "I am super honoured to be a part of I-GYM and to be able to call myself a youth leader. I'm excited to be able to help **spread geoscience education around the globe** by doing my own part here in Mongolia.",
+  },
+];
+const voiceParas = (text: string) =>
+  text.split(/\n\n+/).map((p) => p.split(/\*\*(.+?)\*\*/).map((part, i) => ({ part, hl: i % 2 === 1 })));
+const initials = (name: string) =>
+  name.split(/[\s-]+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
+const voiceCountries = new Set(leaderVoices.map((v) => v.country)).size;
+
 const chapterMarkers = allChapters
   .filter((c): c is typeof c & { lat: number; lng: number } => c.lat !== null && c.lng !== null)
   .map((c) => ({
@@ -209,6 +249,41 @@ const chapterMarkers = allChapters
               <figcaption>
                 <b>{item.author}</b>
                 <span>{item.role} &mdash; {item.country}</span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="sec voices" aria-labelledby="voices-title">
+      <div class="container">
+        <div class="voices-head">
+          <div>
+            <p class="eyebrow">Youth Leaders</p>
+            <h2 id="voices-title">In Their Own Words.</h2>
+          </div>
+          <p class="voices-lede">
+            {leaderVoices.length} Youth Leaders from {voiceCountries} countries on what it means to be part of I-GYM.
+          </p>
+        </div>
+        <div class="voices-grid">
+          {leaderVoices.map((v) => (
+            <figure class="voice">
+              <span class="voice-mark" aria-hidden="true">&ldquo;</span>
+              <blockquote>
+                {voiceParas(v.text).map((para) => (
+                  <p>
+                    {para.map((seg) => (seg.hl ? <strong>{seg.part}</strong> : seg.part))}
+                  </p>
+                ))}
+              </blockquote>
+              <figcaption>
+                <span class="voice-avatar" aria-hidden="true">{initials(v.name)}</span>
+                <span class="voice-who">
+                  <b>{v.name}</b>
+                  <span>Youth Leader &middot; {v.country}</span>
+                </span>
               </figcaption>
             </figure>
           ))}
@@ -586,6 +661,129 @@ const chapterMarkers = allChapters
       scroll-padding-inline: clamp(1.25rem, 4vw, 2.5rem);
     }
     .note { scroll-snap-align: start; }
+  }
+
+  /* ---------- Youth Leader voices ---------- */
+  .voices {
+    background: var(--slate);
+    color: var(--on-dark);
+    position: relative;
+  }
+  .voices .eyebrow { color: var(--ochre); }
+  .voices h2 { color: var(--stone); }
+  .voices-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem 3rem;
+    flex-wrap: wrap;
+  }
+  .voices-lede {
+    max-width: 34ch;
+    margin: 0;
+    font-size: var(--step-0);
+    line-height: 1.55;
+    color: var(--on-dark);
+  }
+  /* masonry: cards of different lengths flow into balanced columns */
+  .voices-grid {
+    columns: 3 300px;
+    column-gap: 22px;
+    margin-top: 2.75rem;
+  }
+  .voice {
+    position: relative;
+    break-inside: avoid;
+    margin: 0 0 22px;
+    padding: 30px 28px 26px;
+    background: rgba(255, 251, 243, 0.045);
+    border: 1px solid var(--line-dark);
+    border-radius: 4px;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .voice:hover {
+    border-color: rgba(227, 165, 43, 0.45);
+    background: rgba(255, 251, 243, 0.07);
+  }
+  .voice-mark {
+    display: block;
+    height: 2.1rem;
+    font-family: var(--font-display);
+    font-size: 4.2rem;
+    line-height: 1;
+    color: var(--ochre);
+  }
+  .voice blockquote { margin: 0; }
+  .voice blockquote p {
+    margin: 0 0 0.9em;
+    font-size: 1rem;
+    line-height: 1.68;
+    color: var(--on-dark);
+  }
+  .voice blockquote p:last-child { margin-bottom: 0; }
+  .voice blockquote strong {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 500;
+    font-size: 1.12em;
+    line-height: 1.5;
+    color: var(--ochre);
+  }
+  .voice figcaption {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-top: 1.5rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--line-dark);
+  }
+  .voice-avatar {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--ochre);
+    color: var(--slate-2);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
+  }
+  .voice-who b {
+    display: block;
+    color: var(--stone);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .voice-who span {
+    display: block;
+    margin-top: 0.15rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(248, 236, 214, 0.6);
+  }
+  /* phones: a swipeable row, like the reflections above */
+  @media (max-width: 640px) {
+    .voices-grid {
+      columns: auto;
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 86%;
+      gap: 16px;
+      align-items: start;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      overscroll-behavior-x: contain;
+      padding-bottom: 12px;
+      margin-inline: calc(-1 * clamp(1.25rem, 4vw, 2.5rem));
+      padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+      scroll-padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+    }
+    .voice { margin: 0; scroll-snap-align: start; padding: 24px 22px 22px; }
   }
 
   /* ---------- Preview ---------- */
