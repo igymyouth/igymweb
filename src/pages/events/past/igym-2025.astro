@@ -9,14 +9,10 @@ type Block =
   | { type: "note"; text: string }
   | { type: "questions"; intro: string; items: string[] };
 
-// Optional Instagram reel per day: the shortcode from instagram.com/reel/<code>/
-type Reel = { code: string; title: string };
-
-const days: { num: string; title: string; blocks: Block[]; reel?: Reel }[] = [
+const days: { num: string; title: string; blocks: Block[] }[] = [
   {
     num: "01",
     title: "Understanding Earth Science Education",
-    reel: { code: "DThQnpgCGXj", title: "A Brief Overview of Day 01 – I-GYM Workshop" },
     blocks: [
       { type: "p", text: "The workshop commenced with an inauguration ceremony, followed by introductory sessions that encouraged Youth Leaders to explore the Earth Systems within their respective living environments. Participants presented their observations, offering diverse perspectives on the interconnectedness of Earth's systems." },
       { type: "p", text: "An insightful session by Prof. Nir Orion (Chair, IGEO) introduced participants to the fundamental characteristics and principles of Earth Science Education in schools. He highlighted the limited integration of Earth Science concepts into conventional school curricula and discussed the need to strengthen their presence in formal education." },
@@ -189,23 +185,6 @@ const facts = [
                   </div>
                 );
               })}
-              {d.reel && (
-                <figure class="day-reel">
-                  <iframe
-                    src={`https://www.instagram.com/reel/${d.reel.code}/embed/`}
-                    title={`${d.reel.title} (Instagram video)`}
-                    loading="lazy"
-                    scrolling="no"
-                    allowfullscreen
-                  ></iframe>
-                  <figcaption>
-                    <span class="reel-title">{d.reel.title}</span>
-                    <a href={`https://www.instagram.com/reel/${d.reel.code}/`} target="_blank" rel="noopener noreferrer">
-                      Watch on Instagram <span aria-hidden="true">&#8599;</span>
-                    </a>
-                  </figcaption>
-                </figure>
-              )}
             </div>
           </li>
         ))}
@@ -338,31 +317,6 @@ const facts = [
   }
   .day-head h3 { font-size: var(--step-1); line-height: 1.2; margin: 0; }
   .day-body p { max-width: 68ch; }
-
-  .day-reel {
-    margin: 2rem 0 0;
-    max-width: 400px;
-  }
-  .day-reel iframe {
-    display: block;
-    width: 100%;
-    height: 640px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--paper);
-  }
-  .day-reel figcaption {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0.35rem 1rem;
-    margin-top: 0.6rem;
-    font-size: 0.85rem;
-    color: var(--ink-soft);
-  }
-  .day-reel .reel-title { color: var(--ink); font-weight: 500; }
-  .day-reel a { color: var(--rust); font-weight: 600; text-decoration: none; white-space: nowrap; }
-  .day-reel a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .day-body > :last-child,
   .day-body > :last-child > :last-child { margin-bottom: 0; }
 
