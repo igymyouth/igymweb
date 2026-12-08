@@ -18,7 +18,6 @@ const links = [
 import { Image } from "astro:assets";
 import LOGO from "../media/logo.png";
 import IGEO_LOGO from "../media/igeo-logo.png";
-import GEOHIVE_LOGO from "../media/geohive/geohive-logo.png";
 
 const current = Astro.url.pathname.replace(/\/$/, "") || "/";
 ---
@@ -119,18 +118,8 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
             target="_blank"
             rel="noopener noreferrer"
             class="nav-geohive-btn"
-            title="Open GeoHive (new tab)"
-            aria-label="GeoHive (opens in a new tab)"
           >
-            <Image
-              src={GEOHIVE_LOGO}
-              alt=""
-              class="geohive-logo"
-              width={116}
-              height={128}
-              loading="eager"
-            />
-            <span class="geohive-text" aria-hidden="true">GeoHive <span class="geohive-arrow">&#8599;</span></span>
+            GeoHive <span aria-hidden="true">&#8599;</span>
           </a>
         </li>
       </ul>
@@ -293,28 +282,28 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
     .partner-badge-desktop .partner-label { display: none; }
   }
 
-  /* GeoHive: the badge logo is the link on desktop; the text label appears only in the mobile menu */
   .nav-links a.nav-geohive-btn {
+    background: var(--rust);
+    color: #fff;
+    padding: 0.5rem 1.05rem;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
     display: inline-flex;
     align-items: center;
-    gap: 0.75rem;
-    padding: 0;
-    border-radius: 6px;
+    gap: 0.4rem;
+    box-shadow: 0 1px 2px rgba(43, 29, 18, 0.18);
+    transition: background 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
   }
-  .geohive-logo {
-    display: block;
-    height: 58px;
-    width: auto;
-    filter: drop-shadow(0 2px 3px rgba(43, 29, 18, 0.22));
-    transition: transform 0.2s ease, filter 0.2s ease;
+  .nav-links a.nav-geohive-btn:hover,
+  .nav-links a.nav-geohive-btn:focus-visible {
+    background: var(--ink);
+    color: #fff;
+    box-shadow: 0 4px 12px -4px rgba(43, 29, 18, 0.45);
+    transform: translateY(-1px);
   }
-  .nav-links a.nav-geohive-btn:hover .geohive-logo,
-  .nav-links a.nav-geohive-btn:focus-visible .geohive-logo {
-    transform: translateY(-2px) scale(1.04);
-    filter: drop-shadow(0 6px 10px rgba(43, 29, 18, 0.35));
-  }
-  .geohive-text { display: none; }
-  .geohive-arrow { font-size: 0.85em; color: var(--rust); }
+  .nav-links a.nav-geohive-btn span { font-size: 0.85em; }
 
   .nav-links a:hover { color: var(--rust); }
   .nav-links a:hover::after,
@@ -572,6 +561,7 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
       box-shadow: inset 3px 0 0 var(--rust);
       background: rgba(176, 78, 23, 0.06);
     }
+    .nav-links li a.nav-geohive-btn:hover { background: var(--ink); transform: none; }
     /* Events: highlight the whole row (link + arrow), not just the link */
     .nav-links .has-sub .sub-head a.is-active { box-shadow: none; background: none; }
     .has-sub .sub-head:has(a.is-active) {
@@ -579,17 +569,17 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
       background: rgba(176, 78, 23, 0.06);
     }
 
-    /* Mobile menu: logo + "GeoHive ↗" as a full-width row */
-    .nav-links li a.nav-geohive-btn {
-      display: flex;
-      width: 100%;
-      padding: 0.6rem 1.25rem;
-      border-radius: 0;
-      font-weight: 600;
+    .nav-links li.nav-cta-item {
+      padding: 0.75rem 1.25rem 0.25rem;
     }
-    .geohive-logo { height: 44px; }
-    .nav-links a.nav-geohive-btn:hover .geohive-logo { transform: none; }
-    .geohive-text { display: inline; }
+
+    .nav-links li a.nav-geohive-btn {
+      display: inline-flex;
+      justify-content: center;
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border-bottom: 0;
+    }
 
     .site-nav.is-menu-open nav[aria-label="Primary"] {
       max-height: 85vh;
