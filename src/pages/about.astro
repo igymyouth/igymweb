@@ -6,8 +6,63 @@ import FaultLine from "../components/FaultLine.astro";
 import img8 from "../media/img8.jpeg"
 import img99 from "../media/image 99.png"
 import { fetchGeoHivePage } from "../lib/geohive";
+import Traverse from "../components/Traverse.astro";
+import { getChapters } from "../lib/chapters";
 
 const cmsAbout = await fetchGeoHivePage("about");
+
+// Live figures, rounded the same way as on the home page (e.g. 112 -> "100+")
+const allChapters = await getChapters();
+const chapterCount = allChapters.length;
+const memberCount = allChapters.reduce((sum, c) => sum + c.members.length, 0);
+const memberStep = memberCount >= 100 ? 100 : 10;
+const memberRounded = Math.floor(memberCount / memberStep) * memberStep;
+const year = new Date().getFullYear();
+
+// "Our story" traverse: walking east goes down-section, from today back to the core.
+const storyUnits = [
+  { label: `Today · ${year}` },
+  { label: "Launch · 2024" },
+  { label: "Founded · 2023" },
+  { label: "IGEO · 1997" },
+  { label: "Core · mission" },
+];
+const storyStations = [
+  {
+    x: 100,
+    meta: `Station 1 · Unit 1 · Today, ${year}`,
+    title: "A student-run movement",
+    html: `<p>I-GYM is run by students, region by region. Youth Leaders coordinate chapters and bring hands-on workshops and outreach to their own communities.</p><p><strong>${memberRounded}+</strong> members from <strong>${chapterCount}</strong> countries, in <strong>${chapterCount}</strong> chapters.</p>`,
+    link: { href: "/youth-leaders", label: "Meet the Youth Leaders →" },
+  },
+  {
+    x: 280,
+    meta: "Station 2 · Unit 2 · August 2024",
+    title: "Launch at IESO 2024",
+    html: "<p>The I-GYM program was launched during the International Earth Science Olympiad in 2024. Since then, it has championed inquiry-based learning in Earth science education.</p>",
+    link: { href: "/events/past", label: "See past events →" },
+  },
+  {
+    x: 445,
+    meta: "Station 3 · Unit 3 · 2023",
+    title: "Founded",
+    html: "<p>I-GYM took shape in 2023 as one of IGEO's key initiatives: a global program that inspires and empowers young geoscience enthusiasts through inquiry-based, experiential learning.</p>",
+  },
+  {
+    x: 615,
+    meta: "Station 4 · Unit 4 · 1997",
+    title: "The organisation beneath it: IGEO",
+    html: "<p>The International Geoscience Education Organisation was established in 1997 on the initiative of Prof. Nir Orion. IGEO hosts the International Earth Science Olympiad and leads several flagship initiatives, I-GYM among them.</p>",
+    link: { href: "/i-gym-committee#nir-orion", label: "Meet Prof. Nir Orion →" },
+  },
+  {
+    x: 800,
+    meta: "Station 5 · Unit 5 · Basement",
+    title: "Inquiry and the Earth Systems Approach",
+    html: "<p><strong>Our mission:</strong> spread inquiry-based learning in Earth science, built on the Earth Systems Approach, so environmental education reaches every school level in every part of the world.</p><p><strong>How:</strong> the “Stimulating the Learning Instinct” technique, with Youth Leaders running workshops in schools and universities to grow informed, empathetic, responsible global citizens.</p>",
+    link: { href: "#mission", label: "Read our mission ↓" },
+  },
+];
 
 // "Get Involved" closes the About page; these mirror the options on the
 // application form (/get-involved), which each card opens.
@@ -46,12 +101,26 @@ const waysIn = [
 
   <FaultLine from="var(--stone)" to="var(--paper)" />
 
+  <section class="story" id="our-story" aria-labelledby="story-title">
+    <div class="container">
+      <div class="story-head">
+        <p class="eyebrow">Our story, layer by layer</p>
+        <h2 id="story-title">Walk the traverse. Go back in time.</h2>
+        <p class="story-lede">
+          Geologists read history by walking across tilted rock: each step east drops you into an older layer.
+          Walk I-GYM's traverse from today's surface down to the core it is built on.
+        </p>
+      </div>
+      <Traverse id="story-traverse" caption="Traverse A–A′ · About I-GYM" units={storyUnits} stations={storyStations} />
+    </div>
+  </section>
+
 
   
 
  
 
-  <section class="mission" style="background: var(--paper);">
+  <section class="mission" id="mission" style="background: var(--stone);">
     <div class="container mission-inner">
       <div>
         <p class="eyebrow">Our Global Mission</p>
@@ -162,6 +231,15 @@ Stay connected with the latest from IGYM. Discover inspiring stories from our me
     .coming-soon-inner p,
     .values-inner p { text-align: left !important; }
   }
+
+  .story {
+    padding-block: clamp(3.5rem, 7vw, 5.5rem);
+    background: var(--paper);
+  }
+  .story-head { max-width: 46rem; margin-bottom: clamp(1.75rem, 4vw, 2.5rem); }
+  .story-head h2 { margin: 0.25rem 0 0.9rem; }
+  .story-lede { margin: 0; font-size: 1.08rem; line-height: 1.65; color: var(--ink-soft); }
+  .mission { scroll-margin-top: 76px; }
 
   .coming-soon { padding-block: clamp(2.5rem, 6vw, 4rem); }
   .coming-soon-inner {
