@@ -13,11 +13,23 @@ const totalMembers = chapters.reduce((sum, c) => sum + c.members.length, 0);
 // ---- Presentation only: flags, slugs and optional member details ----
 const slugify = (s: string) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
+// Outline pictures supplied in src/media/country-outlines/<code>.svg|png|webp
+// replace the auto-drawn outline for that country.
+const outlineFiles = import.meta.glob<string>("../media/country-outlines/*.{svg,png,webp}", {
+  eager: true, query: "?url", import: "default",
+});
+const outlinePics: Record<string, string> = {};
+for (const [path, url] of Object.entries(outlineFiles)) {
+  const code = path.split("/").pop()!.replace(/\.[^.]+$/, "").toLowerCase();
+  outlinePics[code] = url;
+}
+
 const chapterCards = chapters.map((c) => ({
   ...c,
   id: `chapter-${slugify(c.name)}`,
   href: c.code ? `/${c.code}` : null, // the chapter's own page
   // SVG path of the country's shape, drawn at build time (a supplied drawing where one exists)
+  outlinePic: c.code ? outlinePics[c.code.toLowerCase()] ?? null : null,
   outline: countryLineArt(c.name) ?? countryOutline(c.name),
   members: enrichChapterMembers(c.name, c.members),
 }));
@@ -44,7 +56,9 @@ const chapterCards = chapters.map((c) => ({
         {chapterCards.map((c) => (
           <li id={slugify(c.name)}>
             <button type="button" class="chapter-tile" data-open={c.id} aria-haspopup="dialog">
-              {c.outline && (
+              {c.outlinePic ? (
+                <span class="tile-map tile-pic" style={`--pic: url("${c.outlinePic}")`} aria-hidden="true"></span>
+              ) : c.outline && (
                 <svg class="tile-map" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
                   <path d={c.outline} vector-effect="non-scaling-stroke" />
                 </svg>
@@ -247,6 +261,15 @@ const chapterCards = chapters.map((c) => ({
     stroke-linejoin: round;
     transition: fill 0.25s ease;
   }
+  /* a supplied outline picture, recoloured to the rust accent via a mask */
+  .tile-pic {
+    background: var(--rust);
+    opacity: 0.8;
+    -webkit-mask: var(--pic) center / contain no-repeat;
+    mask: var(--pic) center / contain no-repeat;
+    transition: transform 0.35s ease, opacity 0.25s ease;
+  }
+  .chapter-tile:hover .tile-pic { opacity: 1; }
   .chapter-tile:hover .tile-map { transform: scale(1.04); }
   .chapter-tile:hover .tile-map path { fill: rgba(224, 122, 46, 0.3); }
 
