@@ -155,3 +155,83 @@ export function countryPin(chapterName: string, lon: number, lat: number, pic?: 
   const scale = 92 / Math.max(pw, ph);
   return [(100 - pw * scale) / 2 + (lon - w) * k * scale, (100 - ph * scale) / 2 + (y(n) - y(lat)) * scale];
 }
+
+// ---- Context maps: the country plus the land around it ----------------------
+
+// every country once (the detailed shapes win where both files have one)
+const uniqueFeatures: Feature[] = [...lookup.values()].filter((f, i, all) => all.indexOf(f) === i);
+
+// Sutherland–Hodgman: clip a ring to the box [lo, hi] on both axes
+const clipRing = (pts: Position[], lo: number, hi: number): Position[] => {
+  const edges: [(p: Position) => boolean, (a: Position, b: Position) => Position][] = [
+    [(p) => p[0] >= lo, (a, b) => [lo, a[1] + ((b[1] - a[1]) * (lo - a[0])) / (b[0] - a[0])]],
+    [(p) => p[0] <= hi, (a, b) => [hi, a[1] + ((b[1] - a[1]) * (hi - a[0])) / (b[0] - a[0])]],
+    [(p) => p[1] >= lo, (a, b) => [a[0] + ((b[0] - a[0]) * (lo - a[1])) / (b[1] - a[1]), lo]],
+    [(p) => p[1] <= hi, (a, b) => [a[0] + ((b[0] - a[0]) * (hi - a[1])) / (b[1] - a[1]), hi]],
+  ];
+  let out = pts;
+  for (const [inside, cross] of edges) {
+    if (!out.length) break;
+    const input = out;
+    out = [];
+    for (let i = 0; i < input.length; i++) {
+      const cur = input[i];
+      const prev = input[(i + input.length - 1) % input.length];
+      if (inside(cur)) {
+        if (!inside(prev)) out.push(cross(prev, cur));
+        out.push(cur);
+      } else if (inside(prev)) {
+        out.push(cross(prev, cur));
+      }
+    }
+  }
+  return out;
+};
+
+const toPath = (rings: Position[][]) =>
+  rings
+    .map((pts) => simplify(pts, 0.35))
+    .filter((pts) => {
+      if (pts.length < 3) return false;
+      const b = bbox(pts);
+      return b.e - b.w >= 0.6 || b.n - b.s >= 0.6;
+    })
+    .map((pts) => `M${pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")}Z`)
+    .join("");
+
+export type ContextMap = { country: string; land: string; place: (p: Position) => Position };
+
+/**
+ * The country centred in a wider window that also shows the surrounding land
+ * (e.g. the tip of India beside Sri Lanka). `margin` is how far the window extends
+ * beyond the country, as a share of its size on each side.
+ */
+export function countryContext(chapterName: string, margin = 0.6): ContextMap | null {
+  const fr = frame(chapterName);
+  const self = lookup.get(countryKey(chapterName));
+  if (!fr || !self) return null;
+  const { w, s, e, n } = fr.bounds;
+  const span = Math.max(e - w, n - s);
+  const win = { w: w - span * margin, e: e + span * margin, s: s - span * margin, n: n + span * margin };
+
+  const k = Math.cos((((n + s) / 2) * Math.PI) / 180);
+  const cx = ((w + e) / 2) * k;
+  const cy = -(n + s) / 2;
+  const scale = 100 / Math.max((win.e - win.w) * k, win.n - win.s);
+  const place = ([x, y]: Position): Position => [50 + (x * k - cx) * scale, 50 + (-y - cy) * scale];
+
+  const country = toPath(fr.kept.map((p) => p[0].map(place)));
+
+  const land: Position[][] = [];
+  for (const f of uniqueFeatures) {
+    if (f === self) continue;
+    const polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
+    for (const poly of polys) {
+      const b = bbox(poly[0]);
+      if (b.e < win.w || b.w > win.e || b.n < win.s || b.s > win.n) continue;
+      const clipped = clipRing(poly[0].map(place), -2, 102);
+      if (clipped.length >= 3) land.push(clipped);
+    }
+  }
+  return { country, land: toPath(land), place };
+}
