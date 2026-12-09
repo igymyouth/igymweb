@@ -77,14 +77,31 @@ const callout = (pin: [number, number]) => {
   };
 };
 
+// Raised-relief style (trial): the country drawn as a raised landmass with depth
+// below its edge, instead of an outlined border. Chapter codes listed here use it.
+const RELIEF = new Set(["lk"]);
+const RELIEF_STEPS = 10;
+const RELIEF_STEP = 0.6; // depth per layer, in the 100×100 box
+// the shape is scaled down a little so its depth fits inside the box
+const reliefFit = ([x, y]: [number, number]): [number, number] => [5 + x * 0.9, 1 + y * 0.9];
+const reliefSide = (k: number) => {
+  // from warm rust just under the edge to deep umber at the base
+  const t = (k - 1) / (RELIEF_STEPS - 1);
+  const mix = (a: number, b: number) => Math.round(a + (b - a) * t);
+  return `rgb(${mix(196, 112)}, ${mix(104, 46)}, ${mix(50, 14)})`;
+};
+
 const chapterCards = chapters.map((c) => {
   const code = c.code?.toLowerCase() ?? "";
-  const outlinePic = code && !countryPhotos[code] ? outlinePics[code] ?? null : null;
+  const relief = RELIEF.has(code);
+  // relief is drawn from the map data, so it doesn't use a supplied outline picture
+  const outlinePic = code && !relief && !countryPhotos[code] ? outlinePics[code] ?? null : null;
   const feature = geoFeatures[code] ?? null;
   // where the feature sits on the outline or on the supplied picture
-  const pin = feature
+  const rawPin = feature
     ? countryPin(c.name, ...feature.at, outlinePic ? (pictureProjections as Record<string, PictureProjection>)[code] ?? "eq" : null)
     : null;
+  const pin = rawPin && relief ? reliefFit(rawPin) : rawPin;
   const featurePhoto = feature && featurePhotos[code] ? { ...featurePhotos[code], credit: credits[code] ?? null } : null;
   return {
   ...c,
@@ -97,7 +114,8 @@ const chapterCards = chapters.map((c) => {
   // SVG path of the country's shape, drawn at build time (a supplied drawing where one exists)
   photo: c.code ? countryPhotos[c.code.toLowerCase()] ?? null : null,
   outlinePic,
-  outline: countryLineArt(c.name) ?? countryOutline(c.name),
+  relief,
+  outline: relief ? countryOutline(c.name) : countryLineArt(c.name) ?? countryOutline(c.name),
   members: enrichChapterMembers(c.name, c.members),
   };
 });
@@ -129,6 +147,25 @@ const chapterCards = chapters.map((c) => {
                   <defs><clipPath id={`shape-${c.code}`}><path d={c.outline} /></clipPath></defs>
                   <image href={c.photo} x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid slice" clip-path={`url(#shape-${c.code})`} />
                   <path d={c.outline} vector-effect="non-scaling-stroke" />
+                </svg>
+              ) : c.relief && c.outline ? (
+                <svg class="tile-map tile-relief" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+                  <defs>
+                    <linearGradient id={`relief-top-${c.code}`} x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0" stop-color="#FDEBD6" />
+                      <stop offset="1" stop-color="#F0B27C" />
+                    </linearGradient>
+                    <filter id={`relief-shadow-${c.code}`} x="-30%" y="-30%" width="160%" height="160%">
+                      <feGaussianBlur stdDeviation="2.4" />
+                    </filter>
+                  </defs>
+                  <g transform="translate(5 1) scale(0.9)">
+                    <path d={c.outline} transform={`translate(3 ${RELIEF_STEPS * RELIEF_STEP + 2})`} filter={`url(#relief-shadow-${c.code})`} style="fill: rgba(43, 29, 18, 0.22); stroke: none" />
+                    {Array.from({ length: RELIEF_STEPS }, (_, j) => RELIEF_STEPS - j).map((k) => (
+                      <path d={c.outline} transform={`translate(0 ${(k * RELIEF_STEP).toFixed(2)})`} style={`fill: ${reliefSide(k)}; stroke: none`} />
+                    ))}
+                    <path class="relief-top" d={c.outline} vector-effect="non-scaling-stroke" style={`fill: url(#relief-top-${c.code}); stroke: rgba(255, 248, 236, 0.85); stroke-width: 0.8`} />
+                  </g>
                 </svg>
               ) : c.outlinePic ? (
                 <span class="tile-map tile-pic" style={`--pic: ${c.outlinePic.startsWith("data:") ? `url("${c.outlinePic}")` : `url(${c.outlinePic})`}`} aria-hidden="true"></span>
@@ -388,6 +425,8 @@ const chapterCards = chapters.map((c) => {
   }
   .chapter-tile:hover .tile-pic { opacity: 1; }
   .chapter-tile:hover .tile-map { transform: scale(1.04); }
+  .tile-relief .relief-top { transition: filter 0.3s ease; }
+  .chapter-tile:hover .tile-relief .relief-top { filter: brightness(1.05) saturate(1.1); }
   .chapter-tile:hover .tile-map path { fill: rgba(224, 122, 46, 0.3); }
 
   /* the chapter's geological feature: a pin on the outline and a caption */

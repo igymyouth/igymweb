@@ -134,15 +134,8 @@ const waysIn = [
     </div>
   </section>
 
-<section class="coming-soon" style="background: var(--paper);">
-    <div class="container coming-soon-inner">
-      <p class="eyebrow">Coming soon</p>
-      <h2>Newsletter & Stories</h2>
-      <p style="text-align: justify;">
-Stay connected with the latest from IGYM. Discover inspiring stories from our members, explore blogs on Earth science and outreach, and be the first to hear about new initiatives, events, and opportunities through our newsletter.      </p>
-      <span class="coming-soon-badge">In progress</span>
-    </div>
-    <div class="container coming-soon-gallery">
+<section class="stories-gallery" style="background: var(--paper);">
+    <div class="container">
       <FieldGallery />
     </div>
   </section>
@@ -232,7 +225,6 @@ Stay connected with the latest from IGYM. Discover inspiring stories from our me
   /* justified text leaves wide gaps on narrow screens */
   @media (max-width: 600px) {
     .intro-inner .lede,
-    .coming-soon-inner p,
     .values-inner p { text-align: left !important; }
   }
 
@@ -245,29 +237,7 @@ Stay connected with the latest from IGYM. Discover inspiring stories from our me
   .story-lede { margin: 0; font-size: 1.08rem; line-height: 1.65; color: var(--ink-soft); }
   .mission { scroll-margin-top: 76px; }
 
-  .coming-soon { padding-block: clamp(2.5rem, 6vw, 4rem); }
-  .coming-soon-inner {
-    max-width: 60ch;
-    text-align: center;
-    margin-inline: auto;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-  .coming-soon-inner h2 { margin-top: 0.25rem; }
-  .coming-soon-gallery { margin-top: clamp(2.25rem, 5vw, 3.25rem); }
-  .coming-soon-badge {
-    display: inline-block;
-    margin-top: 1rem;
-    padding: 0.35rem 0.9rem;
-    border: 1px solid var(--rust);
-    border-radius: 999px;
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    letter-spacing: 0.03em;
-    color: var(--rust);
-    text-transform: uppercase;
-  }
+  .stories-gallery { padding-block: clamp(2.5rem, 6vw, 4rem); }
 
   .mission { padding-block: clamp(3rem, 7vw, 5rem); }
   .mission-inner {
