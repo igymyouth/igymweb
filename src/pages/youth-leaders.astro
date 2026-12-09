@@ -77,13 +77,15 @@ const callout = (pin: [number, number]) => {
   };
 };
 
-// Context map (trial): the country shown with the land around it, e.g. Sri Lanka
-// with the southern tip of India. Chapter codes listed here use it.
-const CONTEXT = new Set(["lk"]);
+// Context maps: each country is shown with the land around it (e.g. Sri Lanka
+// with the southern tip of India), all drawn in the same style. CONTEXT_MARGIN
+// sets how far a card zooms out, as a share of the country's size on each side.
+const CONTEXT_MARGIN: Record<string, number> = { lk: 0.6 };
+const DEFAULT_MARGIN = 0.3;
 
 const chapterCards = chapters.map((c) => {
   const code = c.code?.toLowerCase() ?? "";
-  const context = CONTEXT.has(code) ? countryContext(c.name) : null;
+  const context = countryContext(c.name, CONTEXT_MARGIN[code] ?? DEFAULT_MARGIN);
   // a context map is drawn from the map data, so it doesn't use a supplied outline picture
   const outlinePic = code && !context && !countryPhotos[code] ? outlinePics[code] ?? null : null;
   const feature = geoFeatures[code] ?? null;
@@ -141,14 +143,7 @@ const chapterCards = chapters.map((c) => {
                 </svg>
               ) : c.context ? (
                 <svg class="tile-map tile-context" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
-                  <defs>
-                    <radialGradient id={`ctx-fade-${c.code}`} cx="50%" cy="50%" r="50%">
-                      <stop offset="0.8" stop-color="#fff" />
-                      <stop offset="1" stop-color="#000" />
-                    </radialGradient>
-                    <mask id={`ctx-mask-${c.code}`}><rect width="100" height="100" fill={`url(#ctx-fade-${c.code})`} /></mask>
-                  </defs>
-                  <path class="ctx-land" d={c.context.land} mask={`url(#ctx-mask-${c.code})`} vector-effect="non-scaling-stroke" />
+                  <path class="ctx-land" d={c.context.land} vector-effect="non-scaling-stroke" />
                   <path d={c.context.country} vector-effect="non-scaling-stroke" />
                 </svg>
               ) : c.outlinePic ? (
@@ -409,7 +404,17 @@ const chapterCards = chapters.map((c) => {
   }
   .chapter-tile:hover .tile-pic { opacity: 1; }
   .chapter-tile:hover .tile-map { transform: scale(1.04); }
-  /* a context map draws the surrounding land just like the country itself */
+  /* a context map draws the surrounding land just like the country itself,
+     softly fading out at the edges of the map area */
+  .tile-context {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 16%, #000 88%, transparent),
+      linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to right, transparent, #000 16%, #000 88%, transparent),
+      linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
+    mask-composite: intersect;
+  }
   .chapter-tile:hover .tile-map path { fill: rgba(224, 122, 46, 0.3); }
 
   /* the chapter's geological feature: a pin on the outline and a caption */

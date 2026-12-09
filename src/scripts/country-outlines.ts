@@ -188,9 +188,9 @@ const clipRing = (pts: Position[], lo: number, hi: number): Position[] => {
   return out;
 };
 
-const toPath = (rings: Position[][]) =>
+const toPath = (rings: Position[][], tol = 0.35) =>
   rings
-    .map((pts) => simplify(pts, 0.35))
+    .map((pts) => simplify(pts, tol))
     .filter((pts) => {
       if (pts.length < 3) return false;
       const b = bbox(pts);
@@ -211,13 +211,16 @@ export function countryContext(chapterName: string, margin = 0.6): ContextMap | 
   const self = lookup.get(countryKey(chapterName));
   if (!fr || !self) return null;
   const { w, s, e, n } = fr.bounds;
-  const span = Math.max(e - w, n - s);
-  const win = { w: w - span * margin, e: e + span * margin, s: s - span * margin, n: n + span * margin };
-
+  // measure on the map (longitude shrinks with latitude), not in raw degrees
   const k = Math.cos((((n + s) / 2) * Math.PI) / 180);
+  const pw = (e - w) * k;
+  const ph = n - s;
+  const pad = Math.max(pw, ph) * margin;
+  const win = { w: w - pad / k, e: e + pad / k, s: s - pad, n: n + pad };
+
   const cx = ((w + e) / 2) * k;
   const cy = -(n + s) / 2;
-  const scale = 100 / Math.max((win.e - win.w) * k, win.n - win.s);
+  const scale = 100 / (Math.max(pw, ph) + 2 * pad);
   const place = ([x, y]: Position): Position => [50 + (x * k - cx) * scale, 50 + (-y - cy) * scale];
 
   const country = toPath(fr.kept.map((p) => p[0].map(place)));
@@ -228,10 +231,13 @@ export function countryContext(chapterName: string, margin = 0.6): ContextMap | 
     const polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
     for (const poly of polys) {
       const b = bbox(poly[0]);
-      if (b.e < win.w || b.w > win.e || b.n < win.s || b.s > win.n) continue;
-      const clipped = clipRing(poly[0].map(place), -2, 102);
+      const padX = (win.e - win.w) * 0.3;
+      const padY = (win.n - win.s) * 0.3;
+      if (b.e < win.w - padX || b.w > win.e + padX || b.n < win.s - padY || b.s > win.n + padY) continue;
+      // land runs past the square so it can fill a wider card; the card fades the edges
+      const clipped = clipRing(poly[0].map(place), -30, 130);
       if (clipped.length >= 3) land.push(clipped);
     }
   }
-  return { country, land: toPath(land), place };
+  return { country, land: toPath(land, 0.5), place };
 }
