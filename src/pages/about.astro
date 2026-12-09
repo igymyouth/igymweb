@@ -105,6 +105,29 @@ Stay connected with the latest from IGYM. Discover inspiring stories from our me
         <a href="/get-involved#signup" class="btn btn-primary">Apply now <span aria-hidden="true">&rarr;</span></a>
         <p>Every application is carefully reviewed, and we'll reach out with the next steps.</p>
       </div>
+
+      <!-- existing members and coordinators sign in on GeoHive -->
+      <div class="join-member">
+        <span class="join-member-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false">
+            <circle cx="12" cy="8.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.7" />
+            <path d="M4.8 19.5c1.2-3.3 4-5 7.2-5s6 1.7 7.2 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+        </span>
+        <p>
+          <strong>Already part of I-GYM?</strong>
+          <span>Members and coordinators can sign in on GeoHive.</span>
+        </p>
+        <a
+          href="https://geohive.i-gymyouth.org/login"
+          class="btn btn-ghost join-login"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Sign in <span aria-hidden="true">&#8599;</span>
+          <span class="visually-hidden">(opens GeoHive in a new tab)</span>
+        </a>
+      </div>
     </div>
   </section>
 </Layout>
@@ -256,6 +279,41 @@ Stay connected with the latest from IGYM. Discover inspiring stories from our me
   }
   .join-cta p { margin: 0; color: var(--ink-soft); font-size: 0.95rem; }
 
+  /* member sign-in strip */
+  .join-member {
+    display: flex;
+    align-items: center;
+    gap: 1rem 1.25rem;
+    margin-top: clamp(2rem, 4vw, 2.5rem);
+    padding: 18px 22px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+  }
+  .join-member-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--orange-pale);
+    color: var(--rust);
+  }
+  .join-member-icon svg { width: 22px; height: 22px; }
+  .join-member p { margin: 0; line-height: 1.45; }
+  .join-member p strong { display: block; color: var(--ink); font-weight: 600; }
+  .join-member p span { color: var(--ink-soft); font-size: 0.95rem; }
+  .join-login { margin-left: auto; white-space: nowrap; }
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
   @media (max-width: 1000px) {
     .join-ways { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
@@ -267,6 +325,8 @@ Stay connected with the latest from IGYM. Discover inspiring stories from our me
     .join-ways a { flex-direction: row; align-items: center; gap: 1rem; padding: 18px; }
     .join-arrow { margin: 0 0 0 auto; }
     .join-cta .btn { width: 100%; justify-content: center; text-align: center; }
+    .join-member { display: grid; grid-template-columns: 44px minmax(0, 1fr); padding: 18px; }
+    .join-login { grid-column: 1 / -1; margin-left: 0; width: 100%; justify-content: center; text-align: center; }
   }
 
   @media (max-width: 900px) {
