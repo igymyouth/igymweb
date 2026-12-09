@@ -29,6 +29,18 @@ const waysIn = [
       <p class="lede" style="text-align: justify;">
        {cmsAbout?.summary || "The International Geoscience Education Organisation (IGEO), the global organization that hosts the International Earth Science Olympiad (IESO), also leads several flagship initiatives aimed at strengthening Earth Science education worldwide. One of its key initiatives is the International Geoscience Youth Movement (I-GYM), a global program that inspires and empowers young geoscience enthusiasts through inquiry-based, experiential learning. By promoting hands-on scientific exploration, collaboration, and innovation, I-GYM nurtures the next generation of Earth Scientists and Environmental Leaders across the world."}
       </p>
+      <div class="intro-actions">
+        <a href="#get-involved" class="btn btn-primary">Join I-GYM <span aria-hidden="true">&darr;</span></a>
+        <a
+          href="https://geohive.i-gymyouth.org/login"
+          class="btn btn-ghost"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Member sign in <span aria-hidden="true">&#8599;</span>
+          <span class="visually-hidden">(opens GeoHive in a new tab)</span>
+        </a>
+      </div>
     </div>
   </section>
 
@@ -135,6 +147,21 @@ Stay connected with the latest from IGYM. Discover inspiring stories from our me
 <style>
   .intro { padding-block: clamp(3rem, 7vw, 5rem); }
   .intro-inner .lede { font-size: var(--step-1); max-width: 60ch; }
+  .intro-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 2rem;
+  }
+  @media (max-width: 520px) {
+    .intro-actions .btn { flex: 1 1 100%; justify-content: center; text-align: center; }
+  }
+  /* justified text leaves wide gaps on narrow screens */
+  @media (max-width: 600px) {
+    .intro-inner .lede,
+    .coming-soon-inner p,
+    .values-inner p { text-align: left !important; }
+  }
 
   .coming-soon { padding-block: clamp(2.5rem, 6vw, 4rem); }
   .coming-soon-inner {
