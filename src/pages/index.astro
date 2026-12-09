@@ -18,6 +18,7 @@ import img8 from "../media/img8.jpeg"
 // Member and chapter totals come from the same chapter data as the Youth Leaders
 // page, so both pages always show the same numbers after each build.
 import { getChapters } from "../lib/chapters";
+import FieldGallery from "../components/FieldGallery.astro";
 const allChapters = await getChapters();
 const chapterCount = allChapters.length;
 const memberCount = allChapters.reduce((sum, c) => sum + c.members.length, 0);
@@ -250,6 +251,8 @@ const chapterMarkers = allChapters
         </div>
       </div>
     </section>
+
+    <FieldGallery />
 
     <section class="sec reflections">
       <div class="container">
