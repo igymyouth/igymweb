@@ -1,7 +1,15 @@
 ---
+// "Home" is reached through the I-GYM logo on desktop; it stays in the phone menu.
 const links = [
-  { href: "/", label: "Home" },
-  { href: "/about", label: "About us" },
+  { href: "/", label: "Home", mobileOnly: true },
+  {
+    href: "/about",
+    label: "About",
+    children: [
+      { href: "/about", label: "About I-GYM", desc: "Who we are and what we do" },
+      { href: "/get-involved", label: "Get Involved", desc: "Join the movement" },
+    ],
+  },
   { href: "/i-gym-committee", label: "I-GYM Committee" },
   { href: "/youth-leaders", label: "Youth Leaders" },
   {
@@ -12,7 +20,6 @@ const links = [
       { href: "/events/outreach", label: "Outreach Initiatives", desc: "Programs hosted by Youth Leaders" },
     ],
   },
-  { href: "/get-involved", label: "Get Involved" },
 ];
 
 import { Image } from "astro:assets";
@@ -59,14 +66,16 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
           const isCurrent = current === href;
 
           if (l.children) {
-            const inSection = current === href || current.startsWith(href + "/");
+            const inSection = [href, ...l.children.map((c) => c.href)].some(
+              (h) => current === h || current.startsWith(h + "/"),
+            );
             const menuId = `sub-${href.replace(/\W+/g, "")}`;
             return (
               <li class="has-sub">
                 <div class="sub-head">
                   <a
                     href={l.href}
-                    aria-current={isCurrent ? "page" : undefined}
+                    aria-current={isCurrent && !l.children.some((c) => c.href === l.href) ? "page" : undefined}
                     class:list={[{ "is-active": inSection }]}
                   >
                     {l.label}
@@ -102,7 +111,7 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
           }
 
           return (
-            <li>
+            <li class:list={[{ "nav-mobile-only": l.mobileOnly }]}>
               <a
                 href={l.href}
                 aria-current={isCurrent ? "page" : undefined}
@@ -242,6 +251,8 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
     font-weight: 500;
   }
 
+  .nav-mobile-only { display: none; }
+
   .nav-links {
     list-style: none;
     display: flex;
@@ -283,7 +294,7 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
   }
 
   /* Narrower desktops: tighten the link spacing so every label stays on one line. */
-  @media (max-width: 1400px) and (min-width: 1241px) {
+  @media (max-width: 1400px) and (min-width: 1081px) {
     .nav-links { gap: 0.95rem; }
     .nav-inner { gap: 1.25rem; padding-inline: 1.5rem; }
     .nav-links > li.nav-cta-item { padding-left: 0.95rem; }
@@ -518,7 +529,7 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
     top: 8px;
   }
 
-  @media (max-width: 1240px) {
+  @media (max-width: 1080px) {
     .partner-badge-desktop {
       display: none;
     }
@@ -565,6 +576,8 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
       overflow: hidden;
       transition: max-height 0.25s ease;
     }
+
+    .nav-links li.nav-mobile-only { display: list-item; }
 
     .nav-links {
       flex-direction: column;
