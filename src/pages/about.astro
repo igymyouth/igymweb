@@ -7,6 +7,7 @@ import img8 from "../media/img8.jpeg"
 import img99 from "../media/image 99.png"
 import { fetchGeoHivePage } from "../lib/geohive";
 import Traverse from "../components/Traverse.astro";
+import FieldGallery from "../components/FieldGallery.astro";
 import { getChapters } from "../lib/chapters";
 
 const cmsAbout = await fetchGeoHivePage("about");
@@ -141,7 +142,10 @@ const waysIn = [
 Stay connected with the latest from IGYM. Discover inspiring stories from our members, explore blogs on Earth science and outreach, and be the first to hear about new initiatives, events, and opportunities through our newsletter.      </p>
       <span class="coming-soon-badge">In progress</span>
     </div>
-  </section> 
+    <div class="container coming-soon-gallery">
+      <FieldGallery />
+    </div>
+  </section>
 
   <section class="values" style="background: var(--paper);">
     <div class="container values-inner">
@@ -251,6 +255,7 @@ Stay connected with the latest from IGYM. Discover inspiring stories from our me
     align-items: center;
   }
   .coming-soon-inner h2 { margin-top: 0.25rem; }
+  .coming-soon-gallery { margin-top: clamp(2.25rem, 5vw, 3.25rem); }
   .coming-soon-badge {
     display: inline-block;
     margin-top: 1rem;

@@ -1,15 +1,15 @@
 ---
-// Home page photo carousel, "From the field".
-// Photos come from src/media/home-gallery (file-name order); captions and alt text
-// from src/media/home-gallery/captions.json. See the README in that folder.
+// Photo carousel for the About page's "Newsletter & Stories" section.
+// Photos come from src/media/stories-gallery (file-name order); captions and alt
+// text from src/media/stories-gallery/captions.json. See the README in that folder.
 import { Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
-import captionsRaw from "../media/home-gallery/captions.json";
+import captionsRaw from "../media/stories-gallery/captions.json";
 
 type Caption = { alt?: string; caption?: string; place?: string; year?: number | string };
 const captions = captionsRaw as Record<string, Caption>;
 
-const files = import.meta.glob<ImageMetadata>("../media/home-gallery/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}", {
+const files = import.meta.glob<ImageMetadata>("../media/stories-gallery/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}", {
   eager: true,
   import: "default",
 });
@@ -24,8 +24,9 @@ const slides = Object.entries(files)
       alt: c.alt ?? "I-GYM members during a hands-on Earth science activity",
       caption: c.caption ?? "",
       meta: [c.place, c.year].filter(Boolean).join(" · "),
-      // portrait photos are shown whole on a blurred copy of themselves, not cropped
-      portrait: img.height > img.width,
+      // The frame is 3:2. Photos close to that fill it; any other shape (portrait,
+      // square, 4:3…) is shown whole on a blurred copy of itself, so nothing is cut off.
+      whole: Math.abs(img.width / img.height - 1.5) > 0.05,
     };
   })
   .sort((a, b) => a.file.localeCompare(b.file, undefined, { numeric: true }));
@@ -35,15 +36,11 @@ const total = pad(slides.length);
 ---
 
 {slides.length > 0 && (
-  <section class="field" aria-labelledby="field-title">
-    <div class="container">
-      <div class="field-head">
-        <div>
-          <p class="eyebrow">From the field</p>
-          <h2 id="field-title">Where the learning happens.</h2>
-        </div>
-        <p class="field-count" aria-hidden="true">
-          <span class="field-count-now" data-fg-now>01</span><span class="field-count-sep">/</span>{total}
+  <div class="fg-wrap" data-fg-scope>
+      <div class="fg-bar">
+        <p class="fg-label">From the field</p>
+        <p class="fg-count" aria-hidden="true">
+          <span class="fg-count-now" data-fg-now>01</span><span class="fg-count-sep">/</span>{total}
         </p>
       </div>
 
@@ -57,17 +54,16 @@ const total = pad(slides.length);
               aria-roledescription="slide"
               aria-label={`${i + 1} of ${slides.length}`}
               aria-hidden={i === 0 ? "false" : "true"}
-              style={`--kb-x: ${i % 2 ? "-1.5%" : "1.5%"}`}
             >
-              {s.portrait && (
+              {s.whole && (
                 <Image class="fg-backdrop" src={s.img} alt="" width={96} loading="lazy" decoding="async" />
               )}
               <Image
-                class:list={[{ "fg-whole": s.portrait }]}
+                class:list={[{ "fg-whole": s.whole }]}
                 src={s.img}
                 alt={s.alt}
                 widths={[640, 960, 1400]}
-                sizes="(max-width: 1240px) calc(100vw - 2.5rem), 1180px"
+                sizes="(max-width: 1100px) calc(100vw - 2.5rem), 1050px"
                 loading={i === 0 ? "eager" : "lazy"}
                 decoding="async"
               />
@@ -118,52 +114,56 @@ const total = pad(slides.length);
           </div>
         )}
       </div>
-    </div>
-  </section>
+  </div>
 )}
 
 <style>
-  .field {
+  .fg-wrap {
     --fg-dur: 6.5s;
-    background: var(--slate);
-    color: var(--on-dark);
-    padding-block: clamp(4rem, 8vw, 6.5rem);
+    /* keep the 3:2 frame whole: on wide screens it gets narrower, never shorter */
+    max-width: min(100%, calc(min(70vh, 700px) * 1.5));
+    margin-inline: auto;
   }
-  .field .eyebrow { color: var(--ochre); }
-  .field h2 { color: var(--stone); margin: 0; max-width: 20ch; }
-
-  .field-head {
+  .fg-bar {
     display: flex;
-    align-items: flex-end;
+    align-items: baseline;
     justify-content: space-between;
-    gap: 1.5rem;
-    margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+    gap: 1rem;
+    margin-bottom: 0.75rem;
   }
-  .field-count {
+  .fg-label {
     margin: 0;
     font-family: var(--font-mono);
-    font-size: 0.85rem;
-    letter-spacing: 0.12em;
-    color: var(--on-dark);
+    font-size: 0.75rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--rust);
+  }
+  .fg-count {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    color: var(--ink-soft);
     white-space: nowrap;
   }
-  .field-count-now {
+  .fg-count-now {
     font-family: var(--font-display);
-    font-size: clamp(2.2rem, 4vw, 3rem);
+    font-size: clamp(1.6rem, 3vw, 2.1rem);
     letter-spacing: 0;
-    color: var(--ochre);
+    color: var(--rust);
     font-variant-numeric: lining-nums tabular-nums;
   }
-  .field-count-sep { margin-inline: 0.4rem; opacity: 0.5; }
+  .fg-count-sep { margin-inline: 0.35rem; opacity: 0.5; }
 
   /* ---------- stage ---------- */
   .fg-stage {
     position: relative;
     aspect-ratio: 3 / 2;
-    max-height: min(66vh, 620px);
     width: 100%;
     overflow: hidden;
     background: #1b1109;
+    box-shadow: 0 24px 48px -30px rgba(43, 29, 18, 0.55);
     touch-action: pan-y;
     user-select: none;
   }
@@ -188,7 +188,7 @@ const total = pad(slides.length);
     display: block;
     transform-origin: center;
   }
-  /* portrait photo: shown whole, over a blurred, darkened copy filling the frame */
+  /* off-shape photo: shown whole, over a blurred, darkened copy filling the frame */
   .fg-slide img.fg-whole { position: relative; object-fit: contain; }
   .fg-slide img.fg-backdrop {
     position: absolute;
@@ -197,15 +197,9 @@ const total = pad(slides.length);
     transform: scale(1.15);
     animation: none !important;
   }
-  .fg-slide.is-active img.fg-whole { animation-name: fg-drift-soft; }
-  @keyframes fg-drift-soft { from { transform: scale(1.03); } to { transform: scale(1); } }
-
-  /* slow drift on the photo in view */
-  .fg-slide.is-active img { animation: fg-drift calc(var(--fg-dur) + 1.5s) ease-out both; }
-  @keyframes fg-drift {
-    from { transform: scale(1.06) translateX(var(--kb-x)); }
-    to   { transform: scale(1) translateX(0); }
-  }
+  /* a gentle settle as each photo arrives (too small to crop anything) */
+  .fg-slide.is-active img { animation: fg-settle 1.6s ease-out both; }
+  @keyframes fg-settle { from { transform: scale(1.015); } to { transform: scale(1); } }
 
   .fg-cap {
     position: absolute;
@@ -331,7 +325,7 @@ const total = pad(slides.length);
     background: #1b1109;
     cursor: pointer;
     scroll-snap-align: center;
-    opacity: 0.45;
+    opacity: 0.55;
     transition: opacity 0.25s ease;
   }
   .fg-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -342,14 +336,14 @@ const total = pad(slides.length);
     right: 0;
     bottom: -4px;
     height: 2px;
-    background: var(--ochre);
+    background: var(--rust);
     transform: scaleX(0);
     transition: transform 0.3s ease;
   }
   .fg-thumb:hover { opacity: 0.8; }
   .fg-thumb.is-active { opacity: 1; }
   .fg-thumb.is-active::after { transform: scaleX(1); }
-  .fg-thumb:focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; opacity: 1; }
+  .fg-thumb:focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; opacity: 1; }
   .fg-thumb-n {
     position: absolute;
     left: 6px;
@@ -362,13 +356,11 @@ const total = pad(slides.length);
   }
 
   @media (max-width: 640px) {
-    .fg-stage { aspect-ratio: 4 / 3; }
     .fg-cap { padding: 3.5rem 1.1rem 1.1rem; }
     .fg-controls { top: 0.9rem; right: 0.9rem; bottom: auto; }
     .fg-btn { width: 40px; height: 40px; }
     .fg-mark { width: 16px; height: 16px; }
     .fg-mark-tr { display: none; } /* the controls sit there */
-    .field-count-now { font-size: 2rem; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -388,7 +380,7 @@ const total = pad(slides.length);
     const stage = root.querySelector<HTMLElement>("[data-fg-stage]")!;
     const bar = root.querySelector<HTMLElement>("[data-fg-bar]")!;
     const toggle = root.querySelector<HTMLButtonElement>("[data-fg-toggle]");
-    const now = root.closest("section")?.querySelector<HTMLElement>("[data-fg-now]");
+    const now = root.closest("[data-fg-scope]")?.querySelector<HTMLElement>("[data-fg-now]");
     const n = slides.length;
     if (n < 2) return;
 
