@@ -59,8 +59,28 @@ html { scroll-behavior: smooth; }
    (Chrome/Edge/Safari; other browsers simply navigate normally). */
 @view-transition { navigation: auto; }
 .site-nav { view-transition-name: site-header; }
-::view-transition-old(root),
-::view-transition-new(root) { animation-duration: 0.2s; }
+/* outgoing page fades; incoming content fades in with a slight lift */
+@keyframes vt-fade-out { to { opacity: 0; } }
+@keyframes vt-rise-in { from { opacity: 0; transform: translateY(10px); } }
+::view-transition-old(root) { animation: vt-fade-out 0.16s ease both; }
+::view-transition-new(root) { animation: vt-rise-in 0.34s cubic-bezier(0.2, 0.65, 0.3, 1) both; }
+
+/* ---------- Scroll reveal (set up by the script in Layout.astro) ---------- */
+/* before the script runs: keep page blocks hidden so nothing flashes */
+html.motion-pending main .container > * { opacity: 0; }
+html.motion [data-reveal] {
+  transition:
+    opacity 0.75s cubic-bezier(0.2, 0.65, 0.3, 1) var(--reveal-delay, 0ms),
+    transform 0.75s cubic-bezier(0.2, 0.65, 0.3, 1) var(--reveal-delay, 0ms);
+}
+html.motion [data-reveal]:not(.is-revealed) {
+  opacity: 0;
+  transform: translateY(24px);
+}
+/* the eyebrow dash draws itself in once its block is revealed */
+.eyebrow::before { transition: width 0.6s cubic-bezier(0.2, 0.65, 0.3, 1) 0.25s; }
+html.motion [data-reveal]:not(.is-revealed) .eyebrow::before,
+html.motion .eyebrow[data-reveal]:not(.is-revealed)::before { width: 0; }
 ::view-transition-group(site-header),
 ::view-transition-old(site-header),
 ::view-transition-new(site-header) { animation: none; }
