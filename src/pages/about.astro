@@ -8,6 +8,15 @@ import img99 from "../media/image 99.png"
 import { fetchGeoHivePage } from "../lib/geohive";
 
 const cmsAbout = await fetchGeoHivePage("about");
+
+// "Get Involved" closes the About page; these mirror the options on the
+// application form (/get-involved), which each card opens.
+const waysIn = [
+  "Joining an existing chapter",
+  "Starting a new chapter",
+  "Volunteering as a coordinator",
+  "Partnering or supporting I-GYM",
+];
 ---
 <Layout
   title={cmsAbout?.seo_title || "About us"}
@@ -62,6 +71,39 @@ Stay connected with the latest from IGYM. Discover inspiring stories from our me
       </div>
       <div class="values-photo">
         <Image src={img99} alt="I-GYM youth leaders in a workshop" width={651} height={433} loading="lazy" />
+      </div>
+    </div>
+  </section>
+
+  <section class="join" id="get-involved" aria-labelledby="join-title">
+    <div class="container">
+      <div class="join-head">
+        <div>
+          <p class="eyebrow">Join I-GYM</p>
+          <h2 id="join-title">Take the first step.</h2>
+        </div>
+        <p class="join-lede">
+          Whether you're a student, educator, or Earth enthusiast, there's a place for you at I-GYM.
+          Join a global community that's inspiring curiosity, advancing Earth Science Education, and
+          empowering young people to create a more sustainable future.
+        </p>
+      </div>
+
+      <ol class="join-ways" aria-label="Ways to take part">
+        {waysIn.map((w, i) => (
+          <li>
+            <a href="/get-involved#signup">
+              <span class="join-num">{String(i + 1).padStart(2, "0")}</span>
+              <span class="join-label">{w}</span>
+              <span class="join-arrow" aria-hidden="true">&rarr;</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+
+      <div class="join-cta">
+        <a href="/get-involved#signup" class="btn btn-primary">Apply now <span aria-hidden="true">&rarr;</span></a>
+        <p>Every application is carefully reviewed, and we'll reach out with the next steps.</p>
       </div>
     </div>
   </section>
@@ -136,6 +178,95 @@ Stay connected with the latest from IGYM. Discover inspiring stories from our me
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+
+  /* ---------- Get Involved (closing part) ---------- */
+  .join {
+    padding-block: clamp(3.5rem, 8vw, 6rem);
+    background: var(--stone);
+    border-top: 1px solid var(--line);
+    scroll-margin-top: 76px;
+  }
+  .join-head {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 1.5rem 4rem;
+    align-items: end;
+  }
+  .join-head h2 { margin: 0.25rem 0 0; }
+  .join-lede {
+    margin: 0;
+    font-size: var(--step-0);
+    line-height: 1.65;
+    color: var(--ink-soft);
+  }
+  .join-ways {
+    list-style: none;
+    margin: clamp(2.25rem, 5vw, 3rem) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .join-ways a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    height: 100%;
+    padding: 22px 22px 20px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--rust);
+    border-radius: 4px;
+    color: var(--ink);
+    text-decoration: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+  .join-ways a:hover,
+  .join-ways a:focus-visible {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 28px -18px rgba(43, 29, 18, 0.45);
+    border-color: var(--rust);
+  }
+  .join-num {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    color: var(--rust);
+  }
+  .join-label {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .join-arrow {
+    margin-top: auto;
+    color: var(--rust);
+    font-size: 1.1rem;
+    transition: transform 0.2s ease;
+  }
+  .join-ways a:hover .join-arrow { transform: translateX(4px); }
+  .join-cta {
+    display: flex;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    flex-wrap: wrap;
+    margin-top: clamp(2rem, 4vw, 2.75rem);
+  }
+  .join-cta p { margin: 0; color: var(--ink-soft); font-size: 0.95rem; }
+
+  @media (max-width: 1000px) {
+    .join-ways { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 760px) {
+    .join-head { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .join-ways { grid-template-columns: 1fr; }
+    .join-ways a { flex-direction: row; align-items: center; gap: 1rem; padding: 18px; }
+    .join-arrow { margin: 0 0 0 auto; }
+    .join-cta .btn { width: 100%; justify-content: center; text-align: center; }
   }
 
   @media (max-width: 900px) {

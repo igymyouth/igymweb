@@ -2,14 +2,8 @@
 // "Home" is reached through the I-GYM logo on desktop; it stays in the phone menu.
 const links = [
   { href: "/", label: "Home", mobileOnly: true },
-  {
-    href: "/about",
-    label: "About",
-    children: [
-      { href: "/about", label: "About I-GYM", desc: "Who we are and what we do" },
-      { href: "/get-involved", label: "Get Involved", desc: "Join the movement" },
-    ],
-  },
+  // Get Involved is the closing part of the About page, so "About" covers both.
+  { href: "/about", label: "About", also: ["/get-involved"] },
   { href: "/i-gym-committee", label: "I-GYM Committee" },
   { href: "/youth-leaders", label: "Youth Leaders" },
   {
@@ -110,11 +104,13 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
             );
           }
 
+          const isActive = !isCurrent && (l.also ?? []).some((h) => current === h || current.startsWith(h + "/"));
           return (
             <li class:list={[{ "nav-mobile-only": l.mobileOnly }]}>
               <a
                 href={l.href}
                 aria-current={isCurrent ? "page" : undefined}
+                class:list={[{ "is-active": isActive }]}
               >
                 {l.label}
               </a>
