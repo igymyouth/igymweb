@@ -5,7 +5,9 @@ import type { ImageMetadata } from "astro";
 import Layout from "../layouts/Layout.astro";
 import FaultLine from "../components/FaultLine.astro";
 import { enrichChapterMembers, flagSrc, getChapters, initials } from "../lib/chapters";
-import { countryOutline, countryLineArt } from "../scripts/country-outlines";
+import { countryOutline, countryLineArt, countryPin, type PictureProjection } from "../scripts/country-outlines";
+import pictureProjections from "../media/country-outlines/projections.json";
+import { geoFeatures } from "../data/geo-features";
 
 // Each member optionally supports a bio field for chapters that want to add
 // short profiles later, e.g. { name: "...", bio: "..." }
@@ -37,16 +39,26 @@ for (const [path, img] of Object.entries(photoFiles)) {
   countryPhotos[code] = (await getImage({ src: img, width: 640, format: "webp", quality: 72 })).src;
 }
 
-const chapterCards = chapters.map((c) => ({
+const chapterCards = chapters.map((c) => {
+  const code = c.code?.toLowerCase() ?? "";
+  const outlinePic = code && !countryPhotos[code] ? outlinePics[code] ?? null : null;
+  const feature = geoFeatures[code] ?? null;
+  return {
   ...c,
+  feature,
+  // where the feature sits on the outline or on the supplied picture
+  pin: feature
+    ? countryPin(c.name, ...feature.at, outlinePic ? (pictureProjections as Record<string, PictureProjection>)[code] ?? "eq" : null)
+    : null,
   id: `chapter-${slugify(c.name)}`,
   href: c.code ? `/${c.code}` : null, // the chapter's own page
   // SVG path of the country's shape, drawn at build time (a supplied drawing where one exists)
   photo: c.code ? countryPhotos[c.code.toLowerCase()] ?? null : null,
-  outlinePic: c.code ? outlinePics[c.code.toLowerCase()] ?? null : null,
+  outlinePic,
   outline: countryLineArt(c.name) ?? countryOutline(c.name),
   members: enrichChapterMembers(c.name, c.members),
-}));
+  };
+});
 ---
 
 <Layout title="Youth Leaders" description="Meet the students coordinating I-GYM chapters around the world.">
@@ -83,6 +95,12 @@ const chapterCards = chapters.map((c) => ({
                   <path d={c.outline} vector-effect="non-scaling-stroke" />
                 </svg>
               )}
+              {c.pin && (
+                <svg class="tile-map tile-pin" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+                  <circle class="pin-halo" cx={c.pin[0].toFixed(1)} cy={c.pin[1].toFixed(1)} r="3.6" />
+                  <circle class="pin-dot" cx={c.pin[0].toFixed(1)} cy={c.pin[1].toFixed(1)} r="1.5" />
+                </svg>
+              )}
               <span class="tile-top">
                 <span class="tile-flag">
                   {c.code
@@ -97,6 +115,7 @@ const chapterCards = chapters.map((c) => ({
               </span>
               <span class="tile-bottom">
                 <span class="tile-name">{c.name}</span>
+                {c.feature && <span class="tile-feature"><span class="visually-hidden">Geological feature: </span>{c.feature.name}</span>}
                 <span class="tile-cta">{c.members.length > 0 ? "View members" : "View chapter"} <span class="tile-arrow" aria-hidden="true">&rarr;</span></span>
               </span>
             </button>
@@ -123,6 +142,13 @@ const chapterCards = chapters.map((c) => ({
               <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
             </button>
           </header>
+          {c.feature && (
+            <aside class="dialog-feature">
+              <p class="dialog-feature-label">Geological feature</p>
+              <p class="dialog-feature-name">{c.feature.name} <span>· {c.feature.kind}</span></p>
+              <p class="dialog-feature-note">{c.feature.note}</p>
+            </aside>
+          )}
           {c.members.length > 0 && (
             <ul class="member-grid">
               {c.members.map((m) => (
@@ -302,6 +328,51 @@ const chapterCards = chapters.map((c) => ({
   .chapter-tile:hover .tile-pic { opacity: 1; }
   .chapter-tile:hover .tile-map { transform: scale(1.04); }
   .chapter-tile:hover .tile-map path { fill: rgba(224, 122, 46, 0.3); }
+
+  /* the chapter's geological feature: a pin on the outline and a caption */
+  .tile-pin { overflow: visible; }
+  .pin-dot { fill: var(--rust); stroke: var(--paper); stroke-width: 0.6; }
+  .pin-halo { fill: rgba(224, 122, 46, 0.22); transform-box: fill-box; transform-origin: center; }
+  .chapter-tile:hover .pin-halo { animation: pin-pulse 1.4s ease-out infinite; }
+  @keyframes pin-pulse { from { transform: scale(0.6); opacity: 1; } to { transform: scale(1.8); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .chapter-tile:hover .pin-halo { animation: none; } }
+  .tile-feature {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    color: var(--rust);
+    margin-top: -0.15rem;
+  }
+  .tile-feature::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--rust);
+    box-shadow: 0 0 0 3px rgba(224, 122, 46, 0.22);
+    flex-shrink: 0;
+  }
+
+  .dialog-feature {
+    margin: 0 0 1.5rem;
+    padding: 0.9rem 1.1rem;
+    border-left: 3px solid var(--rust);
+    background: rgba(224, 122, 46, 0.07);
+  }
+  .dialog-feature p { margin: 0; }
+  .dialog-feature-label {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--rust);
+  }
+  .dialog-feature-name { font-weight: 600; margin-top: 0.25rem !important; }
+  .dialog-feature-name span { font-weight: 400; opacity: 0.7; }
+  .dialog-feature-note { font-size: 0.92rem; line-height: 1.55; margin-top: 0.3rem !important; opacity: 0.85; }
 
   .tile-top,
   .tile-bottom { position: relative; z-index: 1; }

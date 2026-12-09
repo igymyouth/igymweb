@@ -28,3 +28,6 @@ A picture replaces the auto-drawn outline on that country's card on
 | `id.svg` | Indonesia      | `ir.svg` | Iran            |
 
 (Use `.png`/`.webp` instead of `.svg` if that's what you have — same name.)
+
+`projections.json` records the map projection each supplied picture was drawn in
+(`merc` or `eq`), so the geological-feature pin lands in the right place on it.

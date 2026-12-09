@@ -62,12 +62,14 @@ const simplify = (pts: Position[], tol: number): Position[] => {
   return pts.filter((_, i) => keep[i]);
 };
 
-/**
- * SVG path data for a chapter's country, fitted into a 100×100 box, or null if the
- * chapter can't be matched. Far-flung small territories (e.g. French Guiana for
- * France) are left out so the main shape fills the card.
- */
-export function countryOutline(chapterName: string): string | null {
+type Frame = {
+  kept: Position[][][];
+  bounds: { w: number; s: number; e: number; n: number };
+  place: (p: Position) => Position;
+};
+
+// The country's main polygons and the projection that fits them into the 100×100 box.
+function frame(chapterName: string): Frame | null {
   const f = lookup.get(countryKey(chapterName));
   if (!f) return null;
 
@@ -94,12 +96,24 @@ export function countryOutline(chapterName: string): string | null {
   const ox = (100 - pw * scale) / 2;
   const oy = (100 - ph * scale) / 2;
   const toBox = ([x, y]: Position): Position => [(x - all.w * k) * scale + ox, (y + all.n) * scale + oy];
+  return { kept, bounds: all, place: (p) => toBox(project(p)) };
+}
+
+/**
+ * SVG path data for a chapter's country, fitted into a 100×100 box, or null if the
+ * chapter can't be matched. Far-flung small territories (e.g. French Guiana for
+ * France) are left out so the main shape fills the card.
+ */
+export function countryOutline(chapterName: string): string | null {
+  const fr = frame(chapterName);
+  if (!fr) return null;
+  const { kept, place } = fr;
 
   const tol = 0.35; // in box units (0–100): plenty of detail for a card
   const parts: string[] = [];
   for (const poly of kept) {
     for (const ring of poly.slice(0, 1)) { // outer rings only: holes don't matter at this size
-      const pts = simplify(ring.map((p) => toBox(project(p))), tol);
+      const pts = simplify(ring.map(place), tol);
       if (pts.length < 3) continue;
       const [x0, y0] = pts[0];
       // skip specks smaller than about a pixel
@@ -118,4 +132,26 @@ export function countryOutline(chapterName: string): string | null {
 /** Supplied outline for a chapter's country, if one has been drawn (see outline-art.js). */
 export function countryLineArt(chapterName: string): string | null {
   return (outlineArt as Record<string, string>)[countryKey(chapterName)] ?? null;
+}
+
+/** The map projection a supplied outline picture was drawn in. */
+export type PictureProjection = "merc" | "eq";
+
+const mercY = (lat: number) => (Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) * 180) / Math.PI;
+
+/**
+ * Where a point (longitude, latitude) falls in the card's 100×100 box: on the drawn
+ * outline, or, given its projection, on a supplied picture (fitted with a 4% margin).
+ */
+export function countryPin(chapterName: string, lon: number, lat: number, pic?: PictureProjection | null): Position | null {
+  const fr = frame(chapterName);
+  if (!fr) return null;
+  if (!pic) return fr.place([lon, lat]);
+  const { w, s, e, n } = fr.bounds;
+  const k = pic === "eq" ? Math.cos((((n + s) / 2) * Math.PI) / 180) : 1;
+  const y = pic === "merc" ? mercY : (v: number) => v;
+  const pw = (e - w) * k;
+  const ph = y(n) - y(s);
+  const scale = 92 / Math.max(pw, ph);
+  return [(100 - pw * scale) / 2 + (lon - w) * k * scale, (100 - ph * scale) / 2 + (y(n) - y(lat)) * scale];
 }
