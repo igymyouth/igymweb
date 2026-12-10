@@ -4,19 +4,25 @@ import { fetchGeoHiveConfig } from "./lib/geohive";
 
 const CSP_POLICY = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' blob: https://cdnjs.cloudflare.com https://www.google.com https://www.gstatic.com https://static.cloudflareinsights.com",
+  "script-src 'self' 'unsafe-inline' blob: https://www.google.com https://www.gstatic.com https://static.cloudflareinsights.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: blob: https://cdn.jsdelivr.net https://www.gstatic.com https://geohive.i-gymyouth.org",
   "connect-src 'self' https://firestore.googleapis.com https://*.googleapis.com https://www.google.com https://cloudflareinsights.com https://geohive.i-gymyouth.org",
   "worker-src 'self' blob:",
   "child-src 'self' blob:",
-  "frame-src 'self' https://www.google.com",
+  "frame-src 'self' https://www.google.com https://geohive.i-gymyouth.org",
   "frame-ancestors 'self'",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
 ].join("; ");
+
+const HSTS_POLICY = "max-age=31536000; includeSubDomains";
+const STATIC_EXTENSIONS = new Set([
+  "html", "json", "xml", "svg", "css", "js", "mjs", "png", "jpg", "jpeg", "webp",
+  "gif", "ico", "txt", "csv", "pdf", "woff", "woff2", "ttf",
+]);
 
 function getWorkersDefaultCache(): Cache | undefined {
   if (typeof caches === "undefined") return undefined;
@@ -28,7 +34,30 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const runtimeEnv = await getRuntimeEnv();
   const isGetOrHead = request.method === "GET" || request.method === "HEAD";
   const cleanPath = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, "") : url.pathname;
-  const isStaticAsset = /\.[a-z0-9]{2,8}$/i.test(cleanPath);
+  const lastSegment = cleanPath.split("/").pop() ?? "";
+  const dotIndex = lastSegment.lastIndexOf(".");
+  const extension = dotIndex >= 0 ? lastSegment.slice(dotIndex + 1).toLowerCase() : "";
+  const isStaticAsset = STATIC_EXTENSIONS.has(extension);
+
+  // Canonical-case country paths (/CA -> /ca) redirect before any cache
+  // lookup, preserving the query string. Only fires for GET/HEAD.
+  if (isGetOrHead) {
+    const upperCountry = /^\/([A-Z]{2})$/.exec(cleanPath);
+    if (upperCountry) {
+      return new Response(null, {
+        status: 301,
+        headers: {
+          Location: `/${upperCountry[1].toLowerCase()}${url.search}`,
+          "Cache-Control": "public, max-age=60, s-maxage=300",
+          "Strict-Transport-Security": HSTS_POLICY,
+          "X-Content-Type-Options": "nosniff",
+          "X-Frame-Options": "SAMEORIGIN",
+          "Referrer-Policy": "strict-origin-when-cross-origin",
+          "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+        },
+      });
+    }
+  }
 
   const cache = request.method === "GET" && !isStaticAsset ? getWorkersDefaultCache() : undefined;
   // Cache keys are pathname-only: no SSR page reads query params, and letting
@@ -38,7 +67,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   // is also consulted before the GeoHive config fetch so HITs never pay a
   // cold-isolate round-trip; redirects are evaluated on MISS only (a new
   // redirect over an existing cached 200 takes effect on cache expiry/purge).
-  const cacheKey = cache ? new Request(`${url.origin}${url.pathname}`, { method: "GET" }) : null;
+  const cacheKey = cache ? new Request(`${url.origin}${cleanPath}`, { method: "GET" }) : null;
 
   if (cache && cacheKey) {
     try {
@@ -69,6 +98,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
           headers: {
             Location: dest.pathname + dest.search,
             "Cache-Control": "public, max-age=60, s-maxage=300",
+            "Strict-Transport-Security": HSTS_POLICY,
             "X-Content-Type-Options": "nosniff",
             "X-Frame-Options": "SAMEORIGIN",
             "Referrer-Policy": "strict-origin-when-cross-origin",
@@ -86,6 +116,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   headers.set("X-Frame-Options", "SAMEORIGIN");
   headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  headers.set("Strict-Transport-Security", HSTS_POLICY);
 
   const contentType = headers.get("content-type") || "";
   if (contentType.includes("text/html")) {

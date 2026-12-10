@@ -71,7 +71,8 @@ jobs:
           fi
 
       - name: Deploy to Cloudflare Workers
-        if: env.HAS_CF_TOKEN == 'true' && ((github.event_name == 'push' && github.ref == 'refs/heads/master') || github.event_name == 'workflow_dispatch')
+        id: deploy
+        if: env.HAS_CF_TOKEN == 'true' && ((github.event_name == 'push' && github.ref == 'refs/heads/master') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'))
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -83,7 +84,7 @@ jobs:
         env:
           RUNNER_TOKEN: ${{ secrets.GEOHIVE_DEPLOY_TOKEN }}
           JOB_ID: ${{ inputs.job_id }}
-          JOB_STATUS: ${{ job.status }}
+          DEPLOY_OUTCOME: ${{ steps.deploy.outcome }}
           GH_RUN_ID: ${{ github.run_id }}
         run: |
           if [ -z "$RUNNER_TOKEN" ]; then
@@ -91,6 +92,6 @@ jobs:
             exit 0
           fi
           FINAL="failed"
-          if [ "$JOB_STATUS" = "success" ]; then FINAL="succeeded"; fi
+          if [ "$DEPLOY_OUTCOME" = "success" ]; then FINAL="succeeded"; fi
           jq -n --arg jobId "$JOB_ID" --arg status "$FINAL" --arg runId "$GH_RUN_ID" --arg sha "$GITHUB_SHA" '{jobId: $jobId, status: $status, githubRunId: $runId, commitSha: $sha}' \
             | curl -fsSL -X POST -H "Authorization: Bearer $RUNNER_TOKEN" -H "Content-Type: application/json" -d @- "https://geohive.i-gymyouth.org/api/deploy/callback"

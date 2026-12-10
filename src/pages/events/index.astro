@@ -13,14 +13,18 @@ import {
 const runtimeEnv = await getRuntimeEnv();
 const geohiveBase = getGeoHiveBaseUrl(runtimeEnv);
 
-const [upcoming, pageCms] = await Promise.all([
+const [upcomingResult, pageCms] = await Promise.all([
   fetchGeoHiveEvents({ upcoming: true }, runtimeEnv),
   fetchGeoHivePage("events", runtimeEnv),
 ]);
+const upcomingUnavailable = upcomingResult === null;
+const upcoming = upcomingResult ?? [];
 
 Astro.response.headers.set(
   "Cache-Control",
-  "public, max-age=30, s-maxage=120, stale-while-revalidate=300",
+  upcomingUnavailable
+    ? "private, no-store"
+    : "public, max-age=30, s-maxage=120, stale-while-revalidate=300",
 );
 
 const sections = [
@@ -105,7 +109,7 @@ function formatEventDate(startsAt: string, tz: string): string {
             const registerHref =
               e.registration_mode === "external" && e.external_url
                 ? resolveGeoHiveUrl(e.external_url, runtimeEnv)
-                : `${geohiveBase}/events/${e.slug}`;
+                : `${geohiveBase}/events/${encodeURIComponent(e.slug)}`;
             const isClosed = !noRegistration && e.registration_mode === "closed";
             return (
               <li class="event-row">
@@ -115,7 +119,7 @@ function formatEventDate(startsAt: string, tz: string): string {
                     <h3>{e.title}</h3>
                     <span class="tag" style={{ color, borderColor: color }}>{e.event_type}</span>
                     {e.chapter_code && (
-                      <a href={`/${e.chapter_code}`} class="tag chapter-tag">
+                      <a href={`/${encodeURIComponent(e.chapter_code)}`} class="tag chapter-tag">
                         {e.chapter_code.toUpperCase()}
                       </a>
                     )}
@@ -132,7 +136,7 @@ function formatEventDate(startsAt: string, tz: string): string {
                   <span class="tag event-cta">Registration closed</span>
                 ) : noRegistration ? (
                   <a
-                    href={`${geohiveBase}/events/${e.slug}`}
+                    href={`${geohiveBase}/events/${encodeURIComponent(e.slug)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     class="btn btn-ghost event-cta"
@@ -141,7 +145,7 @@ function formatEventDate(startsAt: string, tz: string): string {
                   </a>
                 ) : (
                   <a
-                    href={registerHref || `${geohiveBase}/events/${e.slug}`}
+                    href={registerHref || `${geohiveBase}/events/${encodeURIComponent(e.slug)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     class="btn btn-ghost event-cta"

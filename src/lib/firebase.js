@@ -10,7 +10,6 @@ const firebaseConfig = {
   storageBucket: "igymweb.firebasestorage.app",
   messagingSenderId: "479568094609",
   appId: "1:479568094609:web:e7d81e86e01996a31fa630",
-  measurementId: "G-J8LV618JFD"
 };
 
 // Initialize Firebase
@@ -21,13 +20,17 @@ export const db = getFirestore(app);
 let appCheckPromise;
 
 /**
- * Activate Firebase App Check (reCAPTCHA Enterprise / Fraud Defense) on demand
- * when PUBLIC_FIREBASE_APP_CHECK_SITE_KEY is configured.
+ * Activate Firebase App Check (reCAPTCHA Enterprise / Fraud Defense) on demand.
+ * Fails closed: throws when PUBLIC_FIREBASE_APP_CHECK_SITE_KEY is unset so
+ * callers cannot silently submit without bot protection. The key is read at
+ * runtime/build time via import.meta.env (PUBLIC_ prefix) as before.
  */
 export async function ensureAppCheck() {
   if (typeof window === "undefined") return;
   const siteKey = import.meta.env.PUBLIC_FIREBASE_APP_CHECK_SITE_KEY?.trim();
-  if (!siteKey) return;
+  if (!siteKey) {
+    throw new Error("Firebase App Check is not configured (missing PUBLIC_FIREBASE_APP_CHECK_SITE_KEY).");
+  }
 
   if (!appCheckPromise) {
     appCheckPromise = import("firebase/app-check").then(

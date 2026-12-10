@@ -5,9 +5,43 @@ import { Image } from "astro:assets";
 import FaultLine from "../components/FaultLine.astro";
 import img8 from "../media/img8.jpeg"
 import img99 from "../media/image 99.png"
-import { fetchGeoHivePage } from "../lib/geohive";
+import { fetchGeoHivePage, renderSafeMarkdown } from "../lib/geohive";
 
 const cmsAbout = await fetchGeoHivePage("about");
+
+// GeoHive `cms_pages` overlay: when an `about` page is published in GeoHive,
+// render its body_md / structured sections; otherwise the hardcoded copy
+// below is used unchanged. Sections follow the GeoHive Normal Pages CMS
+// shape ({ eyebrow, heading, body, imageUrl }); title/text keys are also
+// tolerated for robustness.
+interface CmsAboutSection {
+  eyebrow?: string;
+  heading?: string;
+  body?: string;
+}
+const cmsSections: CmsAboutSection[] = (() => {
+  if (!cmsAbout?.sections_json) return [];
+  try {
+    const parsed = JSON.parse(cmsAbout.sections_json) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((s) => s && typeof s === "object")
+      .map((s) => {
+        const rec = s as Record<string, unknown>;
+        const str = (v: unknown) => (typeof v === "string" ? v : undefined);
+        return {
+          eyebrow: str(rec.eyebrow),
+          heading: str(rec.heading) ?? str(rec.title),
+          body: str(rec.body) ?? str(rec.text),
+        };
+      })
+      .filter((s) => s.heading || s.body);
+  } catch {
+    return [];
+  }
+})();
+const cmsBodyHtml = cmsAbout?.body_md?.trim() ? renderSafeMarkdown(cmsAbout.body_md) : "";
+const hasCmsOverlay = Boolean(cmsBodyHtml) || cmsSections.length > 0;
 ---
 <Layout
   title={cmsAbout?.seo_title || "About us"}
@@ -29,6 +63,21 @@ const cmsAbout = await fetchGeoHivePage("about");
   
 
  
+
+  {hasCmsOverlay && (
+    <section class="cms-overlay" style="background: var(--paper);">
+      <div class="container cms-overlay-inner">
+        {cmsBodyHtml && <div class="cms-body" set:html={cmsBodyHtml} />}
+        {cmsSections.map((sec) => (
+          <article class="cms-section">
+            {sec.eyebrow && <p class="eyebrow">{sec.eyebrow}</p>}
+            {sec.heading && <h2>{sec.heading}</h2>}
+            {sec.body && <div class="cms-section-body" set:html={renderSafeMarkdown(sec.body)} />}
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
 
   <section class="mission" style="background: var(--paper);">
     <div class="container mission-inner">
@@ -70,6 +119,11 @@ Stay connected with the latest from IGYM. Discover inspiring stories from our me
 <style>
   .intro { padding-block: clamp(3rem, 7vw, 5rem); }
   .intro-inner .lede { font-size: var(--step-1); max-width: 60ch; }
+
+  .cms-overlay { padding-block: clamp(3rem, 7vw, 5rem) 0; }
+  .cms-overlay-inner { display: flex; flex-direction: column; gap: 2.5rem; max-width: 820px; }
+  .cms-body :global(p), .cms-section-body :global(p) { color: var(--ink-soft); max-width: 65ch; }
+  .cms-section h2 { margin-bottom: 0.75rem; }
 
   .coming-soon { padding-block: clamp(2.5rem, 6vw, 4rem); }
   .coming-soon-inner {

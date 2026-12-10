@@ -2,7 +2,7 @@
 export const prerender = true;
 import Layout from "../layouts/Layout.astro";
 import FaultLine from "../components/FaultLine.astro";
-import { enrichChapterMembers, flagSrc, getChapters, initials } from "../lib/chapters";
+import { flagSrc, getChapters, initials } from "../lib/chapters";
 import { countryOutline, countryLineArt } from "../scripts/country-outlines";
 
 // Each member optionally supports a bio field for chapters that want to add
@@ -19,7 +19,7 @@ const chapterCards = chapters.map((c) => ({
   href: c.code ? `/${c.code}` : null, // the chapter's own page
   // SVG path of the country's shape, drawn at build time (a supplied drawing where one exists)
   outline: countryLineArt(c.name) ?? countryOutline(c.name),
-  members: enrichChapterMembers(c.name, c.members),
+  members: c.members,
 }));
 ---
 

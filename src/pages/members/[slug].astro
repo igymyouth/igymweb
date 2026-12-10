@@ -17,7 +17,26 @@ if (!member) {
   Astro.response.headers.set("Cache-Control", "public, max-age=60, s-maxage=300, stale-while-revalidate=600");
 }
 
-const photoUrl = member?.photoUrl ? resolveGeoHiveUrl(member.photoUrl, runtimeEnv) : "";
+const resolvedPhotoUrl = member?.photoUrl ? resolveGeoHiveUrl(member.photoUrl, runtimeEnv) : "";
+// Only render a photo whose host the CSP img-src allows (same-origin
+// relative, GeoHive media origin, jsDelivr/gstatic CDNs, or data:); anything
+// else falls back to the initials avatar so a hostile feed row cannot make
+// the page load (and leak a referrer to) an arbitrary image host.
+function isCspAllowedPhotoUrl(value: string): boolean {
+  if (!value) return false;
+  if (value.startsWith("/") && !value.startsWith("//")) return true;
+  if (value.startsWith("data:")) return true;
+  try {
+    const parsed = new URL(value);
+    if (parsed.username || parsed.password) return false;
+    return ["geohive.i-gymyouth.org", "cdn.jsdelivr.net", "www.gstatic.com"].includes(
+      parsed.hostname,
+    );
+  } catch {
+    return false;
+  }
+}
+const photoUrl = isCspAllowedPhotoUrl(resolvedPhotoUrl) ? resolvedPhotoUrl : "";
 const bioHtml = member?.bioMd ? renderSafeMarkdown(member.bioMd) : "";
 // External member links go through the same scheme-validating resolver as
 // every other GeoHive URL; unsafe schemes (javascript:, data:, …) drop out.
@@ -35,7 +54,7 @@ const linkEntries = member?.links
   >
     <section class="intro">
       <div class="container">
-        <a href={`/${member.chapterCode}`} class="back-link">
+        <a href={`/${encodeURIComponent(member.chapterCode)}`} class="back-link">
           <span aria-hidden="true">&larr;</span> {member.chapterName} Chapter
         </a>
 
@@ -77,7 +96,7 @@ const linkEntries = member?.links
           <dl class="profile-dl">
             <div>
               <dt>Chapter</dt>
-              <dd><a href={`/${member.chapterCode}`}>{member.chapterName}</a></dd>
+              <dd><a href={`/${encodeURIComponent(member.chapterCode)}`}>{member.chapterName}</a></dd>
             </div>
             {member.roleTitle && (
               <div>

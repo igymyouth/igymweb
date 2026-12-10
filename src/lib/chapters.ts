@@ -16,8 +16,6 @@ export interface ChapterMember {
   isLead?: boolean;
 }
 
-export type MemberExtra = Omit<ChapterMember, "name">;
-
 export interface Chapter {
   id: string;
   name: string;
@@ -97,11 +95,6 @@ export function initials(name: string): string {
     .toUpperCase();
 }
 
-/** Return chapter members as provided by GeoHive (kept as compatibility helper). */
-export function enrichChapterMembers(_chapterName: string, members: ChapterMember[]): ChapterMember[] {
-  return members;
-}
-
 function normalizeFirestoreMember(entry: unknown): ChapterMember | null {
   if (typeof entry === "string" && entry.trim()) {
     return { name: entry.trim() };
@@ -114,9 +107,10 @@ function normalizeFirestoreMember(entry: unknown): ChapterMember | null {
 }
 
 function fromGeoHiveChapter(c: GeoHiveChapter, runtimeEnv?: Record<string, unknown>): Chapter {
+  const rawCode = String(c.code ?? "");
   const code =
-    typeof c.code === "string" && /^[a-z]{2}$/i.test(c.code.trim())
-      ? c.code.trim().toLowerCase()
+    typeof c.code === "string" && /^[a-z]{2}$/i.test(rawCode.trim())
+      ? rawCode.trim().toLowerCase()
       : flagToIsoCode(c.flag);
   // GeoHive sanitizes at write time, but sanitize again at this render sink
   // so pre-fix or otherwise-compromised rows can never reach `set:html` raw.
@@ -126,22 +120,24 @@ function fromGeoHiveChapter(c: GeoHiveChapter, runtimeEnv?: Record<string, unkno
   const customHtml =
     sanitizedCustomHtml || (code === "ca" ? CANADA_SHOWCASE_FALLBACK_HTML : undefined);
 
+  const chapterName = String(c.name ?? "");
+  const memberList = Array.isArray(c.memberList) ? c.memberList : [];
   return {
-    id: code || c.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-    name: c.name,
+    id: code || chapterName.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+    name: chapterName,
     flag: c.flag || "",
     code,
     lat: typeof c.lat === "number" ? c.lat : null,
     lng: typeof c.lng === "number" ? c.lng : null,
-    members: (c.memberList || []).map((m) => ({
-      id: m.id,
-      slug: m.slug ?? null,
-      name: m.name,
-      role: m.role || undefined,
-      institution: m.institution || undefined,
-      bio: m.bio || undefined,
-      photo: m.photoUrl ? resolveGeoHiveUrl(m.photoUrl, runtimeEnv) : undefined,
-      isLead: Boolean(m.isLead),
+    members: memberList.map((m) => ({
+      id: m?.id,
+      slug: m?.slug ?? null,
+      name: String(m?.name ?? ""),
+      role: m?.role || undefined,
+      institution: m?.institution || undefined,
+      bio: m?.bio || undefined,
+      photo: m?.photoUrl ? resolveGeoHiveUrl(m.photoUrl, runtimeEnv) : undefined,
+      isLead: Boolean(m?.isLead),
     })),
     customHtml,
   };
@@ -197,7 +193,10 @@ export async function getChapters(runtimeEnv?: Record<string, unknown>): Promise
     }
   }
 
-  if (!chapters.some((c) => c.code === "ca")) {
+  // Only synthesize Canada during a GeoHive outage (null/empty bundle). A
+  // non-empty bundle that simply has no `ca` chapter must not gain a phantom.
+  const bundleUnavailable = !bundle || bundle.chapters.length === 0;
+  if (bundleUnavailable && !chapters.some((c) => c.code === "ca")) {
     chapters.push({ ...CANADA_FALLBACK });
   }
 

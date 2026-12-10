@@ -165,7 +165,8 @@ export function resolveGeoHiveUrl(
   rawUrl: string | null | undefined,
   runtimeEnv?: Record<string, unknown>,
 ): string {
-  const trimmed = (rawUrl || "").trim();
+  if (typeof rawUrl !== "string") return "";
+  const trimmed = rawUrl.trim();
   if (!trimmed) return "";
   if (trimmed.startsWith("/")) {
     // Browser URL parsing resolves `/\evil.example` and `/<TAB>/evil.example`
@@ -187,6 +188,7 @@ export function resolveGeoHiveUrl(
   }
   try {
     const u = new URL(trimmed);
+    if (u.username || u.password) return "";
     if (u.protocol === "https:" || u.protocol === "http:") {
       return u.toString();
     }
@@ -273,6 +275,11 @@ async function fetchGeoHiveJson<T>(
     const data = (await res.json()) as T;
     if (ttlMs > 0) {
       memCache.set(url, { value: data, expiresAt: now + ttlMs });
+      while (memCache.size > 200) {
+        const oldest = memCache.keys().next().value;
+        if (oldest === undefined) break;
+        memCache.delete(oldest);
+      }
     }
     return data;
   } catch {
@@ -292,7 +299,9 @@ export async function fetchGeoHiveChaptersBundle(runtimeEnv?: Record<string, unk
   }>("/api/public/chapters", runtimeEnv, 30_000);
   if (!data || !Array.isArray(data.chapters)) return null;
   return {
-    chapters: data.chapters,
+    chapters: data.chapters.filter(
+      (c) => Boolean(c) && typeof (c as { name?: unknown }).name === "string",
+    ),
     outreach: Array.isArray(data.outreach) ? data.outreach : [],
     pastEvents: Array.isArray(data.pastEvents) ? data.pastEvents : [],
   };
@@ -301,7 +310,7 @@ export async function fetchGeoHiveChaptersBundle(runtimeEnv?: Record<string, unk
 export async function fetchGeoHiveEvents(
   params: { chapter?: string; upcoming?: boolean } = {},
   runtimeEnv?: Record<string, unknown>,
-): Promise<GeoHivePublicEvent[]> {
+): Promise<GeoHivePublicEvent[] | null> {
   const qs = new URLSearchParams();
   if (params.chapter) qs.set("chapter", params.chapter);
   if (params.upcoming) qs.set("upcoming", "1");
@@ -311,7 +320,10 @@ export async function fetchGeoHiveEvents(
     runtimeEnv,
     20_000,
   );
-  return Array.isArray(data?.events) ? data.events : [];
+  // null = fetch failure (callers must not edge-cache an outage empty state);
+  // [] = GeoHive answered and there legitimately are no events.
+  if (!data) return null;
+  return Array.isArray(data.events) ? data.events : [];
 }
 
 export async function fetchGeoHiveMemberBySlug(
@@ -324,18 +336,6 @@ export async function fetchGeoHiveMemberBySlug(
     30_000,
   );
   return data?.member ?? null;
-}
-
-export async function fetchGeoHiveMembersByChapter(
-  chapterCode: string,
-  runtimeEnv?: Record<string, unknown>,
-): Promise<GeoHivePublicMember[]> {
-  const data = await fetchGeoHiveJson<{ members?: GeoHivePublicMember[] }>(
-    `/api/public/members?chapter=${encodeURIComponent(chapterCode)}`,
-    runtimeEnv,
-    30_000,
-  );
-  return Array.isArray(data?.members) ? data.members : [];
 }
 
 export async function fetchGeoHivePage(

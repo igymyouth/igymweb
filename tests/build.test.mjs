@@ -66,6 +66,12 @@ test("built hybrid dist contains prerendered static routes, worker entrypoint, a
   assert.doesNotMatch(notFoundHtml, /Welcome to Firebase Hosting/);
   assert.match(notFoundHtml, /404 — Off the Map/);
   assert.match(indexHtml, /https:\/\/geohive\.i-gymyouth\.org/);
+  assert.match(indexHtml, /<link rel="canonical" href="[^"]+"/);
+  assert.match(indexHtml, /property="og:title"/);
+  assert.match(indexHtml, /property="og:description"/);
+  assert.match(indexHtml, /property="og:url"/);
+  assert.match(indexHtml, /property="og:type" content="website"/);
+  assert.match(indexHtml, /name="twitter:card"/);
 });
 
 test("prerendered HTML uses optimized images, descriptive alt text, accessible controls, and valid local assets", () => {
@@ -166,6 +172,13 @@ test("Cloudflare _headers, middleware CSP, and firestore.rules stay aligned with
   assert.match(middlewareSrc, /https:\/\/static\.cloudflareinsights\.com/);
   assert.match(middlewareSrc, /https:\/\/cloudflareinsights\.com/);
   assert.match(middlewareSrc, /https:\/\/geohive\.i-gymyouth\.org/);
+  // cdnjs is scoped to the Canada atlas document (/ca/* in _headers) only;
+  // the main /* CSP (and therefore the middleware CSP) must not allow it.
+  assert.doesNotMatch(middlewareSrc.slice(middlewareSrc.indexOf("const CSP_POLICY"), middlewareSrc.indexOf("].join", middlewareSrc.indexOf("const CSP_POLICY"))), /cdnjs/);
+  assert.doesNotMatch(headersCsp, /cdnjs/);
+  assert.match(headersRaw, /\/ca\/\*[\s\S]*?Content-Security-Policy:[^\n]*https:\/\/cdnjs\.cloudflare\.com/);
+  assert.match(headersRaw, /Strict-Transport-Security:\s*max-age=31536000/);
+  assert.match(middlewareSrc, /Strict-Transport-Security/);
 
   const firebaseCfg = JSON.parse(fs.readFileSync(path.join(root, "firebase.json"), "utf8"));
   assert.equal(firebaseCfg.firestore?.rules, "firestore.rules");
@@ -352,6 +365,29 @@ test("built worker bundle excludes GeoJSON payloads and stays within size budget
   walk(serverDir);
   assert.deepEqual(offenders, [], `Worker bundle must not contain GeoJSON data: ${offenders.join(", ")}`);
   assert.ok(serverBytes < 2_000_000, `Worker bundle grew too large: ${serverBytes} bytes (budget 2,000,000)`);
+
+  // Client budget: the Natural Earth GeoJSON stays a static client asset
+  // (< 1.8 MB) and never enters the Worker bundle above; total client JS
+  // (dist/client/_astro/*.js) stays under 3 MB (measured ~2.22 MB).
+  const clientAssets = [];
+  const walkClient = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walkClient(full);
+      else clientAssets.push(full);
+    }
+  };
+  walkClient(clientDir);
+  const geojsonAssets = clientAssets.filter((f) => /countries.*\.geojson$/i.test(path.basename(f)));
+  assert.ok(geojsonAssets.length >= 1, "Expected a countries.geojson client asset in dist/client/");
+  for (const asset of geojsonAssets) {
+    const size = fs.statSync(asset).size;
+    assert.ok(size < 1_800_000, `countries.geojson client asset too large: ${asset} is ${size} bytes (budget 1,800,000)`);
+  }
+  const clientJsBytes = clientAssets
+    .filter((f) => path.dirname(f) === path.join(clientDir, "_astro") && f.endsWith(".js"))
+    .reduce((sum, f) => sum + fs.statSync(f).size, 0);
+  assert.ok(clientJsBytes < 3_000_000, `dist/client JS grew too large: ${clientJsBytes} bytes (budget 3,000,000)`);
 });
 
 test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outreach, and edge redirects", async () => {
@@ -716,12 +752,26 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
     const unknownPastRes = await worker.fetch("http://igymweb.local/events/past/does-not-exist");
     assert.equal(unknownPastRes.status, 404);
 
-    // 8. Legacy /mentors redirect and canonical-case country handling.
+    // 8. Legacy /mentors redirect and canonical-case country handling:
+    // uppercase two-letter country paths 301 to lowercase (search preserved).
     const mentorsRes = await worker.fetch("http://igymweb.local/mentors", { redirect: "manual" });
     assert.equal(mentorsRes.status, 301);
     assert.equal(mentorsRes.headers.get("location"), "/i-gym-committee");
-    const upperCaRes = await worker.fetch("http://igymweb.local/CA");
-    assert.equal(upperCaRes.status, 200);
+    const upperCaRes = await worker.fetch("http://igymweb.local/CA", { redirect: "manual" });
+    assert.equal(upperCaRes.status, 301);
+    assert.equal(upperCaRes.headers.get("location"), "/ca");
+    assert.match(upperCaRes.headers.get("strict-transport-security") || "", /max-age=31536000/);
+    const upperCaSearchRes = await worker.fetch("http://igymweb.local/CA?x=1", { redirect: "manual" });
+    assert.equal(upperCaSearchRes.status, 301);
+    assert.equal(upperCaSearchRes.headers.get("location"), "/ca?x=1");
+
+    // 8b. sitemap.xml lists static routes plus GeoHive chapter/member slugs.
+    const sitemapRes = await worker.fetch("http://igymweb.local/sitemap.xml");
+    assert.equal(sitemapRes.status, 200);
+    const sitemapBody = await sitemapRes.text();
+    assert.match(sitemapBody, /<loc>http:\/\/igymweb\.local\/ca<\/loc>/);
+    assert.match(sitemapBody, /<loc>http:\/\/igymweb\.local\/members\/in-aarav-sharma<\/loc>/);
+    assert.match(sitemapBody, /<loc>http:\/\/igymweb\.local\/events\/past\/igym-2026<\/loc>/);
 
     // 9. GeoHive outage: memCache failures are not sticky, member lookups 404,
     // and already-cached pages keep serving from the edge cache.

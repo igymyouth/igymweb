@@ -155,6 +155,8 @@ const chapterMarkers = allChapters
         <div class="map-frame">
           <div
             id="map"
+            role="img"
+            aria-label="Interactive globe showing I-GYM chapter locations around the world"
             data-markers={JSON.stringify(chapterMarkers)}
           ></div>
         </div>
@@ -647,10 +649,11 @@ const chapterMarkers = allChapters
           import("swiper"),
           import("swiper/modules"),
         ]);
+        const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         new Swiper(swiperEl, {
           modules: [Navigation, Pagination, Autoplay],
           loop: true,
-          autoplay: { delay: 4000, disableOnInteraction: false },
+          autoplay: prefersReducedMotion ? false : { delay: 4000, disableOnInteraction: false },
           pagination: { el: ".log-swiper .swiper-pagination", clickable: true },
           navigation: { nextEl: ".log-swiper .swiper-button-next", prevEl: ".log-swiper .swiper-button-prev" },
         });
