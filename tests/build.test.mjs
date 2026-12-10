@@ -410,11 +410,32 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
               starts_at: "2026-12-20T14:00:00.000Z",
               ends_at: null,
               timezone: "UTC",
+              registration_required: 1,
               registration_mode: "open",
               external_url: null,
               capacity: 250,
               registered_count: 10,
               updated_at: "2026-12-07T00:00:00Z",
+            },
+            {
+              id: "evt_open_walkin",
+              slug: "open-walkin-talk",
+              title: "Open Walk-In GeoTalk",
+              summary: "Drop in without registration.",
+              description_md: "",
+              event_type: "webinar",
+              chapter_code: null,
+              location_text: "Online",
+              is_virtual: 1,
+              starts_at: "2026-12-22T14:00:00.000Z",
+              ends_at: null,
+              timezone: "UTC",
+              registration_required: 0,
+              registration_mode: "open",
+              external_url: null,
+              capacity: null,
+              registered_count: 0,
+              updated_at: "2026-12-10T00:00:00Z",
             },
           ],
         }),
@@ -506,7 +527,10 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
     // 5. SSR /events, /events/outreach, /events/past, /events/past/igym-2026, /members/in-aarav-sharma
     const eventsRes = await worker.fetch("http://igymweb.local/events");
     assert.equal(eventsRes.status, 200);
-    assert.match(await eventsRes.text(), /I-GYM 2026 Global Townhall/);
+    const eventsHtml = await eventsRes.text();
+    assert.match(eventsHtml, /I-GYM 2026 Global Townhall/);
+    assert.match(eventsHtml, /Open Walk-In GeoTalk/);
+    assert.match(eventsHtml, /No registration required/);
 
     const outreachRes = await worker.fetch("http://igymweb.local/events/outreach");
     assert.equal(outreachRes.status, 200);
