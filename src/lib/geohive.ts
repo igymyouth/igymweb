@@ -93,6 +93,7 @@ export interface GeoHivePublicEvent {
   starts_at: string;
   ends_at: string | null;
   timezone: string;
+  registration_required?: number;
   registration_mode: "open" | "approval" | "closed" | "external";
   external_url: string | null;
   capacity: number | null;

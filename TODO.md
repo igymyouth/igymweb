@@ -11,7 +11,7 @@
 ## Completed Baseline (Milestone 5 Cutover)
 - [x] Switched `astro.config.mjs` to `output: "server"` with `@astrojs/cloudflare` (`imageService: "compile"`) and `wrangler.jsonc` (`ASSETS` + `nodejs_compat` + `GEOHIVE_API_BASE`).
 - [x] Created `src/lib/geohive.ts` (`fetchGeoHiveChaptersBundle`, `fetchGeoHiveEvents`, `fetchGeoHiveMemberBySlug`, `fetchGeoHivePage`, `fetchGeoHiveConfig`, `resolveGeoHiveUrl`, `renderSafeMarkdown`).
-- [x] Migrated `/[country]`, `/members/[slug]`, `/events`, `/events/outreach`, `/events/past`, and `/events/past/[slug]` to `prerender = false` with `s-maxage` + `stale-while-revalidate`.
+- [x] Migrated `/[country]`, `/members/[slug]`, `/events`, `/events/outreach`, `/events/past`, and `/events/past/[slug]` to `prerender = false` with `s-maxage` + `stale-while-revalidate` (including `registration_required === 0` handling on `/events` so no-registration events show `No registration required` + `Details ↗`).
 - [x] Added `src/middleware.ts` security headers, CSP (`https://geohive.i-gymyouth.org`), GeoHive `igymweb.redirects` `301`s, and `caches.default` edge caching (`X-Edge-Cache: HIT|MISS`).
 - [x] Added Cloudflare Workers PR previews (`wrangler versions upload`) and production deploys in `.github/workflows/ci.yml` and retired Firebase Hosting & Google Sheets sync.
 
