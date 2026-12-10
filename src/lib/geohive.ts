@@ -167,11 +167,23 @@ export function resolveGeoHiveUrl(
 ): string {
   const trimmed = (rawUrl || "").trim();
   if (!trimmed) return "";
-  if (trimmed.startsWith("/api/")) {
-    return `${getGeoHiveBaseUrl(runtimeEnv)}${trimmed}`;
-  }
-  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) {
-    return trimmed;
+  if (trimmed.startsWith("/")) {
+    // Browser URL parsing resolves `/\evil.example` and `/<TAB>/evil.example`
+    // off-site, so reject backslash/control forms outright. `/api/…` paths are
+    // pinned to the GeoHive origin; other relative paths must parse back to
+    // this origin and are returned as path+query+fragment only.
+    if (/[\u0000-\u001f\u007f\\]/.test(trimmed)) return "";
+    try {
+      const parsed = new URL(trimmed, getGeoHiveBaseUrl(runtimeEnv));
+      if (trimmed.startsWith("/api/")) {
+        return parsed.origin === new URL(getGeoHiveBaseUrl(runtimeEnv)).origin ? parsed.toString() : "";
+      }
+      const local = new URL(trimmed, "https://i-gymyouth.org");
+      if (local.origin !== "https://i-gymyouth.org") return "";
+      return `${local.pathname}${local.search}${local.hash}`;
+    } catch {
+      return "";
+    }
   }
   try {
     const u = new URL(trimmed);

@@ -19,8 +19,12 @@ if (!member) {
 
 const photoUrl = member?.photoUrl ? resolveGeoHiveUrl(member.photoUrl, runtimeEnv) : "";
 const bioHtml = member?.bioMd ? renderSafeMarkdown(member.bioMd) : "";
+// External member links go through the same scheme-validating resolver as
+// every other GeoHive URL; unsafe schemes (javascript:, data:, …) drop out.
 const linkEntries = member?.links
-  ? Object.entries(member.links).filter(([, v]) => typeof v === "string" && v.trim())
+  ? Object.entries(member.links)
+      .map(([label, value]) => [label, resolveGeoHiveUrl(value, runtimeEnv)] as const)
+      .filter(([, value]) => Boolean(value))
   : [];
 ---
 

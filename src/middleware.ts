@@ -30,24 +30,15 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const cleanPath = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, "") : url.pathname;
   const isStaticAsset = /\.[a-z0-9]{2,8}$/i.test(cleanPath);
 
-  if (isGetOrHead && !isStaticAsset) {
-    const cfg = await fetchGeoHiveConfig(runtimeEnv);
-    const target = cfg.redirects[cleanPath] ?? cfg.redirects[url.pathname];
-    if (typeof target === "string" && target.startsWith("/")) {
-      const dest = new URL(target, url.origin);
-      dest.search = url.search;
-      return new Response(null, {
-        status: 301,
-        headers: {
-          Location: dest.pathname + dest.search,
-          "Cache-Control": "public, max-age=60, s-maxage=300",
-        },
-      });
-    }
-  }
-
   const cache = request.method === "GET" && !isStaticAsset ? getWorkersDefaultCache() : undefined;
-  const cacheKey = cache ? new Request(`${url.origin}${url.pathname}${url.search}`, { method: "GET" }) : null;
+  // Cache keys are pathname-only: no SSR page reads query params, and letting
+  // arbitrary query strings into the key would let any unauthenticated caller
+  // bust caches.default at will (signed preview tokens must be verified
+  // explicitly before they may bypass the cache — see TODO Phase 1). The cache
+  // is also consulted before the GeoHive config fetch so HITs never pay a
+  // cold-isolate round-trip; redirects are evaluated on MISS only (a new
+  // redirect over an existing cached 200 takes effect on cache expiry/purge).
+  const cacheKey = cache ? new Request(`${url.origin}${url.pathname}`, { method: "GET" }) : null;
 
   if (cache && cacheKey) {
     try {
@@ -63,6 +54,28 @@ export const onRequest = defineMiddleware(async (context, next) => {
       }
     } catch {
       // Ignore cache lookup errors in local/non-CF environments
+    }
+  }
+
+  if (isGetOrHead && !isStaticAsset) {
+    const cfg = await fetchGeoHiveConfig(runtimeEnv);
+    const target = cfg.redirects[cleanPath] ?? cfg.redirects[url.pathname];
+    if (typeof target === "string" && target.startsWith("/")) {
+      const dest = new URL(target, url.origin);
+      if (dest.origin === url.origin) {
+        dest.search = url.search;
+        return new Response(null, {
+          status: 301,
+          headers: {
+            Location: dest.pathname + dest.search,
+            "Cache-Control": "public, max-age=60, s-maxage=300",
+            "X-Content-Type-Options": "nosniff",
+            "X-Frame-Options": "SAMEORIGIN",
+            "Referrer-Policy": "strict-origin-when-cross-origin",
+            "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+          },
+        });
+      }
     }
   }
 
