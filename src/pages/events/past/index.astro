@@ -11,14 +11,16 @@ const remotePast = bundle?.pastEvents ?? [];
 
 Astro.response.headers.set(
   "Cache-Control",
-  "public, max-age=60, s-maxage=300, stale-while-revalidate=600",
+  bundle
+    ? "public, max-age=60, s-maxage=300, stale-while-revalidate=600"
+    : "private, no-store",
 );
 
 const pastList: Array<{ date: string; title: string; location: string; href?: string }> = remotePast.map((p) => ({
   date: p.dates_label || p.year_label || "Past Event",
   title: p.title,
   location: p.location || p.venue || "International",
-  href: `/events/past/${p.slug}`,
+  href: `/events/past/${encodeURIComponent(p.slug)}`,
 }));
 
 // Events with a page in the site itself, listed until GeoHive has them.

@@ -80,7 +80,26 @@ export function formatCoordinates(lat: number, lng: number): string {
 
 /** CDN SVG flag image URL for a lowercase ISO 3166-1 alpha-2 country code. */
 export function flagSrc(code: string): string {
-  return `https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/flags/4x3/${code}.svg`;
+  const safeCode = /^[a-z]{2}$/.test(code) ? code : "xx";
+  return `https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/flags/4x3/${safeCode}.svg`;
+}
+
+/**
+ * Whether a resolved photo URL's host is allowed by the site CSP img-src
+ * (same-origin relative, GeoHive media origin, or the flag/photo CDNs).
+ * Anything else falls back to initials avatars instead of a broken,
+ * CSP-blocked image. Resolved URLs never carry data: payloads here.
+ */
+export function isCspAllowedPhotoUrl(value: string): boolean {
+  if (!value) return false;
+  if (value.startsWith("/") && !value.startsWith("//")) return true;
+  try {
+    const parsed = new URL(value);
+    if (parsed.protocol !== "https:" || parsed.username || parsed.password) return false;
+    return ["geohive.i-gymyouth.org", "cdn.jsdelivr.net", "www.gstatic.com"].includes(parsed.hostname);
+  } catch {
+    return false;
+  }
 }
 
 /** First and last initials of a member's name for avatar placeholders. */
@@ -174,7 +193,9 @@ export async function getChapters(runtimeEnv?: Record<string, unknown>): Promise
   const bundle = await fetchGeoHiveChaptersBundle(runtimeEnv);
   let chapters: Chapter[] = [];
 
-  if (bundle && bundle.chapters.length > 0) {
+  if (bundle) {
+    // A successful GeoHive answer (even legitimately empty) is authoritative:
+    // never fall through to the legacy Firestore replica.
     chapters = bundle.chapters.map((c) => fromGeoHiveChapter(c, runtimeEnv));
   } else {
     const saInput =
@@ -193,10 +214,9 @@ export async function getChapters(runtimeEnv?: Record<string, unknown>): Promise
     }
   }
 
-  // Only synthesize Canada during a GeoHive outage (null/empty bundle). A
-  // non-empty bundle that simply has no `ca` chapter must not gain a phantom.
-  const bundleUnavailable = !bundle || bundle.chapters.length === 0;
-  if (bundleUnavailable && !chapters.some((c) => c.code === "ca")) {
+  // Only synthesize Canada during a GeoHive outage (null bundle). A
+  // successful bundle that simply has no `ca` chapter must not gain a phantom.
+  if (!bundle && !chapters.some((c) => c.code === "ca")) {
     chapters.push({ ...CANADA_FALLBACK });
   }
 

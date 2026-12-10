@@ -235,7 +235,9 @@ import FaultLine from "../components/FaultLine.astro";
         errors.forEach((err) => {
           setFieldError(err.field, err.message);
         });
-        showStatus(errors.map((err) => err.message).join(" "), "error");
+        // Per-field role="alert" messages announce details; move focus to the
+        // first invalid field instead of duplicating a joined summary.
+        document.getElementById(errors[0].field)?.focus();
         return;
       }
 

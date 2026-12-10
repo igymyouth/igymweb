@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { getRuntimeEnv } from "../lib/cf-env";
+import { getChapters } from "../lib/chapters";
 import { fetchGeoHiveChaptersBundle } from "../lib/geohive";
 
 export const prerender = false;
@@ -27,33 +28,36 @@ function escapeXml(value: string): string {
     .replace(/'/g, "&apos;");
 }
 
-export const GET: APIRoute = async ({ url }) => {
-  const origin = url.origin;
+export const GET: APIRoute = async () => {
+  // Canonical production origin regardless of the request host (preview
+  // deployments must not mint preview-host sitemap locs).
+  const origin = "https://i-gymyouth.org";
   const paths = new Set(STATIC_PATHS);
+  let degraded = false;
 
   try {
     const runtimeEnv = await getRuntimeEnv();
-    const bundle = await fetchGeoHiveChaptersBundle(runtimeEnv);
-    if (bundle) {
-      for (const chapter of bundle.chapters) {
-        const code = String(chapter.code ?? "").trim().toLowerCase();
-        if (/^[a-z]{2}$/.test(code)) paths.add(`/${code}`);
-        const members = Array.isArray(chapter.memberList) ? chapter.memberList : [];
-        for (const member of members) {
-          const slug = member?.slug;
-          if (typeof slug === "string" && slug.trim()) {
-            paths.add(`/members/${encodeURIComponent(slug.trim())}`);
-          }
-        }
+    const [chapters, bundle] = await Promise.all([
+      getChapters(runtimeEnv),
+      fetchGeoHiveChaptersBundle(runtimeEnv),
+    ]);
+    if (!bundle) degraded = true;
+    for (const chapter of chapters) {
+      if (chapter.code) paths.add(`/${chapter.code}`);
+      for (const member of chapter.members) {
+        if (member.slug) paths.add(`/members/${encodeURIComponent(member.slug)}`);
       }
+    }
+    if (bundle) {
       for (const past of bundle.pastEvents) {
         const slug = String(past.slug ?? "").trim();
         if (slug) paths.add(`/events/past/${encodeURIComponent(slug)}`);
       }
-      // Upcoming GeoHive events have no igymweb detail route (they live on
-      // GeoHive), so only past-event slugs are listed for this origin.
     }
+    // Upcoming GeoHive events have no igymweb detail route (they live on
+    // GeoHive), so only past-event slugs are listed for this origin.
   } catch {
+    degraded = true;
     // Degrade to the static-only list on fetch failure.
   }
 
@@ -68,7 +72,9 @@ export const GET: APIRoute = async ({ url }) => {
   return new Response(body, {
     headers: {
       "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, max-age=60, s-maxage=300, stale-while-revalidate=600",
+      "Cache-Control": degraded
+        ? "private, no-store"
+        : "public, max-age=60, s-maxage=300, stale-while-revalidate=600",
     },
   });
 };

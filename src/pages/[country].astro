@@ -7,6 +7,7 @@ import {
   formatCoordinates,
   getChapters,
   initials,
+  isCspAllowedPhotoUrl,
   type Chapter,
 } from "../lib/chapters";
 import { getRuntimeEnv } from "../lib/cf-env";
@@ -39,9 +40,9 @@ const upcomingChapterEvents = upcomingChapterEventsResult ?? [];
 if (!chapter) {
   Astro.response.status = 404;
   Astro.response.headers.set("Cache-Control", "no-store");
-} else if (!bundle) {
-  // GeoHive bundle unavailable (incl. the Canada-fallback case): never
-  // edge-cache a page rendered from degraded/outage data.
+} else if (!bundle || upcomingChapterEventsResult === null) {
+  // GeoHive bundle or chapter-events fetch unavailable (incl. the
+  // Canada-fallback case): never edge-cache degraded/outage data.
   Astro.response.headers.set("Cache-Control", "private, no-store");
 } else {
   Astro.response.headers.set("Cache-Control", "public, max-age=60, s-maxage=300, stale-while-revalidate=600");
@@ -129,7 +130,7 @@ function formatEventStart(startsAt: string, tz: string): string {
                 <ul class="leader-grid">
                   {members.map((m) => (
                     <li class="leader-item">
-                      {m.photo
+                      {m.photo && isCspAllowedPhotoUrl(m.photo)
                         ? <img class="avatar" src={m.photo} alt="" width="44" height="44" loading="lazy" />
                         : <span class="avatar" aria-hidden="true">{initials(m.name)}</span>}
                       <div class="leader-info">
@@ -162,7 +163,7 @@ function formatEventStart(startsAt: string, tz: string): string {
                 <div
                   id="chapter-map"
                   class="chapter-map"
-                  role="img"
+                  role="region"
                   data-name={chapter.name}
                   data-lat={chapter.lat}
                   data-lng={chapter.lng}

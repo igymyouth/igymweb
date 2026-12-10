@@ -769,16 +769,17 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
     const sitemapRes = await worker.fetch("http://igymweb.local/sitemap.xml");
     assert.equal(sitemapRes.status, 200);
     const sitemapBody = await sitemapRes.text();
-    assert.match(sitemapBody, /<loc>http:\/\/igymweb\.local\/ca<\/loc>/);
-    assert.match(sitemapBody, /<loc>http:\/\/igymweb\.local\/members\/in-aarav-sharma<\/loc>/);
-    assert.match(sitemapBody, /<loc>http:\/\/igymweb\.local\/events\/past\/igym-2026<\/loc>/);
+    assert.match(sitemapBody, /<loc>https:\/\/i-gymyouth\.org\/ca<\/loc>/);
+    assert.match(sitemapBody, /<loc>https:\/\/i-gymyouth\.org\/members\/in-aarav-sharma<\/loc>/);
+    assert.match(sitemapBody, /<loc>https:\/\/i-gymyouth\.org\/events\/past\/igym-2026<\/loc>/);
 
     // 9. GeoHive outage: memCache failures are not sticky, member lookups 404,
     // and already-cached pages keep serving from the edge cache.
     geoHiveDown = true;
     try {
       const downMemberRes = await worker.fetch("http://igymweb.local/members/in-brand-new-member");
-      assert.equal(downMemberRes.status, 404);
+      assert.equal(downMemberRes.status, 503);
+      assert.equal(downMemberRes.headers.get("retry-after"), "60");
       const downEventsRes = await worker.fetch("http://igymweb.local/events?while=down");
       assert.equal(downEventsRes.status, 200);
       assert.equal(downEventsRes.headers.get("x-edge-cache"), "HIT");

@@ -1,3 +1,5 @@
+import type { ImageMetadata } from "astro";
+
 export interface GeoHiveChapterMember {
   id?: string;
   slug?: string | null;
@@ -36,6 +38,10 @@ export interface GeoHiveOutreachImage {
   layout: "lead" | "tall" | "wide" | "more";
   alt: string;
   caption: string;
+  width?: number;
+  height?: number;
+  /** Build-time image metadata for locally bundled photos (Astro <Image>). */
+  localMeta?: ImageMetadata;
 }
 
 export interface GeoHiveOutreachItem {
@@ -176,8 +182,13 @@ export function resolveGeoHiveUrl(
     if (/[\u0000-\u001f\u007f\\]/.test(trimmed)) return "";
     try {
       const parsed = new URL(trimmed, getGeoHiveBaseUrl(runtimeEnv));
-      if (trimmed.startsWith("/api/")) {
-        return parsed.origin === new URL(getGeoHiveBaseUrl(runtimeEnv)).origin ? parsed.toString() : "";
+      if (trimmed.toLowerCase().startsWith("/api/")) {
+        // Normalized pathname must still be under /api/ (no `..` traversal
+        // escaping the pin while staying on the GeoHive origin).
+        return parsed.origin === new URL(getGeoHiveBaseUrl(runtimeEnv)).origin &&
+          parsed.pathname.toLowerCase().startsWith("/api/")
+          ? parsed.toString()
+          : "";
       }
       const local = new URL(trimmed, "https://i-gymyouth.org");
       if (local.origin !== "https://i-gymyouth.org") return "";
@@ -302,8 +313,22 @@ export async function fetchGeoHiveChaptersBundle(runtimeEnv?: Record<string, unk
     chapters: data.chapters.filter(
       (c) => Boolean(c) && typeof (c as { name?: unknown }).name === "string",
     ),
-    outreach: Array.isArray(data.outreach) ? data.outreach : [],
-    pastEvents: Array.isArray(data.pastEvents) ? data.pastEvents : [],
+    outreach: (Array.isArray(data.outreach) ? data.outreach : [])
+      .filter((o) => Boolean(o) && typeof o === "object")
+      .map((o) => ({
+        ...o,
+        images: Array.isArray(o.images) ? o.images.filter((i) => Boolean(i) && typeof i === "object") : [],
+        facts: Array.isArray(o.facts) ? o.facts : [],
+        steps: Array.isArray(o.steps) ? o.steps : [],
+      })),
+    pastEvents: (Array.isArray(data.pastEvents) ? data.pastEvents : [])
+      .filter((p) => Boolean(p) && typeof p === "object")
+      .map((p) => ({
+        ...p,
+        facts: Array.isArray(p.facts) ? p.facts : [],
+        sections: Array.isArray(p.sections) ? p.sections : [],
+        aims: Array.isArray(p.aims) ? p.aims : [],
+      })),
   };
 }
 
@@ -326,16 +351,29 @@ export async function fetchGeoHiveEvents(
   return Array.isArray(data.events) ? data.events : [];
 }
 
+/**
+ * Returns the member, null for authoritative 404 (unknown/unpublished slug),
+ * or undefined for transport failures so pages can answer 503 instead of a
+ * misleading 404 during a GeoHive outage.
+ */
 export async function fetchGeoHiveMemberBySlug(
   slug: string,
   runtimeEnv?: Record<string, unknown>,
-): Promise<GeoHivePublicMember | null> {
-  const data = await fetchGeoHiveJson<{ member?: GeoHivePublicMember }>(
-    `/api/public/members?slug=${encodeURIComponent(slug)}`,
-    runtimeEnv,
-    30_000,
-  );
-  return data?.member ?? null;
+): Promise<GeoHivePublicMember | null | undefined> {
+  const base = getGeoHiveBaseUrl(runtimeEnv);
+  try {
+    const res = await fetch(`${base}/api/public/members?slug=${encodeURIComponent(slug)}`, {
+      headers: { accept: "application/json" },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (res.status === 404) return null;
+    if (!res.ok) return undefined;
+    const data = (await res.json().catch(() => null)) as { member?: GeoHivePublicMember } | null;
+    if (!data?.member || typeof data.member !== "object") return null;
+    return data.member;
+  } catch {
+    return undefined;
+  }
 }
 
 export async function fetchGeoHivePage(

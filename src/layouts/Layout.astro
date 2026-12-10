@@ -9,7 +9,15 @@ interface Props {
 }
 const { title, description = "IGYM is the International Geoscience Youth Movement — a global network of student chapters and IGEO alumni bringing young people into earth science." } = Astro.props;
 const fullTitle = `${title} · IGYM`;
-const canonicalUrl = new URL(Astro.url.pathname, Astro.url.origin).toString();
+// Canonical form: no trailing slash (except root), lowercase country segment.
+// 404 pages omit canonical/OG-url entirely instead of self-canonicalizing.
+const is404Page = Astro.response.status === 404;
+let canonicalPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
+const firstSegment = canonicalPath.split("/")[1] ?? "";
+if (/^[A-Za-z]{2}$/.test(firstSegment) && canonicalPath.split("/").filter(Boolean).length === 1) {
+  canonicalPath = `/${firstSegment.toLowerCase()}`;
+}
+const canonicalUrl = is404Page ? "" : new URL(canonicalPath, Astro.url.origin).toString();
 ---
 <!doctype html>
 <html lang="en">
@@ -17,17 +25,17 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.url.origin).toString();
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="canonical" href={canonicalUrl} />
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonicalUrl} />
+    {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:url" content={canonicalUrl} />
+    {canonicalUrl && <meta name="twitter:url" content={canonicalUrl} />}
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

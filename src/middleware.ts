@@ -8,7 +8,7 @@ const CSP_POLICY = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: blob: https://cdn.jsdelivr.net https://www.gstatic.com https://geohive.i-gymyouth.org",
-  "connect-src 'self' https://firestore.googleapis.com https://*.googleapis.com https://www.google.com https://cloudflareinsights.com https://geohive.i-gymyouth.org",
+  "connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://appcheck.googleapis.com https://www.google.com https://cloudflareinsights.com https://geohive.i-gymyouth.org",
   "worker-src 'self' blob:",
   "child-src 'self' blob:",
   "frame-src 'self' https://www.google.com https://geohive.i-gymyouth.org",
@@ -17,6 +17,14 @@ const CSP_POLICY = [
   "base-uri 'self'",
   "form-action 'self'",
 ].join("; ");
+
+// SSR /ca additionally allows the Canada atlas D3 script from cdnjs (the
+// chapter-scoped sanitizer allowlist emits it there); the static /ca/*
+// document gets the same allowance via public/_headers (`!` detaches).
+const CSP_POLICY_CA = CSP_POLICY.replace(
+  "blob: https://www.google.com",
+  "blob: https://cdnjs.cloudflare.com https://www.google.com",
+);
 
 const HSTS_POLICY = "max-age=31536000; includeSubDomains";
 const STATIC_EXTENSIONS = new Set([
@@ -37,7 +45,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const lastSegment = cleanPath.split("/").pop() ?? "";
   const dotIndex = lastSegment.lastIndexOf(".");
   const extension = dotIndex >= 0 ? lastSegment.slice(dotIndex + 1).toLowerCase() : "";
-  const isStaticAsset = STATIC_EXTENSIONS.has(extension);
+  // /sitemap.xml is dynamic (GeoHive-backed) despite its .xml extension and
+  // must stay edge-cacheable like other SSR pages.
+  const isStaticAsset = STATIC_EXTENSIONS.has(extension) && cleanPath !== "/sitemap.xml";
 
   // Canonical-case country paths (/CA -> /ca) redirect before any cache
   // lookup, preserving the query string. Only fires for GET/HEAD.
@@ -117,11 +127,14 @@ export const onRequest = defineMiddleware(async (context, next) => {
   headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
   headers.set("Strict-Transport-Security", HSTS_POLICY);
+  if (url.hostname.endsWith(".workers.dev")) {
+    headers.set("X-Robots-Tag", "noindex");
+  }
 
   const contentType = headers.get("content-type") || "";
   if (contentType.includes("text/html")) {
     if (!headers.has("Content-Security-Policy")) {
-      headers.set("Content-Security-Policy", CSP_POLICY);
+      headers.set("Content-Security-Policy", cleanPath === "/ca" ? CSP_POLICY_CA : CSP_POLICY);
     }
     if (!headers.has("Cache-Control")) {
       headers.set("Cache-Control", "no-cache");

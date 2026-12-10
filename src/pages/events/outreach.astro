@@ -1,5 +1,6 @@
 ---
 export const prerender = false;
+import { Image } from "astro:assets";
 import Layout from "../../layouts/Layout.astro";
 import FaultLine from "../../components/FaultLine.astro";
 import { getRuntimeEnv } from "../../lib/cf-env";
@@ -125,7 +126,7 @@ function imgsByLayout(images: GeoHiveOutreachImage[] | undefined, layout: GeoHiv
                   const src = resolveGeoHiveUrl(img.url, runtimeEnv);
                   return src ? (
                     <figure class="story-lead">
-                      <img src={src} alt={img.alt || story.title} loading="lazy" />
+                      {img.localMeta ? <Image src={img.localMeta} alt={img.alt || story.title} widths={[480, 900, 1400]} sizes="(max-width: 768px) 100vw, 1200px" loading="lazy" /> : <img src={src} alt={img.alt || story.title} loading="lazy" />}
                       {img.caption && <figcaption>{img.caption}</figcaption>}
                     </figure>
                   ) : null;
@@ -166,7 +167,7 @@ function imgsByLayout(images: GeoHiveOutreachImage[] | undefined, layout: GeoHiv
                           const src = resolveGeoHiveUrl(img.url, runtimeEnv);
                           return src ? (
                             <figure>
-                              <img src={src} alt={img.alt || story.title} loading="lazy" />
+                              {img.localMeta ? <Image src={img.localMeta} alt={img.alt || story.title} widths={[480, 900, 1400]} sizes="(max-width: 768px) 100vw, 1200px" loading="lazy" /> : <img src={src} alt={img.alt || story.title} loading="lazy" />}
                               {img.caption && <figcaption>{img.caption}</figcaption>}
                             </figure>
                           ) : null;
@@ -179,7 +180,7 @@ function imgsByLayout(images: GeoHiveOutreachImage[] | undefined, layout: GeoHiv
                           const src = resolveGeoHiveUrl(img.url, runtimeEnv);
                           return src ? (
                             <figure>
-                              <img src={src} alt={img.alt || story.title} loading="lazy" />
+                              {img.localMeta ? <Image src={img.localMeta} alt={img.alt || story.title} widths={[480, 900, 1400]} sizes="(max-width: 768px) 100vw, 1200px" loading="lazy" /> : <img src={src} alt={img.alt || story.title} loading="lazy" />}
                               {img.caption && <figcaption>{img.caption}</figcaption>}
                             </figure>
                           ) : null;
@@ -194,7 +195,7 @@ function imgsByLayout(images: GeoHiveOutreachImage[] | undefined, layout: GeoHiv
                             const src = resolveGeoHiveUrl(img.url, runtimeEnv);
                             return src ? (
                               <figure>
-                                <img src={src} alt={img.alt || story.title} loading="lazy" />
+                                {img.localMeta ? <Image src={img.localMeta} alt={img.alt || story.title} widths={[480, 900, 1400]} sizes="(max-width: 768px) 100vw, 1200px" loading="lazy" /> : <img src={src} alt={img.alt || story.title} loading="lazy" />}
                                 {img.caption && <figcaption>{img.caption}</figcaption>}
                               </figure>
                             ) : null;

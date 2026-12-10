@@ -33,14 +33,18 @@ export async function ensureAppCheck() {
   }
 
   if (!appCheckPromise) {
-    appCheckPromise = import("firebase/app-check").then(
-      ({ initializeAppCheck, ReCaptchaEnterpriseProvider }) => {
+    appCheckPromise = import("firebase/app-check")
+      .then(({ initializeAppCheck, ReCaptchaEnterpriseProvider }) => {
         initializeAppCheck(app, {
           provider: new ReCaptchaEnterpriseProvider(siteKey),
           isTokenAutoRefreshEnabled: true,
         });
-      },
-    );
+      })
+      .catch((err) => {
+        // Allow the next submit to retry instead of caching the rejection.
+        appCheckPromise = undefined;
+        throw err;
+      });
   }
   await appCheckPromise;
 }

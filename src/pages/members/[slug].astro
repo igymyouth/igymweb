@@ -2,7 +2,7 @@
 export const prerender = false;
 import Layout from "../../layouts/Layout.astro";
 import FaultLine from "../../components/FaultLine.astro";
-import { flagSrc, initials } from "../../lib/chapters";
+import { flagSrc, initials, isCspAllowedPhotoUrl } from "../../lib/chapters";
 import { getRuntimeEnv } from "../../lib/cf-env";
 import { fetchGeoHiveMemberBySlug, renderSafeMarkdown, resolveGeoHiveUrl } from "../../lib/geohive";
 
@@ -10,7 +10,12 @@ const slug = (Astro.params.slug || "").trim();
 const runtimeEnv = await getRuntimeEnv();
 const member = slug ? await fetchGeoHiveMemberBySlug(slug, runtimeEnv) : null;
 
-if (!member) {
+if (member === undefined) {
+  // GeoHive unreachable: say so honestly instead of a misleading 404.
+  Astro.response.status = 503;
+  Astro.response.headers.set("Cache-Control", "no-store");
+  Astro.response.headers.set("Retry-After", "60");
+} else if (!member) {
   Astro.response.status = 404;
   Astro.response.headers.set("Cache-Control", "no-store");
 } else {
@@ -18,24 +23,8 @@ if (!member) {
 }
 
 const resolvedPhotoUrl = member?.photoUrl ? resolveGeoHiveUrl(member.photoUrl, runtimeEnv) : "";
-// Only render a photo whose host the CSP img-src allows (same-origin
-// relative, GeoHive media origin, jsDelivr/gstatic CDNs, or data:); anything
-// else falls back to the initials avatar so a hostile feed row cannot make
-// the page load (and leak a referrer to) an arbitrary image host.
-function isCspAllowedPhotoUrl(value: string): boolean {
-  if (!value) return false;
-  if (value.startsWith("/") && !value.startsWith("//")) return true;
-  if (value.startsWith("data:")) return true;
-  try {
-    const parsed = new URL(value);
-    if (parsed.username || parsed.password) return false;
-    return ["geohive.i-gymyouth.org", "cdn.jsdelivr.net", "www.gstatic.com"].includes(
-      parsed.hostname,
-    );
-  } catch {
-    return false;
-  }
-}
+// Only render a photo whose host the CSP img-src allows; anything else falls
+// back to the initials avatar (see isCspAllowedPhotoUrl in lib/chapters).
 const photoUrl = isCspAllowedPhotoUrl(resolvedPhotoUrl) ? resolvedPhotoUrl : "";
 const bioHtml = member?.bioMd ? renderSafeMarkdown(member.bioMd) : "";
 // External member links go through the same scheme-validating resolver as
