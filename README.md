@@ -124,6 +124,7 @@ Requires **Node.js `>= 22.23.4`** (CI runs Node `24`) and **npm**.
 
 ```bash
 npm install
+npm run lint:style  # Zero-dependency style/hygiene lint (scripts/lint.mjs)
 npm run cf-typegen  # Generates Worker Env bindings in worker-configuration.d.ts
 npm run dev         # Starts dev server at http://localhost:4321
 npm run check       # Runs Astro & TypeScript diagnostics (astro check)
@@ -134,6 +135,7 @@ npm run preview     # Runs local Wrangler dev server
 ```
 
 - **Automatic CI/CD (`.github/workflows/ci.yml` & `geohive-deploy.yml`):**
+  - Both workflows run `npm run lint:style` (zero-dependency style/hygiene lint) before `cf-typegen`, `check`, `typecheck`, `build`, and `test`.
   - Same-repo pull requests run verification + upload an isolated Worker preview (`wrangler versions upload --preview-alias pr-<N>`) and comment the preview URL on the PR.
   - Pushes to `master` (and GeoHive-triggered `geohive-deploy.yml` runs) verify, build, test, and deploy to Cloudflare Workers (`igymweb` → `https://i-gymyouth.org`).
 - **Execution & Documentation Standards ([AGENTS.md](./AGENTS.md), [TODO.md](./TODO.md)):** Every work turn must update `TODO.md`, `README.md` (if structure/routes/commands change), parent `PROJECT_CONTEXT.md` & `EXPANSION_CONTEXT.md`, and `/privacy` (if data handling changes), run verification checks before code changes, and commit repository changes before finishing.
