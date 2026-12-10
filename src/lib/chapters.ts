@@ -3,6 +3,7 @@ import {
   resolveGeoHiveUrl,
   type GeoHiveChapter,
 } from "./geohive";
+import { sanitizeCustomHtml } from "./html-sanitize";
 
 export interface ChapterMember {
   id?: string;
@@ -117,7 +118,13 @@ function fromGeoHiveChapter(c: GeoHiveChapter, runtimeEnv?: Record<string, unkno
     typeof c.code === "string" && /^[a-z]{2}$/i.test(c.code.trim())
       ? c.code.trim().toLowerCase()
       : flagToIsoCode(c.flag);
-  const customHtml = (c.custom_html || "").trim() || (code === "ca" ? CANADA_SHOWCASE_FALLBACK_HTML : undefined);
+  // GeoHive sanitizes at write time, but sanitize again at this render sink
+  // so pre-fix or otherwise-compromised rows can never reach `set:html` raw.
+  const sanitizedCustomHtml = sanitizeCustomHtml((c.custom_html || "").trim(), {
+    chapterCode: code ?? undefined,
+  });
+  const customHtml =
+    sanitizedCustomHtml || (code === "ca" ? CANADA_SHOWCASE_FALLBACK_HTML : undefined);
 
   return {
     id: code || c.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),

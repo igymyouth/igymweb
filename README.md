@@ -49,6 +49,7 @@ Website for the **International Geoscience Youth Movement (I-GYM)**, built with 
 │   │   ├── firestore-rest.js              # Service Account OAuth2/REST helper & unit-tested decoder
 │   │   ├── firebase.js                    # Firebase app, Firestore client & optional App Check initialization
 │   │   └── geohive.ts                     # GeoHive public API client, media URL resolver & safe Markdown renderer
+  │   │   └── html-sanitize.ts               # Allowlist sanitizer for GeoHive chapter custom_html (mirrored in geohive/src/lib/html-sanitize.ts — keep in sync)
 │   ├── media/                             # Local logos, workshop/outreach photos, and committee portraits
 │   ├── middleware.ts                      # Security headers, CSP, GeoHive dynamic 301 redirects & caches.default SSR cache
 │   ├── pages/
@@ -104,7 +105,7 @@ Website for the **International Geoscience Youth Movement (I-GYM)**, built with 
   - `/get-involved` — Application form validated client-side and written to Cloud Firestore `Applications` (fallback email: `igymyouth@gmail.com`).
   - `/privacy` & `/404` — Privacy Policy and custom 404 page (`dist/client/404.html`).
 - **Dynamic SSR Routes (`s-maxage` + `caches.default` edge cache):**
-  - `/<iso2>` (`src/pages/[country].astro`) — Country-specific chapter pages serving live GeoHive chapter coordinators, MapLibre GL locator map, upcoming chapter schedule, chapter outreach links, and `custom_html` showcase (e.g. `/ca` embeds *Geological Sites of Canada* from GeoHive D1).
+  - `/<iso2>` (`src/pages/[country].astro`) — Country-specific chapter pages serving live GeoHive chapter coordinators, MapLibre GL locator map, upcoming chapter schedule, chapter outreach links, and `custom_html` showcase (e.g. `/ca` embeds *Geological Sites of Canada* from GeoHive D1; sanitized at this render sink by `src/lib/html-sanitize.ts`, including its chapter-scoped case-by-case JS/iframe allowlist — see `CUSTOM_HTML_ALLOWLIST` there).
   - `/members/<slug>` (`src/pages/members/[slug].astro`) — Individual Youth Leader profile pages from GeoHive.
   - `/events`, `/events/outreach`, `/events/past`, `/events/past/<slug>` — Live GeoHive-backed upcoming schedule, outreach stories with B2 galleries, and dynamic past-event archives.
 - **Dynamic Edge Redirects:** `src/middleware.ts` enforces `301` redirects from GeoHive's `igymweb.redirects` config (`/api/public/config`, e.g. `/uk` → `/gb`, `/usa` → `/us`, `/korea` → `/kr`).

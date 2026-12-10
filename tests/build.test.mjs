@@ -330,7 +330,8 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
               flag: "🇨🇦",
               lat: 56.13,
               lng: -106.34,
-              custom_html: '<div class="custom-header"><h2>Geological Sites of Canada</h2></div>',
+              custom_html:
+                '<div class="custom-header"><h2>Geological Sites of Canada</h2></div><script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>',
               members: 1,
               memberList: [
                 { id: "mem_ca_1", slug: "ca-maya-lin", name: "Maya Lin", role: "Chapter Lead", institution: "UBC" },
@@ -347,6 +348,17 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
               memberList: [
                 { id: "mem_in_1", slug: "in-aarav-sharma", name: "Aarav Sharma", role: "Youth Leader", institution: "IISER Pune" },
               ],
+            },
+            {
+              code: "hx",
+              name: "Hostile",
+              flag: "🏳️",
+              lat: 0,
+              lng: 0,
+              custom_html:
+                '<div class="custom-header"><h2>Hostile Chapter</h2><script>alert(1)</script><img src="https://example.org/x.png" onerror="alert(2)"><a href="javascript:alert(3)">bad link</a><a href="https://example.org/ok" onclick="alert(4)">good link</a><iframe src="https://evil.example/phish"></iframe><iframe src="/ca/geological-sites-of-canada.html" title="Atlas"></iframe><svg onload="alert(5)"><circle></circle></svg><p class="keep">Visible showcase text</p><script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script></div>',
+              members: 0,
+              memberList: [],
             },
           ],
           outreach: [
@@ -535,6 +547,22 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
     const caHtml = await caRes.text();
     assert.match(caHtml, /Geological Sites of Canada/);
     assert.match(caHtml, /Maya Lin/);
+    // Canada has a case-by-case allowlist entry for its pinned D3 script.
+    assert.match(caHtml, /cdnjs\.cloudflare\.com\/ajax\/libs\/d3\/7\.9\.0\/d3\.min\.js/);
+
+    // 2b. Hostile GeoHive custom_html is sanitized at the render sink: benign
+    // markup survives, script/event-handler/javascript:/off-origin iframe
+    // payloads never reach the page.
+    const hxRes = await worker.fetch("http://igymweb.local/hx");
+    assert.equal(hxRes.status, 200);
+    const hxHtml = await hxRes.text();
+    assert.match(hxHtml, /Hostile Chapter/);
+    assert.match(hxHtml, /Visible showcase text/);
+    assert.match(hxHtml, /href="https:\/\/example\.org\/ok"/);
+    assert.match(hxHtml, /src="\/ca\/geological-sites-of-canada\.html"/);
+    assert.doesNotMatch(hxHtml, /alert\(\d\)|onerror|onclick|javascript:alert|evil\.example|<svg onload/i);
+    // The Canada-allowlisted D3 script is still stripped for other chapters.
+    assert.doesNotMatch(hxHtml, /cdnjs\.cloudflare\.com/);
 
     // 3. SSR /in renders member profile link, upcoming event, and outreach link
     const inRes = await worker.fetch("http://igymweb.local/in");

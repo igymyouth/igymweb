@@ -36,6 +36,11 @@
   4. Precompute country outlines (`src/scripts/country-outlines.ts`) and convert `/youth-leaders`, `/`, `/about` to `prerender = false`.
   5. Migrate `igym-2025`/`2026`, `src/data/outreach-local.ts`, and `/i-gym-committee` to GeoHive D1/B2, then retire `src/lib/firestore-rest.js` build fallbacks.
 
+## Recently Completed (2026-12-11)
+- [x] **Audit Critical C-1 fixed (local, pending commit/deploy approval):** GeoHive `custom_html` is sanitized at the igymweb render sink with a dependency-free allowlist sanitizer ([html-sanitize.ts](src/lib/html-sanitize.ts), mirrored from `geohive/src/lib/html-sanitize.ts` — keep in sync) applied in [chapters.ts](src/lib/chapters.ts) `fromGeoHiveChapter()` before `set:html` on `/[country]`. Defense in depth alongside GeoHive write-time/feed sanitization, so pre-fix DB rows cannot reach the page raw; the Canada fallback/showcase markup is preserved. The Workerd suite now seeds a hostile chapter (`hx`: script, `onerror`, `javascript:` href, off-origin iframe, svg `onload`) and asserts payloads are stripped while benign links/iframe/text survive. A **case-by-case JS allowlist** (chapter-scoped entries in [html-sanitize.ts](src/lib/html-sanitize.ts), seeded with `ca` → D3 7.9.0 cdnjs exact URL) is honored at this render sink: the Workerd suite asserts the D3 script renders on `/ca` and is stripped on `/hx`. `9/9` igymweb tests passing.
+
+---
+
 ## Recently Completed (2026-12-10)
 - [x] **`/events` external-registration CTA coverage:** the Workerd SSR test now seeds an `external`-mode event and asserts `/events` links straight to the partner URL (`href="https://example.org/register"`), alongside the `registration_required=0` assertion. `9/9` tests passing.
 - [x] **Workerd cache-isolation fix in `tests/build.test.mjs`:** the suite reused Wrangler's default persist directory, so `caches.default` could serve a page rendered against a previous run's mock GeoHive port (observed as a stale `127.0.0.1:<old-port>` media URL). It now boots Workerd with a unique `.astro/wrangler-test-<timestamp>` `dev.persist` directory and deletes it in `finally`, matching `geolinks/tests/build.test.mjs`.
