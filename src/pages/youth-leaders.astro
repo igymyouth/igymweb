@@ -1,7 +1,5 @@
 ---
 export const prerender = true;
-import { getImage } from "astro:assets";
-import type { ImageMetadata } from "astro";
 import Layout from "../layouts/Layout.astro";
 import FaultLine from "../components/FaultLine.astro";
 import { flagSrc, getChapters, initials, isCspAllowedPhotoUrl } from "../lib/chapters";
@@ -9,6 +7,9 @@ import { countryOutline, countryLineArt, countryPin, countryContext, type Pictur
 import pictureProjections from "../media/country-outlines/projections.json";
 import { geoFeatures } from "../data/geo-features";
 import photoCredits from "../data/feature-photo-credits.json";
+import outlinesMedia from "../data/outlines-media.json";
+import featureMedia from "../data/feature-media.json";
+import { resolveGeoHiveUrl } from "../lib/geohive";
 
 // Each member optionally supports a bio field for chapters that want to add
 // short profiles later, e.g. { name: "...", bio: "..." }
@@ -18,49 +19,27 @@ const totalMembers = chapters.reduce((sum, c) => sum + c.members.length, 0);
 // ---- Presentation only: flags, slugs and optional member details ----
 const slugify = (s: string) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-// Outline pictures supplied in src/media/country-outlines/<code>.svg|png|webp
-// replace the auto-drawn outline for that country.
-const codeOf = (path: string) => path.split("/").pop()!.replace(/\.[^.]+$/, "").toLowerCase();
-const outlinePics: Record<string, string> = {};
-// SVGs are used as they are; PNG/WebP pictures are converted to WebP at build time
-const outlineSvgs = import.meta.glob<string>("../media/country-outlines/*.svg", {
-  eager: true, query: "?url", import: "default",
-});
-for (const [path, url] of Object.entries(outlineSvgs)) outlinePics[codeOf(path)] = url;
-const outlineRasters = import.meta.glob<ImageMetadata>("../media/country-outlines/*.{png,webp}", {
-  eager: true, import: "default",
-});
-for (const [path, img] of Object.entries(outlineRasters)) {
-  outlinePics[codeOf(path)] = (await getImage({ src: img, width: 600, format: "webp", quality: 90 })).src;
-}
+// Supplied outline pictures (hosted in GeoHive B2, listed in
+// src/data/outlines-media.json) replace the auto-drawn outline for that country.
+const outlinePics: Record<string, string> = Object.fromEntries(
+  Object.entries(outlinesMedia).map(([code, m]) => [code, resolveGeoHiveUrl(m.src)]),
+);
 
-// A photo in src/media/country-photos/<code>.jpg|png|webp is shown inside that
-// country's map shape on its card (resized at build time).
-const photoFiles = import.meta.glob<ImageMetadata>("../media/country-photos/*.{jpg,jpeg,png,webp}", {
-  eager: true, import: "default",
-});
+// Country photos shown inside the map shape: none hosted yet (the former
+// src/media/country-photos drop-in folder was retired in the B2 migration).
 const countryPhotos: Record<string, string> = {};
-for (const [path, img] of Object.entries(photoFiles)) {
-  const code = path.split("/").pop()!.replace(/\.[^.]+$/, "").toLowerCase();
-  countryPhotos[code] = (await getImage({ src: img, width: 640, format: "webp", quality: 72 })).src;
-}
 
-// A photo of each chapter's geological feature (src/media/feature-photos/<code>.jpg):
-// a small round callout on the card, larger in the chapter dialog.
+// A photo of each chapter's geological feature (hosted in GeoHive B2, listed
+// in src/data/feature-media.json): a small round callout on the card, larger
+// in the chapter dialog. One served derivative is cropped by CSS at both sizes.
 type Credit = { artist: string; license: string; page: string };
 const credits = photoCredits as Record<string, Credit>;
-const featureFiles = import.meta.glob<ImageMetadata>("../media/feature-photos/*.{jpg,jpeg,png,webp}", {
-  eager: true, import: "default",
-});
-const featurePhotos: Record<string, { thumb: string; wide: string }> = {};
-for (const [path, img] of Object.entries(featureFiles)) {
-  const code = path.split("/").pop()!.replace(/\.[^.]+$/, "").toLowerCase();
-  const [thumb, wide] = await Promise.all([
-    getImage({ src: img, width: 180, height: 180, fit: "cover", format: "webp", quality: 70 }),
-    getImage({ src: img, width: 360, height: 270, fit: "cover", format: "webp", quality: 72 }),
-  ]);
-  featurePhotos[code] = { thumb: thumb.src, wide: wide.src };
-}
+const featurePhotos: Record<string, { src: string; width: number; height: number }> = Object.fromEntries(
+  Object.entries(featureMedia).map(([code, m]) => [
+    code,
+    { src: resolveGeoHiveUrl(m.src), width: m.width, height: m.height },
+  ]),
+);
 
 // Place the round photo in whichever right-hand corner of the map is farther from
 // the pin, and draw a leader line from the pin to the photo's edge (100×100 box).
@@ -160,7 +139,7 @@ const chapterCards = chapters.map((c) => {
                       <defs><clipPath id={`bubble-${c.code}`}><circle cx={c.callout.cx} cy={c.callout.cy} r={BUBBLE_R} /></clipPath></defs>
                       <line class="callout-line" x1={c.pin[0].toFixed(1)} y1={c.pin[1].toFixed(1)} x2={c.callout.x2} y2={c.callout.y2} vector-effect="non-scaling-stroke" />
                       <circle class="callout-ring" cx={c.callout.cx} cy={c.callout.cy} r={BUBBLE_R + 1.2} />
-                      <image class="callout-photo" href={c.featurePhoto.thumb} x={c.callout.cx - BUBBLE_R} y={c.callout.cy - BUBBLE_R} width={BUBBLE_R * 2} height={BUBBLE_R * 2} preserveAspectRatio="xMidYMid slice" clip-path={`url(#bubble-${c.code})`} />
+                      <image class="callout-photo" href={c.featurePhoto.src} x={c.callout.cx - BUBBLE_R} y={c.callout.cy - BUBBLE_R} width={BUBBLE_R * 2} height={BUBBLE_R * 2} preserveAspectRatio="xMidYMid slice" clip-path={`url(#bubble-${c.code})`} />
                       <circle class="callout-edge" cx={c.callout.cx} cy={c.callout.cy} r={BUBBLE_R} vector-effect="non-scaling-stroke" />
                     </g>
                   )}
@@ -236,7 +215,7 @@ const chapterCards = chapters.map((c) => {
             <aside class="dialog-feature">
               {c.featurePhoto && (
                 <figure class="dialog-feature-photo">
-                  <img src={c.featurePhoto.wide} alt={`${c.feature.name}, ${c.name}`} width="360" height="270" loading="lazy" decoding="async" />
+                  <img src={c.featurePhoto.src} alt={`${c.feature.name}, ${c.name}`} width="360" height="270" loading="lazy" decoding="async" />
                   {c.featurePhoto.credit && (
                     <figcaption>
                       Photo: <a href={c.featurePhoto.credit.page} target="_blank" rel="noopener">{c.featurePhoto.credit.artist || "Wikimedia Commons"}</a>{c.featurePhoto.credit.license && `, ${c.featurePhoto.credit.license}`}, cropped

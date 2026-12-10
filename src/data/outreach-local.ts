@@ -1,13 +1,9 @@
 // Outreach stories kept in the site itself. They show on /events/outreach
 // until GeoHive has a story with the same slug; then the GeoHive one is used.
-// Photos live in src/media/events/<folder>/ and are bundled by the build.
-import type { ImageMetadata } from "astro";
+// Photos are hosted in GeoHive B2 and listed in src/data/outreach-media.json
+// (keyed by the former src/media/events/<folder>/<file> path).
 import type { GeoHiveOutreachImage, GeoHiveOutreachItem } from "../lib/geohive";
-
-const photos = import.meta.glob<{ default: ImageMetadata }>(
-  "../media/events/**/*.{jpeg,jpg,png,webp}",
-  { eager: true },
-);
+import outreachMedia from "./outreach-media.json";
 
 type LocalImage = Omit<GeoHiveOutreachImage, "url"> & { file: string };
 type LocalStory = Omit<GeoHiveOutreachItem, "images"> & { images: LocalImage[] };
@@ -288,16 +284,16 @@ const stories: LocalStory[] = [
   }
 ];
 
-function photoMeta(file: string): ImageMetadata {
-  const mod = photos[`../media/events/${file}`];
-  if (!mod) throw new Error(`Outreach photo not found: src/media/events/${file}`);
-  return mod.default;
+function photoMeta(file: string): { src: string; width: number; height: number } {
+  const meta = (outreachMedia as Record<string, { src: string; width: number; height: number }>)[file];
+  if (!meta) throw new Error(`Outreach photo not found in outreach-media.json: ${file}`);
+  return meta;
 }
 
 export const localOutreach: GeoHiveOutreachItem[] = stories.map((s) => ({
   ...s,
   images: s.images.map(({ file, ...img }) => {
     const meta = photoMeta(file);
-    return { ...img, url: meta.src, width: meta.width, height: meta.height, localMeta: meta };
+    return { ...img, url: meta.src, width: meta.width, height: meta.height };
   }),
 }));

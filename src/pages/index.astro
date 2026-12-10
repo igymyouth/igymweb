@@ -1,19 +1,11 @@
 ---
 export const prerender = true;
 import Layout from "../layouts/Layout.astro";
-import { Image } from "astro:assets";
 import 'swiper/css';
 import 'swiper/css/pagination';
 import 'swiper/css/navigation';
-import LOGO from "../media/logo.png"
-import img1 from "../media/img1.jpeg"
-import img2 from "../media/img2.jpeg"
-import img3 from "../media/img3.jpeg"
-import img4 from "../media/img4.jpeg"
-import img5 from "../media/img5.jpeg"
-import img6 from "../media/img6.jpeg"
-import img7 from "../media/img7.jpeg"
-import img8 from "../media/img8.jpeg"
+import { SITE_MEDIA } from "../data/site-media";
+import { resolveGeoHiveUrl } from "../lib/geohive";
 
 // Member and chapter totals come from the same chapter data as the Youth Leaders
 // page, so both pages always show the same numbers after each build.
@@ -36,14 +28,14 @@ const log = [
 const noteColors = ["var(--yellow)", "var(--orange)", "var(--brown)", "var(--orange-light)", "var(--rust)"];
 
 const logImages = [
-  { img: img1, alt: "Student inspecting a mineralized quartz vein in a rock outcrop outdoors with a clipboard" },
-  { img: img2, alt: "Group of I-GYM students collaborating with clipboards during an outdoor Earth-systems observation activity" },
-  { img: img3, alt: "Two participants outdoors holding a flat rock specimen along a tree-lined trail" },
-  { img: img4, alt: "Student examining a geological sample through a binocular microscope in a workshop lab" },
-  { img: img5, alt: "Four students sitting on a rocky outcrop taking field notes on clipboards" },
-  { img: img6, alt: "Group of youth leaders seated on sunlit boulders discussing field notes together" },
-  { img: img7, alt: "Students wearing field hats taking notes at a weathered rock exposure during a field excursion" },
-  { img: img8, alt: "Students in lab coats and gloves conducting a hands-on Earth science experiment in a laboratory" },
+  { img: SITE_MEDIA.hero1, alt: "Student inspecting a mineralized quartz vein in a rock outcrop outdoors with a clipboard" },
+  { img: SITE_MEDIA.hero2, alt: "Group of I-GYM students collaborating with clipboards during an outdoor Earth-systems observation activity" },
+  { img: SITE_MEDIA.hero3, alt: "Two participants outdoors holding a flat rock specimen along a tree-lined trail" },
+  { img: SITE_MEDIA.hero4, alt: "Student examining a geological sample through a binocular microscope in a workshop lab" },
+  { img: SITE_MEDIA.hero5, alt: "Four students sitting on a rocky outcrop taking field notes on clipboards" },
+  { img: SITE_MEDIA.hero6, alt: "Group of youth leaders seated on sunlit boulders discussing field notes together" },
+  { img: SITE_MEDIA.hero7, alt: "Students wearing field hats taking notes at a weathered rock exposure during a field excursion" },
+  { img: SITE_MEDIA.hero8, alt: "Students in lab coats and gloves conducting a hands-on Earth science experiment in a laboratory" },
 ];
 
 const reflections = [
@@ -197,7 +189,7 @@ const chapterMarkers = allChapters
       </div>
 
       <div class="hero-logo">
-        <Image src={LOGO} alt="International Geoscience Youth Movement Logo" width={380} height={380} loading="eager" />
+        <img src={resolveGeoHiveUrl(SITE_MEDIA.logo.src)} alt="International Geoscience Youth Movement Logo" width={380} height={380} loading="eager" decoding="async" />
       </div>
     </section>
 
@@ -236,12 +228,13 @@ const chapterMarkers = allChapters
           <div class="swiper-wrapper">
             {logImages.map((item) => (
               <div class="swiper-slide">
-                <Image
-                  src={item.img}
+                <img
+                  src={resolveGeoHiveUrl(item.img.src)}
                   alt={item.alt}
                   width={960}
                   height={Math.round(960 * item.img.height / item.img.width)}
                   loading="lazy"
+                  decoding="async"
                 />
               </div>
             ))}

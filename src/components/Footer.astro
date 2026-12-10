@@ -1,6 +1,6 @@
 ---
-import { Image } from "astro:assets";
-import IGEO_LOGO from "../media/igeo-logo.jpeg"; // Ensure path matches your setup
+import { SITE_MEDIA } from "../data/site-media";
+import { resolveGeoHiveUrl } from "../lib/geohive";
 
 const year = new Date().getFullYear();
 ---
@@ -43,13 +43,14 @@ const year = new Date().getFullYear();
         class="footer-partner-link"
         aria-label="Supported by International GeoScience Education Organisation"
       >
-        <Image 
-          src={IGEO_LOGO} 
-          alt="International GeoScience Education Organisation Logo" 
+        <img
+          src={resolveGeoHiveUrl(SITE_MEDIA.igeoLogoJpeg.src)}
+          alt="International GeoScience Education Organisation Logo"
           width={360}
           height={170}
           loading="lazy"
-          class="footer-partner-logo" 
+          decoding="async"
+          class="footer-partner-logo"
         />
       </a>
     </div>

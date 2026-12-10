@@ -6,7 +6,6 @@
 //
 // Geometry is computed here so the sheet renders without JavaScript; the script at
 // the bottom only handles moving between stations.
-import { Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
 
 export interface TraverseUnit {
@@ -17,7 +16,9 @@ export interface TraverseStation {
   meta: string;
   title: string;
   html: string; // authored copy (trusted)
-  photo?: ImageMetadata;
+  // Local astro:assets metadata or a hosted media entry ({ src, width, height });
+  // src is rendered as-is, so hosted entries must carry an absolute/resolved URL.
+  photo?: ImageMetadata | { src: string; width: number; height: number };
   photoAlt?: string;
   photoFocus?: string;
   link?: { href: string; label: string };
@@ -197,13 +198,15 @@ const first = stationData[0];
           <p class="tv-meta">{s.meta}</p>
           <div class="tv-title">
             {s.photo && (
-              <Image
-                src={s.photo}
+              <img
+                src={s.photo.src}
                 alt={s.photoAlt ?? ""}
                 class="tv-photo"
                 style={s.photoFocus ? `object-position:${s.photoFocus}` : undefined}
-                widths={[96, 192]}
-                sizes="96px"
+                width={s.photo.width}
+                height={s.photo.height}
+                loading="lazy"
+                decoding="async"
               />
             )}
             <h3>{s.title}</h3>

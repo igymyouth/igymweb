@@ -1,22 +1,15 @@
 # Newsletter & Stories photo carousel ("From the field")
 
-Every photo in this folder appears in the carousel in the Newsletter & Stories
-section of the About page, in file-name order.
-Name them so they sort the way you want: `01.jpg`, `02.jpg` … `15.jpg`.
-
-- Formats: `.jpg`, `.jpeg`, `.png` or `.webp`. Any size; landscape works best
-  (the carousel is 3:2). Keep the subject near the centre.
-- The site resizes and converts them automatically. The frame is 3:2: photos of
-  that shape fill it; any other shape (portrait, square, 4:3) is shown whole on a
-  blurred backdrop, so no one is cropped out.
-- Avoid spaces and brackets in file names (WhatsApp names break the build check).
-- This carousel is separate from the photo slideshow on the home page under
-  "Milestones That Matter", which uses src/media/img1–img8.
-
-For each photo, add a line to `captions.json` (keyed by file name):
+Photos are hosted in **GeoHive B2 public media** (not in this repo — binaries
+under `src/media/` are rejected by `scripts/lint.mjs`). They are listed, in
+display order, in `src/data/stories-gallery.json` with their captions:
 
 ```json
-"09.jpg": {
+{
+  "file": "24.jpg",
+  "src": "/api/media/public/public/global/2026-12/<nonce>-24.webp",
+  "width": 1400,
+  "height": 933,
   "alt": "What the photo shows, for screen readers",
   "caption": "Short caption shown on the photo",
   "place": "Kandy, Sri Lanka",
@@ -24,5 +17,16 @@ For each photo, add a line to `captions.json` (keyed by file name):
 }
 ```
 
-`alt` matters most; `caption`, `place` and `year` are optional. A photo with no
-entry still shows, with a generic description.
+To add a photo:
+
+1. Resize to at most 1400 px wide and convert to WebP (quality ~72).
+2. Upload it in the GeoHive dashboard → Media Library, visibility **Public**
+   (Core Admin; the returned `publicUrl` is the `src` value above).
+3. Append its entry to `src/data/stories-gallery.json` in the order it should
+   appear. `alt` matters most; `caption`, `place` and `year` are optional.
+
+The carousel frame is 3:2: photos of that shape fill it; any other shape
+(portrait, square, 4:3) is shown whole on a blurred backdrop.
+
+This carousel is separate from the photo slideshow on the home page under
+"Milestones That Matter" (`src/data/site-media.ts`).

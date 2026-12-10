@@ -1,13 +1,14 @@
 ---
 export const prerender = true;
 import Layout from "../layouts/Layout.astro";
-import { Image } from "astro:assets";
 import FaultLine from "../components/FaultLine.astro";
 import Traverse from "../components/Traverse.astro";
+import mentorsMedia from "../data/mentors-media.json";
+import { resolveGeoHiveUrl } from "../lib/geohive";
 
-import aswathaBiju from "../media/mentors/aswatha-biju.jpeg";
-import nirOrion from "../media/mentors/nir-orion.jpeg";
-import rShankar from "../media/mentors/r-shankar.jpeg";
+const aswathaBiju = mentorsMedia["aswatha-biju"];
+const nirOrion = mentorsMedia["nir-orion"];
+const rShankar = mentorsMedia["r-shankar"];
 
 const shankarNow = [
   "Adviser to the International Geoscience Education Organisation",
@@ -71,7 +72,7 @@ const traverseStations = [
     x: 100,
     meta: "Station 1 · Coordinator",
     title: "Aswatha Biju",
-    photo: aswathaBiju,
+    photo: { ...aswathaBiju, src: resolveGeoHiveUrl(aswathaBiju.src) },
     photoFocus: "50% 30%",
     html: "<p>Coordinator, I-GYM · Founder, Fossil Forever Club and Museum · Social Media Manager, IGEO.</p><p>A 19-year-old young palaeontologist from India, in her second year of B.Sc. Geology at Fergusson College, Pune. She has curated 138 fossil specimens from sites in India, China, the UK, Portugal and Armenia.</p><h4>Recognition</h4><ul><li>Pradhan Mantri Rashtriya Bal Puraskar (2022)</li><li>International Jon C. Graff Award, Society of Vertebrate Palaeontology</li></ul><p>Editor-in-Chief of <em>Petrified Pages</em>; author of <em>Fossil Melodies</em> and <em>Rock Across Ages</em>; has reached more than 40,000 students and enthusiasts.</p>",
     link: { href: "#aswatha-biju", label: "Read full profile ↓" },
@@ -80,7 +81,7 @@ const traverseStations = [
     x: 580,
     meta: "Station 2 · Mentor",
     title: "Prof. Nir Orion",
-    photo: nirOrion,
+    photo: { ...nirOrion, src: resolveGeoHiveUrl(nirOrion.src) },
     photoFocus: "50% 40%",
     html: "<p>Full Professor, Department of Science Teaching, Weizmann Institute of Science.</p><p>Founder and head of its Earth and Environmental Sciences Education Group and creator of the Earth System Education Approach. His Blue Planet curriculum was adopted by UNESCO. In 1997 he initiated IGEO, later chaired it, and initiated GLESE and I-GYM.</p><h4>Recognition</h4><ul><li>IUGS Science Excellence Award in Geological Education</li><li>Israeli Geological Society Medal</li></ul>",
     link: { href: "#nir-orion", label: "Read full profile ↓" },
@@ -89,7 +90,7 @@ const traverseStations = [
     x: 665,
     meta: "Station 3 · Mentor",
     title: "Prof. R. Shankar",
-    photo: rShankar,
+    photo: { ...rShankar, src: resolveGeoHiveUrl(rShankar.src) },
     photoFocus: "50% 45%",
     html: "<p>Adviser, IGEO · Coordinator, IESO · Earth Science Adviser, Prayoga Institute.</p><p>M.Sc. and Ph.D. from IIT Bombay. One of the small group that established IGEO and later its Chair; organised India's IESO team from 2007; has visited 26 countries and published more than 85 refereed articles.</p><h4>Presently</h4><ul><li>Member, NCERT Curricular Area Group (Science)</li><li>Trustee, GRAMA</li></ul>",
     link: { href: "#r-shankar", label: "Read full profile ↓" },
@@ -138,14 +139,16 @@ const traverseStations = [
     <section class:list={["profile", { "profile-alt": i % 2 === 0 }]} id={m.id} aria-labelledby={`${m.id}-name`}>
       <div class="container profile-grid">
         <aside class="profile-card">
-          <Image
-            src={m.photo}
+          <img
+            src={resolveGeoHiveUrl(m.photo.src)}
             alt={m.alt}
             class="profile-photo"
             style={`object-position: ${m.focus}`}
-            widths={[320, 640]}
+            width={m.photo.width}
+            height={m.photo.height}
             sizes="(max-width: 860px) 120px, 320px"
             loading={i === 0 ? "eager" : "lazy"}
+            decoding="async"
           />
           <div class="profile-id">
             <p class="profile-kicker">

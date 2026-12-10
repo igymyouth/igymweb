@@ -16,9 +16,8 @@ const links = [
   },
 ];
 
-import { Image } from "astro:assets";
-import LOGO from "../media/logo.png";
-import IGEO_LOGO from "../media/igeo-logo.png";
+import { SITE_MEDIA } from "../data/site-media";
+import { resolveGeoHiveUrl } from "../lib/geohive";
 
 const current = Astro.url.pathname.replace(/\/$/, "") || "/";
 ---
@@ -26,13 +25,14 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
 <header class="site-nav">
   <div class="container nav-inner">
     <a href="/" class="brand" aria-label="International Geoscience Youth Movement">
-      <Image
-        src={LOGO}
+      <img
+        src={resolveGeoHiveUrl(SITE_MEDIA.logo.src)}
         alt="IGYM Logo"
         class="brand-logo"
         width={104}
         height={104}
         loading="eager"
+        decoding="async"
       />
 
       <span class="brand-text">
@@ -145,13 +145,14 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
           class="partner-link"
           aria-label="Supported by International GeoScience Education Organisation"
         >
-          <Image
-            src={IGEO_LOGO}
+          <img
+            src={resolveGeoHiveUrl(SITE_MEDIA.igeoLogoPng.src)}
             alt="International GeoScience Education Organisation Logo"
             class="partner-logo-xl"
             width={200}
             height={200}
             loading="eager"
+            decoding="async"
           />
         </a>
       </div>
@@ -167,13 +168,14 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
         class="partner-link"
         aria-label="Supported by International GeoScience Education Organisation"
       >
-        <Image
-          src={IGEO_LOGO}
+        <img
+          src={resolveGeoHiveUrl(SITE_MEDIA.igeoLogoPng.src)}
           alt="International GeoScience Education Organisation Logo"
           class="partner-logo-xl"
           width={200}
           height={200}
           loading="eager"
+          decoding="async"
         />
       </a>
     </div>

@@ -1,0 +1,102 @@
+{
+  "at": {
+    "src": "/api/media/public/public/global/2026-12/f27eb49de0a4-at.png",
+    "width": 600,
+    "height": 600
+  },
+  "au": {
+    "src": "/api/media/public/public/global/2026-12/91f0605d1bd5-au.png",
+    "width": 600,
+    "height": 600
+  },
+  "br": {
+    "src": "/api/media/public/public/global/2026-12/27c66455e856-br.png",
+    "width": 600,
+    "height": 600
+  },
+  "by": {
+    "src": "/api/media/public/public/global/2026-12/301632ba9f76-by.png",
+    "width": 600,
+    "height": 600
+  },
+  "ca": {
+    "src": "/api/media/public/public/global/2026-12/ac447b39d05f-ca.png",
+    "width": 600,
+    "height": 600
+  },
+  "cz": {
+    "src": "/api/media/public/public/global/2026-12/3833ea8730bd-cz.png",
+    "width": 600,
+    "height": 600
+  },
+  "de": {
+    "src": "/api/media/public/public/global/2026-12/a4e6dc9dd3a9-de.png",
+    "width": 600,
+    "height": 600
+  },
+  "ee": {
+    "src": "/api/media/public/public/global/2026-12/d059aa75ec0e-ee.png",
+    "width": 600,
+    "height": 600
+  },
+  "es": {
+    "src": "/api/media/public/public/global/2026-12/ca8c1aabc499-es.png",
+    "width": 600,
+    "height": 600
+  },
+  "fi": {
+    "src": "/api/media/public/public/global/2026-12/cebd7a446940-fi.png",
+    "width": 600,
+    "height": 600
+  },
+  "fr": {
+    "src": "/api/media/public/public/global/2026-12/77241373d6ca-fr.png",
+    "width": 600,
+    "height": 600
+  },
+  "hu": {
+    "src": "/api/media/public/public/global/2026-12/a9b16534daa3-hu.png",
+    "width": 600,
+    "height": 600
+  },
+  "ir": {
+    "src": "/api/media/public/public/global/2026-12/29e9a5fb7b5f-ir.png",
+    "width": 600,
+    "height": 600
+  },
+  "it": {
+    "src": "/api/media/public/public/global/2026-12/c6797cc76d11-it.png",
+    "width": 600,
+    "height": 600
+  },
+  "lk": {
+    "src": "/api/media/public/public/global/2026-12/e97d272cd526-lk.png",
+    "width": 600,
+    "height": 600
+  },
+  "lt": {
+    "src": "/api/media/public/public/global/2026-12/3bfabc860ce9-lt.png",
+    "width": 600,
+    "height": 600
+  },
+  "mk": {
+    "src": "/api/media/public/public/global/2026-12/c114a6986d34-mk.png",
+    "width": 600,
+    "height": 600
+  },
+  "mn": {
+    "src": "/api/media/public/public/global/2026-12/836a10c54cea-mn.png",
+    "width": 600,
+    "height": 600
+  },
+  "ro": {
+    "src": "/api/media/public/public/global/2026-12/f866a4e9f5e8-ro.png",
+    "width": 600,
+    "height": 600
+  },
+  "us": {
+    "src": "/api/media/public/public/global/2026-12/2c09cc58a82b-us.png",
+    "width": 600,
+    "height": 600
+  }
+}

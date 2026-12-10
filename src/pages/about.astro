@@ -1,11 +1,9 @@
 ---
 export const prerender = true;
 import Layout from "../layouts/Layout.astro";
-import { Image } from "astro:assets";
 import FaultLine from "../components/FaultLine.astro";
-import img8 from "../media/img8.jpeg"
-import img99 from "../media/image 99.png"
-import { fetchGeoHivePage, renderSafeMarkdown } from "../lib/geohive";
+import { SITE_MEDIA } from "../data/site-media";
+import { fetchGeoHivePage, renderSafeMarkdown, resolveGeoHiveUrl } from "../lib/geohive";
 import Traverse from "../components/Traverse.astro";
 import FieldGallery from "../components/FieldGallery.astro";
 import { getChapters } from "../lib/chapters";
@@ -177,7 +175,7 @@ const hasCmsOverlay = Boolean(cmsBodyHtml) || cmsSections.length > 0;
         <p>To spread inquiry-based Cognitive learning in Earth Science education built upon the Earth Systems Approach, ensuring access to environmental education at all school levels and in all parts of the world. Creating transformative opportunities for young individuals to engage with nature, cultures and people in such a way as to promote care and responsibility towards Earth Science Education System. </p>
       </div>
       <div class="mission-photo">
-        <Image src={img8} alt="Students in lab coats conducting an Earth science experiment" width={960} height={722} loading="lazy" />
+        <img src={resolveGeoHiveUrl(SITE_MEDIA.hero8.src)} alt="Students in lab coats conducting an Earth science experiment" width={SITE_MEDIA.hero8.width} height={SITE_MEDIA.hero8.height} loading="lazy" decoding="async" />
       </div>
     </div>
   </section>
@@ -196,7 +194,7 @@ const hasCmsOverlay = Boolean(cmsBodyHtml) || cmsSections.length > 0;
         <p style="text-align: justify;">At I-GYM, we inspire curiosity through the Earth Systems Approach and the "Stimulating the Learning Instinct" technique. Our youth leaders engage in various outreach programs and hands-on workshops that prepare them to become ambassadors of Earth Science Education. Through interactive learning experiences in schools, universities, and educational institutions, we nurture informed, empathetic, and responsible global citizens with a strong appreciation for our planet.</p>
       </div>
       <div class="values-photo">
-        <Image src={img99} alt="I-GYM youth leaders in a workshop" width={651} height={433} loading="lazy" />
+        <img src={resolveGeoHiveUrl(SITE_MEDIA.aboutWorkshop.src)} alt="I-GYM youth leaders in a workshop" width={SITE_MEDIA.aboutWorkshop.width} height={SITE_MEDIA.aboutWorkshop.height} loading="lazy" decoding="async" />
       </div>
     </div>
   </section>
