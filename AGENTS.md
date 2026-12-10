@@ -11,6 +11,13 @@
 - **Tests:** one command (`npm test`) after a build; Workerd SSR suite uses a mock GeoHive HTTP server. All checks must pass before finishing.
 - **Never:** add dependencies without asking, rewrite working code for style, delete/skip tests, commit secrets, bypass `caches.default` without a signed token, or deploy without approval.
 
+## Branch & PR Workflow (`master` ruleset `29237421`, active since 2026-12-11)
+
+- `master` is protected by ruleset **"master - PR required + CI gate"** (id `29237421`, bypass list empty): **all changes land via pull request** (0 approvals required), the **`verify_and_deploy`** status check (job in `.github/workflows/ci.yml`) must pass, branches must be **up to date** with `master` before merging (strict), **deletion** of `master` is blocked, and **non-fast-forward (force) pushes** to `master` are blocked.
+- **Never commit or push directly to `master`.** Work on a feature/PR branch: commit locally there every turn (see below), push/open/update the PR only when the user asks, and merge only when `verify_and_deploy` is green on an up-to-date branch. If `master` has moved since the PR's last CI run, update the branch (merge `origin/master` locally or GitHub's Update branch) and wait for CI green again before merging — the ruleset blocks the merge until then, but nothing notifies you proactively.
+- The required context name is the CI job name `verify_and_deploy`. If the job is renamed in `ci.yml`, update the ruleset's required context in the same turn (via `gh api repos/igymyouth/igymweb/rulesets/29237421`).
+- No approvals/CODEOWNERS are required yet; adding them is a separate user decision.
+
 ## Mandatory End-of-Turn Documentation & Commit Rule
 Before finishing **any** turn in `igymweb`:
 1. **Update Tracking & Context Docs:**
@@ -21,7 +28,7 @@ Before finishing **any** turn in `igymweb`:
 2. **Legal & Compliance Sync:**
    - Any change to `/get-involved`, Firestore `Applications`, App Check, analytics, cookies, or GeoHive embeds must update `src/pages/privacy.astro` (and `../geohive/src/pages/privacy.astro` if cross-site data flow changes) in the same turn.
 3. **Commit Every Turn's Repo Changes:**
-   - Always stage and commit all intended changes in `igymweb` before ending the turn (`docs: ...`, `feat: ...`, `fix: ...`, etc.) and report the commit SHA.
+   - Always stage and commit all intended changes in `igymweb` before ending the turn (`docs: ...`, `feat: ...`, `fix: ...`, etc.) and report the commit SHA. Commits land on the current working/PR branch — never directly on `master` (ruleset `29237421` rejects direct pushes).
    - Run `npm run cf-typegen`, `npm run check`, `npm run typecheck`, `npm run build`, and `npm test` before committing code/config changes.
    - Never commit `.env` or service account credentials, and do **not** `git push` unless explicitly asked.
 
