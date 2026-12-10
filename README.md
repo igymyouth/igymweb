@@ -18,8 +18,7 @@ Website for the **International Geoscience Youth Movement (I-GYM)**, built with 
 ```text
 .
 ├── .github/workflows/
-│   ├── ci.yml                             # Verify (cf-typegen, check, typecheck, build, test), PR previews, & CF Worker deploy on master
-│   └── geohive-deploy.yml                 # Attested workflow_dispatch rebuild & CF Worker deploy triggered from GeoHive
+│   └── ci.yml                             # Verify (cf-typegen, check, typecheck, build, test), PR previews, CF Worker deploy on master, & manual workflow_dispatch rebuilds triggered from GeoHive
 ├── public/
 │   ├── _headers                           # Cloudflare Workers Static Assets security headers, CSP & tiered cache rules
 │   ├── ca/                                # Canadian Chapter's Geological Sites of Canada atlas & assets
@@ -135,10 +134,11 @@ npm test            # Verifies static assets, rules/CSP, and Workerd SSR routes
 npm run preview     # Runs local Wrangler dev server
 ```
 
-- **Automatic CI/CD (`.github/workflows/ci.yml` & `geohive-deploy.yml`):**
-  - Both workflows run `npm run lint:style` (zero-dependency style/hygiene lint) before `cf-typegen`, `check`, `typecheck`, `build`, and `test`.
+- **Automatic CI/CD (`.github/workflows/ci.yml`):**
+  - Runs `npm run lint:style` (zero-dependency style/hygiene lint) before `cf-typegen`, `check`, `typecheck`, `build`, and `test`, with `contents: read` permissions.
   - Same-repo pull requests run verification + upload an isolated Worker preview (`wrangler versions upload --preview-alias pr-<N>`) and comment the preview URL on the PR.
-  - Pushes to `master` (and GeoHive-triggered `geohive-deploy.yml` runs) verify, build, test, and deploy to Cloudflare Workers (`igymweb` → `https://i-gymyouth.org`).
+  - Pushes to `master` verify, build, test, and deploy to Cloudflare Workers (`igymweb` → `https://i-gymyouth.org`).
+  - GeoHive's dashboard **Dispatch Build** button dispatches this same workflow manually (`workflow_dispatch` on `master` with the deploy `job_id`); GeoHive allowlists dispatch to `ci.yml`@default-branch only and the workflow reports completion back to GeoHive's `/api/deploy/callback`. (The former attested-patch `geohive-deploy.yml` was retired 2026-12-11: it had never run, and patch-based deploys are no longer supported — deploy code changes via git push.)
 - **Execution & Documentation Standards ([AGENTS.md](./AGENTS.md), [TODO.md](./TODO.md)):** Every work turn must update `TODO.md`, `README.md` (if structure/routes/commands change), parent `PROJECT_CONTEXT.md` & `EXPANSION_CONTEXT.md`, and `/privacy` (if data handling changes), run verification checks before code changes, and commit repository changes before finishing.
 
 ## License
