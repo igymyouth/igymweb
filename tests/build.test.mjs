@@ -66,6 +66,12 @@ test("built hybrid dist contains prerendered static routes, worker entrypoint, a
   assert.doesNotMatch(notFoundHtml, /Welcome to Firebase Hosting/);
   assert.match(notFoundHtml, /404 — Off the Map/);
   assert.match(indexHtml, /https:\/\/geohive\.i-gymyouth\.org/);
+  assert.match(indexHtml, /<link rel="canonical" href="[^"]+"/);
+  assert.match(indexHtml, /property="og:title"/);
+  assert.match(indexHtml, /property="og:description"/);
+  assert.match(indexHtml, /property="og:url"/);
+  assert.match(indexHtml, /property="og:type" content="website"/);
+  assert.match(indexHtml, /name="twitter:card"/);
 });
 
 test("prerendered HTML uses optimized images, descriptive alt text, accessible controls, and valid local assets", () => {
@@ -148,11 +154,31 @@ test("Cloudflare _headers, middleware CSP, and firestore.rules stay aligned with
   assert.match(headersRaw, /\/ca\/photos\/\*/);
 
   const middlewareSrc = fs.readFileSync(path.join(root, "src/middleware.ts"), "utf8");
+  // The SSR middleware CSP and the static _headers CSP must be exactly equal.
+  const headersCsp = headersRaw.match(/Content-Security-Policy:\s*(.+)/)?.[1]?.trim().replace(/;$/, "");
+  const middlewareCspBlock = middlewareSrc.slice(
+    middlewareSrc.indexOf("const CSP_POLICY"),
+    middlewareSrc.indexOf("].join", middlewareSrc.indexOf("const CSP_POLICY")),
+  );
+  const middlewareCsp = [...middlewareCspBlock.matchAll(/"([^"]+)"/g)].map((m) => m[1]).join("; ");
+  assert.ok(headersCsp, "Expected a Content-Security-Policy line in public/_headers");
+  assert.equal(
+    middlewareCsp.replace(/\s+/g, " "),
+    headersCsp.replace(/\s+/g, " "),
+    "middleware CSP and public/_headers CSP must stay aligned",
+  );
   assert.match(middlewareSrc, /frame-ancestors 'self'/);
   assert.match(middlewareSrc, /worker-src 'self' blob:/);
   assert.match(middlewareSrc, /https:\/\/static\.cloudflareinsights\.com/);
   assert.match(middlewareSrc, /https:\/\/cloudflareinsights\.com/);
   assert.match(middlewareSrc, /https:\/\/geohive\.i-gymyouth\.org/);
+  // cdnjs is scoped to the Canada atlas document (/ca/* in _headers) only;
+  // the main /* CSP (and therefore the middleware CSP) must not allow it.
+  assert.doesNotMatch(middlewareSrc.slice(middlewareSrc.indexOf("const CSP_POLICY"), middlewareSrc.indexOf("].join", middlewareSrc.indexOf("const CSP_POLICY"))), /cdnjs/);
+  assert.doesNotMatch(headersCsp, /cdnjs/);
+  assert.match(headersRaw, /\/ca\/\*[\s\S]*?Content-Security-Policy:[^\n]*https:\/\/cdnjs\.cloudflare\.com/);
+  assert.match(headersRaw, /Strict-Transport-Security:\s*max-age=31536000/);
+  assert.match(middlewareSrc, /Strict-Transport-Security/);
 
   const firebaseCfg = JSON.parse(fs.readFileSync(path.join(root, "firebase.json"), "utf8"));
   assert.equal(firebaseCfg.firestore?.rules, "firestore.rules");
@@ -276,6 +302,16 @@ test("get-involved contact number and application validation stay aligned with f
   for (const phone of invalidPhones) {
     assert.notEqual(validatePhone(phone), null, `Expected invalid phone '${phone}'`);
   }
+  // The firestore.rules regexes themselves (not just the JS mirror) reject
+  // clearly malformed numbers. (Unbalanced-paren numbers are rejected by the
+  // JS validator above but accepted by the rules regexes — the client is
+  // intentionally stricter there, the safe direction.)
+  for (const phone of ["123456", "abc-123-4567", "---1234567", "123++45678"]) {
+    assert.ok(
+      !phoneRuleMatches.every((rx) => rx.test(phone)),
+      `Expected firestore.rules phone regexes to reject '${phone}'`,
+    );
+  }
 
   const baseApp = {
     name: "Ada Lovelace",
@@ -307,8 +343,61 @@ test("get-involved contact number and application validation stay aligned with f
   );
 });
 
+test("built worker bundle excludes GeoJSON payloads and stays within size budget", () => {
+  const serverDir = path.join(distDir, "server");
+  assert.ok(fs.existsSync(serverDir), "dist/server/ must exist (run npm run build first)");
+  let serverBytes = 0;
+  const offenders = [];
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(full);
+      } else {
+        const content = fs.readFileSync(full);
+        serverBytes += content.length;
+        if (/countries.*\.geojson$/i.test(entry.name) || content.includes('"FeatureCollection"')) {
+          offenders.push(full);
+        }
+      }
+    }
+  };
+  walk(serverDir);
+  assert.deepEqual(offenders, [], `Worker bundle must not contain GeoJSON data: ${offenders.join(", ")}`);
+  assert.ok(serverBytes < 2_000_000, `Worker bundle grew too large: ${serverBytes} bytes (budget 2,000,000)`);
+
+  // Client budget: the Natural Earth GeoJSON stays a static client asset
+  // (< 1.8 MB) and never enters the Worker bundle above; total client JS
+  // (dist/client/_astro/*.js) stays under 3 MB (measured ~2.22 MB).
+  const clientAssets = [];
+  const walkClient = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walkClient(full);
+      else clientAssets.push(full);
+    }
+  };
+  walkClient(clientDir);
+  const geojsonAssets = clientAssets.filter((f) => /countries.*\.geojson$/i.test(path.basename(f)));
+  assert.ok(geojsonAssets.length >= 1, "Expected a countries.geojson client asset in dist/client/");
+  for (const asset of geojsonAssets) {
+    const size = fs.statSync(asset).size;
+    assert.ok(size < 1_800_000, `countries.geojson client asset too large: ${asset} is ${size} bytes (budget 1,800,000)`);
+  }
+  const clientJsBytes = clientAssets
+    .filter((f) => path.dirname(f) === path.join(clientDir, "_astro") && f.endsWith(".js"))
+    .reduce((sum, f) => sum + fs.statSync(f).size, 0);
+  assert.ok(clientJsBytes < 3_000_000, `dist/client JS grew too large: ${clientJsBytes} bytes (budget 3,000,000)`);
+});
+
 test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outreach, and edge redirects", async () => {
+  let geoHiveDown = false;
   const mockServer = http.createServer((req, res) => {
+    if (geoHiveDown) {
+      res.statusCode = 500;
+      res.end("{}");
+      return;
+    }
     const reqUrl = new URL(req.url || "/", "http://127.0.0.1");
     res.setHeader("content-type", "application/json");
     if (reqUrl.pathname === "/api/public/config") {
@@ -330,7 +419,8 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
               flag: "🇨🇦",
               lat: 56.13,
               lng: -106.34,
-              custom_html: '<div class="custom-header"><h2>Geological Sites of Canada</h2></div>',
+              custom_html:
+                '<div class="custom-header"><h2>Geological Sites of Canada</h2></div><script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>',
               members: 1,
               memberList: [
                 { id: "mem_ca_1", slug: "ca-maya-lin", name: "Maya Lin", role: "Chapter Lead", institution: "UBC" },
@@ -347,6 +437,17 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
               memberList: [
                 { id: "mem_in_1", slug: "in-aarav-sharma", name: "Aarav Sharma", role: "Youth Leader", institution: "IISER Pune" },
               ],
+            },
+            {
+              code: "hx",
+              name: "Hostile",
+              flag: "🏳️",
+              lat: 0,
+              lng: 0,
+              custom_html:
+                '<div class="custom-header"><h2>Hostile Chapter</h2><script>alert(1)</script><img src="https://example.org/x.png" onerror="alert(2)"><a href="javascript:alert(3)">bad link</a><a href="https://example.org/ok" onclick="alert(4)">good link</a><iframe src="https://evil.example/phish"></iframe><iframe src="/ca/geological-sites-of-canada.html" title="Atlas"></iframe><svg onload="alert(5)"><circle></circle></svg><p class="keep">Visible showcase text</p><script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script></div>',
+              members: 0,
+              memberList: [],
             },
           ],
           outreach: [
@@ -410,11 +511,52 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
               starts_at: "2026-12-20T14:00:00.000Z",
               ends_at: null,
               timezone: "UTC",
+              registration_required: 1,
               registration_mode: "open",
               external_url: null,
               capacity: 250,
               registered_count: 10,
               updated_at: "2026-12-07T00:00:00Z",
+            },
+            {
+              id: "evt_open_walkin",
+              slug: "open-walkin-talk",
+              title: "Open Walk-In GeoTalk",
+              summary: "Drop in without registration.",
+              description_md: "",
+              event_type: "webinar",
+              chapter_code: null,
+              location_text: "Online",
+              is_virtual: 1,
+              starts_at: "2026-12-22T14:00:00.000Z",
+              ends_at: null,
+              timezone: "UTC",
+              registration_required: 0,
+              registration_mode: "open",
+              external_url: null,
+              capacity: null,
+              registered_count: 0,
+              updated_at: "2026-12-10T00:00:00Z",
+            },
+            {
+              id: "evt_external",
+              slug: "partner-registration-summit",
+              title: "Partner Registration Summit",
+              summary: "Registration hosted on the partner site.",
+              description_md: "",
+              event_type: "workshop",
+              chapter_code: null,
+              location_text: "Online",
+              is_virtual: 1,
+              starts_at: "2026-12-24T14:00:00.000Z",
+              ends_at: null,
+              timezone: "UTC",
+              registration_required: 1,
+              registration_mode: "external",
+              external_url: "https://example.org/register",
+              capacity: null,
+              registered_count: 0,
+              updated_at: "2026-12-10T00:00:00Z",
             },
           ],
         }),
@@ -447,6 +589,30 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
         );
         return;
       }
+      if (slug === "in-hostile-test") {
+        res.end(
+          JSON.stringify({
+            member: {
+              id: "mem_in_hostile",
+              slug: "in-hostile-test",
+              chapterCode: "in",
+              chapterName: "India",
+              flag: "🇮🇳",
+              fullName: "Hostile Test",
+              roleTitle: "Youth Leader",
+              institution: "IISER Pune",
+              photoUrl: "javascript:alert(4)",
+              bio: "Hostile bio.",
+              bioMd: "Safe start.\n\n<script>alert(1)</script>\n\n<img src=x onerror=alert(2)>\n\n[click](javascript:alert(3))",
+              researchInterests: "Security",
+              links: { website: "javascript:alert(5)", github: "https://github.com/example" },
+              isLead: false,
+              updatedAt: "2026-12-07T00:00:00Z",
+            },
+          }),
+        );
+        return;
+      }
       res.statusCode = 404;
       res.end(JSON.stringify({ error: "Not found" }));
       return;
@@ -464,6 +630,10 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
   const addr = mockServer.address();
   const mockBase = `http://127.0.0.1:${addr.port}`;
 
+  // A fresh persist directory per run keeps the edge cache (`caches.default`) from
+  // serving pages rendered against a previous mock server port.
+  const persistDir = path.join(root, ".astro", `wrangler-test-${Date.now()}`);
+
   let worker;
   try {
     worker = await unstable_startWorker({
@@ -473,7 +643,7 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
       bindings: {
         GEOHIVE_API_BASE: { type: "plain_text", value: mockBase },
       },
-      dev: { logLevel: "error" },
+      dev: { logLevel: "error", persist: persistDir },
     });
     await worker.ready;
 
@@ -481,15 +651,47 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
     const ukRes = await worker.fetch("http://igymweb.local/uk", { redirect: "manual" });
     assert.equal(ukRes.status, 301);
     assert.equal(ukRes.headers.get("location"), "/gb");
+    assert.equal(ukRes.headers.get("x-content-type-options"), "nosniff");
+    assert.equal(ukRes.headers.get("x-frame-options"), "SAMEORIGIN");
 
     // 2. SSR /ca renders GeoHive custom_html + s-maxage + CSP
     const caRes = await worker.fetch("http://igymweb.local/ca");
     assert.equal(caRes.status, 200);
     assert.match(caRes.headers.get("cache-control") || "", /s-maxage=300/);
     assert.match(caRes.headers.get("content-security-policy") || "", /https:\/\/geohive\.i-gymyouth\.org/);
+    assert.equal(caRes.headers.get("x-content-type-options"), "nosniff");
+    assert.equal(caRes.headers.get("x-frame-options"), "SAMEORIGIN");
+    assert.equal(caRes.headers.get("referrer-policy"), "strict-origin-when-cross-origin");
     const caHtml = await caRes.text();
     assert.match(caHtml, /Geological Sites of Canada/);
     assert.match(caHtml, /Maya Lin/);
+    // Canada has a case-by-case allowlist entry for its pinned D3 script.
+    assert.match(caHtml, /cdnjs\.cloudflare\.com\/ajax\/libs\/d3\/7\.9\.0\/d3\.min\.js/);
+
+    // 2c. Second fetch is an edge-cache HIT, and an arbitrary query string
+    // cannot bust the cache (pathname-only cache keys).
+    const caHitRes = await worker.fetch("http://igymweb.local/ca");
+    assert.equal(caHitRes.status, 200);
+    assert.equal(caHitRes.headers.get("x-edge-cache"), "HIT");
+    assert.match(await caHitRes.text(), /Geological Sites of Canada/);
+
+    const caBustRes = await worker.fetch("http://igymweb.local/ca?x=cache-buster-123");
+    assert.equal(caBustRes.status, 200);
+    assert.equal(caBustRes.headers.get("x-edge-cache"), "HIT");
+
+    // 2b. Hostile GeoHive custom_html is sanitized at the render sink: benign
+    // markup survives, script/event-handler/javascript:/off-origin iframe
+    // payloads never reach the page.
+    const hxRes = await worker.fetch("http://igymweb.local/hx");
+    assert.equal(hxRes.status, 200);
+    const hxHtml = await hxRes.text();
+    assert.match(hxHtml, /Hostile Chapter/);
+    assert.match(hxHtml, /Visible showcase text/);
+    assert.match(hxHtml, /href="https:\/\/example\.org\/ok"/);
+    assert.match(hxHtml, /src="\/ca\/geological-sites-of-canada\.html"/);
+    assert.doesNotMatch(hxHtml, /alert\(\d\)|onerror|onclick|javascript:alert|evil\.example|<svg onload/i);
+    // The Canada-allowlisted D3 script is still stripped for other chapters.
+    assert.doesNotMatch(hxHtml, /cdnjs\.cloudflare\.com/);
 
     // 3. SSR /in renders member profile link, upcoming event, and outreach link
     const inRes = await worker.fetch("http://igymweb.local/in");
@@ -506,7 +708,13 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
     // 5. SSR /events, /events/outreach, /events/past, /events/past/igym-2026, /members/in-aarav-sharma
     const eventsRes = await worker.fetch("http://igymweb.local/events");
     assert.equal(eventsRes.status, 200);
-    assert.match(await eventsRes.text(), /I-GYM 2026 Global Townhall/);
+    const eventsHtml = await eventsRes.text();
+    assert.match(eventsHtml, /I-GYM 2026 Global Townhall/);
+    assert.match(eventsHtml, /Open Walk-In GeoTalk/);
+    assert.match(eventsHtml, /No registration required/);
+    // External registration mode links straight out to the partner site.
+    assert.match(eventsHtml, /Partner Registration Summit/);
+    assert.match(eventsHtml, /href="https:\/\/example\.org\/register"/);
 
     const outreachRes = await worker.fetch("http://igymweb.local/events/outreach");
     assert.equal(outreachRes.status, 200);
@@ -527,8 +735,61 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
     const memberRes = await worker.fetch("http://igymweb.local/members/in-aarav-sharma");
     assert.equal(memberRes.status, 200);
     assert.match(await memberRes.text(), /Researching monsoon sedimentology/);
+
+    // 6. Hostile member payloads render inert: markdown is escaped, the
+    // javascript: photo URL drops to the initials avatar, and javascript:
+    // profile links are filtered by the URL resolver.
+    const hostileMemberRes = await worker.fetch("http://igymweb.local/members/in-hostile-test");
+    assert.equal(hostileMemberRes.status, 200);
+    const hostileMemberHtml = await hostileMemberRes.text();
+    assert.match(hostileMemberHtml, /Safe start/);
+    assert.doesNotMatch(hostileMemberHtml, /<script>alert|<img[^>]+onerror|href="javascript:|src="javascript:/i);
+    assert.match(hostileMemberHtml, /href="https:\/\/github\.com\/example"/);
+
+    // 7. Unknown member and past-event slugs are real 404s.
+    const unknownMemberRes = await worker.fetch("http://igymweb.local/members/does-not-exist");
+    assert.equal(unknownMemberRes.status, 404);
+    const unknownPastRes = await worker.fetch("http://igymweb.local/events/past/does-not-exist");
+    assert.equal(unknownPastRes.status, 404);
+
+    // 8. Legacy /mentors redirect and canonical-case country handling:
+    // uppercase two-letter country paths 301 to lowercase (search preserved).
+    const mentorsRes = await worker.fetch("http://igymweb.local/mentors", { redirect: "manual" });
+    assert.equal(mentorsRes.status, 301);
+    assert.equal(mentorsRes.headers.get("location"), "/i-gym-committee");
+    const upperCaRes = await worker.fetch("http://igymweb.local/CA", { redirect: "manual" });
+    assert.equal(upperCaRes.status, 301);
+    assert.equal(upperCaRes.headers.get("location"), "/ca");
+    assert.match(upperCaRes.headers.get("strict-transport-security") || "", /max-age=31536000/);
+    const upperCaSearchRes = await worker.fetch("http://igymweb.local/CA?x=1", { redirect: "manual" });
+    assert.equal(upperCaSearchRes.status, 301);
+    assert.equal(upperCaSearchRes.headers.get("location"), "/ca?x=1");
+
+    // 8b. sitemap.xml lists static routes plus GeoHive chapter/member slugs.
+    const sitemapRes = await worker.fetch("http://igymweb.local/sitemap.xml");
+    assert.equal(sitemapRes.status, 200);
+    const sitemapBody = await sitemapRes.text();
+    assert.match(sitemapBody, /<loc>https:\/\/i-gymyouth\.org\/ca<\/loc>/);
+    assert.match(sitemapBody, /<loc>https:\/\/i-gymyouth\.org\/members\/in-aarav-sharma<\/loc>/);
+    assert.match(sitemapBody, /<loc>https:\/\/i-gymyouth\.org\/events\/past\/igym-2026<\/loc>/);
+
+    // 9. GeoHive outage: memCache failures are not sticky, member lookups 404,
+    // and already-cached pages keep serving from the edge cache.
+    geoHiveDown = true;
+    try {
+      const downMemberRes = await worker.fetch("http://igymweb.local/members/in-brand-new-member");
+      assert.equal(downMemberRes.status, 503);
+      assert.equal(downMemberRes.headers.get("retry-after"), "60");
+      const downEventsRes = await worker.fetch("http://igymweb.local/events?while=down");
+      assert.equal(downEventsRes.status, 200);
+      assert.equal(downEventsRes.headers.get("x-edge-cache"), "HIT");
+      assert.match(await downEventsRes.text(), /I-GYM 2026 Global Townhall/);
+    } finally {
+      geoHiveDown = false;
+    }
   } finally {
     if (worker) await worker.dispose();
     await new Promise((resolve) => mockServer.close(resolve));
+    fs.rmSync(persistDir, { recursive: true, force: true });
   }
 });

@@ -30,14 +30,32 @@ import FaultLine from "../components/FaultLine.astro";
         </p>
       </div>
 
-      <form class="card signup-form" id="signup-form" novalidate>
+      <form class="card signup-form" id="signup-form" method="post" novalidate>
         <div class="field">
           <label for="name">Full name</label>
-          <input id="name" name="name" type="text" required />
+          <input
+            id="name"
+            name="name"
+            type="text"
+            autocomplete="name"
+            maxlength="120"
+            aria-describedby="name-error"
+            required
+          />
+          <p class="field-error-text" id="name-error" role="alert" hidden></p>
         </div>
         <div class="field">
           <label for="email">Email</label>
-          <input id="email" name="email" type="email" autocomplete="email" required />
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            maxlength="254"
+            aria-describedby="email-error"
+            required
+          />
+          <p class="field-error-text" id="email-error" role="alert" hidden></p>
         </div>
         <div class="field">
           <label for="phone">Contact number</label>
@@ -57,21 +75,38 @@ import FaultLine from "../components/FaultLine.astro";
         </div>
         <div class="field">
           <label for="location">City / country</label>
-          <input id="location" name="location" type="text" required />
+          <input
+            id="location"
+            name="location"
+            type="text"
+            maxlength="160"
+            aria-describedby="location-error"
+            required
+          />
+          <p class="field-error-text" id="location-error" role="alert" hidden></p>
         </div>
         <div class="field">
           <label for="interest">I'm interested in</label>
-          <select id="interest" name="interest" required>
+          <select id="interest" name="interest" aria-describedby="interest-error" required>
             <option value="">Select one</option>
             <option>Joining an existing chapter</option>
             <option>Starting a new chapter</option>
             <option>Volunteering as a coordinator</option>
             <option>Partnering or supporting I-GYM</option>
           </select>
+          <p class="field-error-text" id="interest-error" role="alert" hidden></p>
         </div>
         <div class="field">
           <label for="message">A little about you</label>
-          <textarea id="message" name="message" rows="4" placeholder="Your school or university, your olympiad background if any, and what you're hoping to do."></textarea>
+          <textarea
+            id="message"
+            name="message"
+            rows="4"
+            maxlength="1000"
+            aria-describedby="message-error"
+            placeholder="Your school or university, your olympiad background if any, and what you're hoping to do."
+          ></textarea>
+          <p class="field-error-text" id="message-error" role="alert" hidden></p>
         </div>
         <button type="submit" class="btn btn-primary">Send</button>
         <p class="form-privacy-note">
@@ -97,26 +132,48 @@ import FaultLine from "../components/FaultLine.astro";
     const statusEl = formEl?.querySelector(".form-status");
     const submitBtn = formEl?.querySelector('button[type="submit"]');
     const phoneInput = formEl?.querySelector("#phone");
-    const phoneErrorEl = formEl?.querySelector("#phone-error");
 
-    function setPhoneFieldError(message: string | null) {
-      if (!(phoneInput instanceof HTMLInputElement)) return;
-      const fieldWrapper = phoneInput.closest(".field");
+    type FormField = "name" | "email" | "phone" | "location" | "interest" | "message";
+    const formFields: FormField[] = ["name", "email", "phone", "location", "interest", "message"];
+
+    function setFieldError(field: FormField, message: string | null) {
+      if (!(formEl instanceof HTMLFormElement)) return;
+      const fieldControl = formEl.querySelector(`#${field}`);
+      if (!(fieldControl instanceof HTMLElement)) return;
+      const fieldWrapper = fieldControl.closest(".field");
+      const errorEl = formEl.querySelector(`#${field}-error`);
       if (message) {
         fieldWrapper?.classList.add("field-error");
-        phoneInput.setAttribute("aria-invalid", "true");
-        if (phoneErrorEl instanceof HTMLElement) {
-          phoneErrorEl.textContent = message;
-          phoneErrorEl.hidden = false;
+        fieldControl.setAttribute("aria-invalid", "true");
+        if (errorEl instanceof HTMLElement) {
+          errorEl.textContent = message;
+          errorEl.hidden = false;
         }
       } else {
         fieldWrapper?.classList.remove("field-error");
-        phoneInput.removeAttribute("aria-invalid");
-        if (phoneErrorEl instanceof HTMLElement) {
-          phoneErrorEl.textContent = "";
-          phoneErrorEl.hidden = true;
+        fieldControl.removeAttribute("aria-invalid");
+        if (errorEl instanceof HTMLElement) {
+          errorEl.textContent = "";
+          errorEl.hidden = true;
         }
       }
+    }
+
+    function setPhoneFieldError(message: string | null) {
+      setFieldError("phone", message);
+    }
+
+    function readFormData(form: HTMLFormElement): ApplicationData {
+      const formData = new FormData(form);
+      const getStr = (key: keyof ApplicationData) => String(formData.get(key) ?? "").trim();
+      return {
+        name: getStr("name"),
+        email: getStr("email"),
+        phone: getStr("phone"),
+        location: getStr("location"),
+        interest: String(formData.get("interest") ?? ""),
+        message: getStr("message"),
+      };
     }
 
     // Attached first and unconditionally — guarantees the page can
@@ -137,6 +194,23 @@ import FaultLine from "../components/FaultLine.astro";
       });
     }
 
+    // Same described-error wiring for the remaining fields: once a field is
+    // marked invalid, typing re-validates it in place.
+    if (formEl instanceof HTMLFormElement) {
+      for (const field of formFields) {
+        if (field === "phone") continue;
+        const control = formEl.querySelector(`#${field}`);
+        if (!(control instanceof HTMLElement)) continue;
+        const revalidate = () => {
+          if (!control.closest(".field")?.classList.contains("field-error")) return;
+          const error = validateApplication(readFormData(formEl)).find((e) => e.field === field);
+          setFieldError(field, error ? error.message : null);
+        };
+        control.addEventListener("input", revalidate);
+        control.addEventListener("change", revalidate);
+      }
+    }
+
     function showStatus(message: string, type: "success" | "error") {
       if (!(statusEl instanceof HTMLElement)) return;
       statusEl.textContent = message;
@@ -146,7 +220,7 @@ import FaultLine from "../components/FaultLine.astro";
 
     function clearFieldErrors(form: HTMLFormElement) {
       form.querySelectorAll(".field").forEach((f) => f.classList.remove("field-error"));
-      setPhoneFieldError(null);
+      for (const field of formFields) setFieldError(field, null);
     }
 
     async function handleSubmit(e: SubmitEvent, form: HTMLFormElement) {
@@ -154,28 +228,16 @@ import FaultLine from "../components/FaultLine.astro";
       if (statusEl instanceof HTMLElement) statusEl.hidden = true;
       clearFieldErrors(form);
 
-      const formData = new FormData(form);
-      const getStr = (key: keyof ApplicationData) => String(formData.get(key) ?? "").trim();
-      const data: ApplicationData = {
-        name: getStr("name"),
-        email: getStr("email"),
-        phone: getStr("phone"),
-        location: getStr("location"),
-        interest: String(formData.get("interest") ?? ""),
-        message: getStr("message"),
-      };
+      const data: ApplicationData = readFormData(form);
 
       const errors = validateApplication(data);
       if (errors.length) {
         errors.forEach((err) => {
-          if (err.field === "phone") {
-            setPhoneFieldError(err.message);
-            return;
-          }
-          const fieldEl = form.querySelector(`#${err.field}`)?.closest(".field");
-          if (fieldEl) fieldEl.classList.add("field-error");
+          setFieldError(err.field, err.message);
         });
-        showStatus(errors.map((err) => err.message).join(" "), "error");
+        // Per-field role="alert" messages announce details; move focus to the
+        // first invalid field instead of duplicating a joined summary.
+        document.getElementById(errors[0].field)?.focus();
         return;
       }
 

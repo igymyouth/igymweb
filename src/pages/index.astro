@@ -208,6 +208,8 @@ const chapterMarkers = allChapters
         <div class="map-frame">
           <div
             id="map"
+            role="region"
+            aria-label="Interactive globe showing I-GYM chapter locations around the world"
             data-markers={JSON.stringify(chapterMarkers)}
           ></div>
         </div>
@@ -245,8 +247,8 @@ const chapterMarkers = allChapters
             ))}
           </div>
           <div class="swiper-pagination"></div>
-          <div class="swiper-button-prev"></div>
-          <div class="swiper-button-next"></div>
+          <div class="swiper-button-prev" role="button" tabindex="0" aria-label="Previous photo"></div>
+          <div class="swiper-button-next" role="button" tabindex="0" aria-label="Next photo"></div>
         </div>
       </div>
     </section>
@@ -850,10 +852,11 @@ const chapterMarkers = allChapters
           import("swiper"),
           import("swiper/modules"),
         ]);
+        const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         new Swiper(swiperEl, {
           modules: [Navigation, Pagination, Autoplay],
           loop: true,
-          autoplay: { delay: 4000, disableOnInteraction: false },
+          autoplay: prefersReducedMotion ? false : { delay: 4000, disableOnInteraction: false },
           pagination: { el: ".log-swiper .swiper-pagination", clickable: true },
           navigation: { nextEl: ".log-swiper .swiper-button-next", prevEl: ".log-swiper .swiper-button-prev" },
         });
@@ -862,13 +865,15 @@ const chapterMarkers = allChapters
 
     const mapEl = document.getElementById("map");
     if (mapEl instanceof HTMLElement) {
-      const raw = mapEl.getAttribute("data-markers") ?? "[]";
-      const decoded = raw
-        .replaceAll("&quot;", '"')
-        .replaceAll("&#34;", '"')
-        .replaceAll("&amp;", "&");
-
-      const chapters = JSON.parse(decoded) as Chapter[];
+      // getAttribute already decodes HTML entities; parse directly and
+      // degrade to no markers instead of killing globe init on bad data.
+      let chapters: Chapter[] = [];
+      try {
+        const parsed: unknown = JSON.parse(mapEl.getAttribute("data-markers") ?? "[]");
+        chapters = Array.isArray(parsed) ? (parsed as Chapter[]) : [];
+      } catch {
+        chapters = [];
+      }
 
       // Load and build the MapLibre globe only when it is about to scroll into view
       observeOnce(mapEl, "400px 0px", async () => {

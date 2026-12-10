@@ -3,11 +3,11 @@ export const prerender = false;
 import Layout from "../layouts/Layout.astro";
 import FaultLine from "../components/FaultLine.astro";
 import {
-  enrichChapterMembers,
   flagSrc,
   formatCoordinates,
   getChapters,
   initials,
+  isCspAllowedPhotoUrl,
   type Chapter,
 } from "../lib/chapters";
 import { getRuntimeEnv } from "../lib/cf-env";
@@ -29,26 +29,31 @@ const chapter = idx >= 0 ? allChapters[idx] : null;
 const prevChapter = idx > 0 ? allChapters[idx - 1] : null;
 const nextChapter = idx >= 0 && idx < allChapters.length - 1 ? allChapters[idx + 1] : null;
 
-if (!chapter) {
-  Astro.response.status = 404;
-  Astro.response.headers.set("Cache-Control", "no-store");
-} else {
-  Astro.response.headers.set("Cache-Control", "public, max-age=60, s-maxage=300, stale-while-revalidate=600");
-}
-
-const [upcomingChapterEvents, bundle] = chapter
+const [upcomingChapterEventsResult, bundle] = chapter
   ? await Promise.all([
       fetchGeoHiveEvents({ chapter: chapter.code, upcoming: true }, runtimeEnv),
       fetchGeoHiveChaptersBundle(runtimeEnv),
     ])
-  : [[], null];
+  : [null, null];
+const upcomingChapterEvents = upcomingChapterEventsResult ?? [];
+
+if (!chapter) {
+  Astro.response.status = 404;
+  Astro.response.headers.set("Cache-Control", "no-store");
+} else if (!bundle || upcomingChapterEventsResult === null) {
+  // GeoHive bundle or chapter-events fetch unavailable (incl. the
+  // Canada-fallback case): never edge-cache degraded/outage data.
+  Astro.response.headers.set("Cache-Control", "private, no-store");
+} else {
+  Astro.response.headers.set("Cache-Control", "public, max-age=60, s-maxage=300, stale-while-revalidate=600");
+}
 
 const chapterOutreach = chapter && bundle
   ? bundle.outreach.filter((o) => o.chapter_code?.toLowerCase() === chapter.code)
   : [];
 
 const geohiveBase = getGeoHiveBaseUrl(runtimeEnv);
-const members = chapter ? enrichChapterMembers(chapter.name, chapter.members) : [];
+const members = chapter ? chapter.members : [];
 const hasMembers = members.length > 0;
 const memberLabel = members.length === 1 ? "Youth Leader" : "Youth Leaders";
 const hasCoordinates = Boolean(chapter && chapter.lat !== null && chapter.lng !== null);
@@ -125,12 +130,12 @@ function formatEventStart(startsAt: string, tz: string): string {
                 <ul class="leader-grid">
                   {members.map((m) => (
                     <li class="leader-item">
-                      {m.photo
+                      {m.photo && isCspAllowedPhotoUrl(m.photo)
                         ? <img class="avatar" src={m.photo} alt="" width="44" height="44" loading="lazy" />
                         : <span class="avatar" aria-hidden="true">{initials(m.name)}</span>}
                       <div class="leader-info">
                         {m.slug ? (
-                          <a href={`/members/${m.slug}`} class="member-name member-name-link">{m.name}</a>
+                          <a href={`/members/${encodeURIComponent(m.slug)}`} class="member-name member-name-link">{m.name}</a>
                         ) : (
                           <span class="member-name">{m.name}</span>
                         )}
@@ -158,6 +163,7 @@ function formatEventStart(startsAt: string, tz: string): string {
                 <div
                   id="chapter-map"
                   class="chapter-map"
+                  role="region"
                   data-name={chapter.name}
                   data-lat={chapter.lat}
                   data-lng={chapter.lng}
@@ -179,7 +185,7 @@ function formatEventStart(startsAt: string, tz: string): string {
             <h2>{chapter.name} schedule</h2>
             <ul class="chapter-extra-list">
               {upcomingChapterEvents.map((ev) => {
-                const rsvpHref = resolveGeoHiveUrl(ev.external_url, runtimeEnv) || `${geohiveBase}/events/${ev.slug}`;
+                const rsvpHref = resolveGeoHiveUrl(ev.external_url, runtimeEnv) || `${geohiveBase}/events/${encodeURIComponent(ev.slug)}`;
                 return (
                   <li class="card chapter-extra-item">
                     <div>
@@ -212,7 +218,7 @@ function formatEventStart(startsAt: string, tz: string): string {
                     <h3>{o.title}</h3>
                     {(o.lede || o.summary) && <p class="extra-copy">{o.lede || o.summary}</p>}
                   </div>
-                  <a href={`/events/outreach${o.slug || o.id ? `#${o.slug || o.id}` : ""}`} class="btn btn-ghost">
+                  <a href={`/events/outreach${o.slug || o.id ? `#${encodeURIComponent(o.slug || o.id)}` : ""}`} class="btn btn-ghost">
                     Read outreach &rarr;
                   </a>
                 </li>
@@ -228,7 +234,7 @@ function formatEventStart(startsAt: string, tz: string): string {
         {(prevChapter || nextChapter) && (
           <nav class="chapter-pager" aria-label="Chapter navigation">
             {prevChapter ? (
-              <a href={`/${prevChapter.code}`} class="card pager-card">
+              <a href={`/${encodeURIComponent(prevChapter.code)}`} class="card pager-card">
                 <span class="pager-dir">&larr; Previous chapter</span>
                 <span class="pager-name">
                   <img class="flag-img" src={flagSrc(prevChapter.code)} alt="" width="32" height="24" loading="lazy" /> {prevChapter.name}
@@ -237,7 +243,7 @@ function formatEventStart(startsAt: string, tz: string): string {
             ) : <div />}
 
             {nextChapter ? (
-              <a href={`/${nextChapter.code}`} class="card pager-card pager-card--next">
+              <a href={`/${encodeURIComponent(nextChapter.code)}`} class="card pager-card pager-card--next">
                 <span class="pager-dir">Next chapter &rarr;</span>
                 <span class="pager-name">
                   <img class="flag-img" src={flagSrc(nextChapter.code)} alt="" width="32" height="24" loading="lazy" /> {nextChapter.name}

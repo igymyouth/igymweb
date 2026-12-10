@@ -13,14 +13,18 @@ import {
 const runtimeEnv = await getRuntimeEnv();
 const geohiveBase = getGeoHiveBaseUrl(runtimeEnv);
 
-const [upcoming, pageCms] = await Promise.all([
+const [upcomingResult, pageCms] = await Promise.all([
   fetchGeoHiveEvents({ upcoming: true }, runtimeEnv),
   fetchGeoHivePage("events", runtimeEnv),
 ]);
+const upcomingUnavailable = upcomingResult === null;
+const upcoming = upcomingResult ?? [];
 
 Astro.response.headers.set(
   "Cache-Control",
-  "public, max-age=30, s-maxage=120, stale-while-revalidate=300",
+  upcomingUnavailable
+    ? "private, no-store"
+    : "public, max-age=30, s-maxage=120, stale-while-revalidate=300",
 );
 
 const sections = [
@@ -101,11 +105,12 @@ function formatEventDate(startsAt: string, tz: string): string {
         <ul class="event-list">
           {upcoming.map((e) => {
             const color = typeColor[e.event_type] || "var(--rust)";
+            const noRegistration = e.registration_required === 0;
             const registerHref =
               e.registration_mode === "external" && e.external_url
                 ? resolveGeoHiveUrl(e.external_url, runtimeEnv)
-                : `${geohiveBase}/events/${e.slug}`;
-            const isClosed = e.registration_mode === "closed";
+                : `${geohiveBase}/events/${encodeURIComponent(e.slug)}`;
+            const isClosed = !noRegistration && e.registration_mode === "closed";
             return (
               <li class="event-row">
                 <div class="event-date">{formatEventDate(e.starts_at, e.timezone)}</div>
@@ -114,22 +119,33 @@ function formatEventDate(startsAt: string, tz: string): string {
                     <h3>{e.title}</h3>
                     <span class="tag" style={{ color, borderColor: color }}>{e.event_type}</span>
                     {e.chapter_code && (
-                      <a href={`/${e.chapter_code}`} class="tag chapter-tag">
+                      <a href={`/${encodeURIComponent(e.chapter_code)}`} class="tag chapter-tag">
                         {e.chapter_code.toUpperCase()}
                       </a>
                     )}
                   </div>
                   <p class="event-location">
                     {e.is_virtual ? "Virtual (Online)" : e.location_text || "TBA"}
-                    {e.capacity !== null && ` · ${e.registered_count}/${e.capacity} registered`}
+                    {noRegistration
+                      ? " · No registration required"
+                      : e.capacity !== null && ` · ${e.registered_count}/${e.capacity} registered`}
                   </p>
                   {e.summary && <p>{e.summary}</p>}
                 </div>
                 {isClosed ? (
                   <span class="tag event-cta">Registration closed</span>
+                ) : noRegistration ? (
+                  <a
+                    href={`${geohiveBase}/events/${encodeURIComponent(e.slug)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn-ghost event-cta"
+                  >
+                    Details <span aria-hidden="true">&#8599;</span>
+                  </a>
                 ) : (
                   <a
-                    href={registerHref || `${geohiveBase}/events/${e.slug}`}
+                    href={registerHref || `${geohiveBase}/events/${encodeURIComponent(e.slug)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     class="btn btn-ghost event-cta"

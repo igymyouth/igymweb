@@ -4,7 +4,7 @@ import { getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import Layout from "../layouts/Layout.astro";
 import FaultLine from "../components/FaultLine.astro";
-import { enrichChapterMembers, flagSrc, getChapters, initials } from "../lib/chapters";
+import { flagSrc, getChapters, initials, isCspAllowedPhotoUrl } from "../lib/chapters";
 import { countryOutline, countryLineArt, countryPin, countryContext, type PictureProjection } from "../scripts/country-outlines";
 import pictureProjections from "../media/country-outlines/projections.json";
 import { geoFeatures } from "../data/geo-features";
@@ -109,7 +109,7 @@ const chapterCards = chapters.map((c) => {
   outlinePic,
   context,
   outline: countryLineArt(c.name) ?? countryOutline(c.name),
-  members: enrichChapterMembers(c.name, c.members),
+  members: c.members,
   };
 });
 ---
@@ -214,12 +214,12 @@ const chapterCards = chapters.map((c) => {
             <ul class="member-grid">
               {c.members.map((m) => (
                 <li class="member-card">
-                  {m.photo
+                  {m.photo && isCspAllowedPhotoUrl(m.photo)
                     ? <img class="avatar" src={m.photo} alt="" width="56" height="56" loading="lazy" />
                     : <span class="avatar" aria-hidden="true">{initials(m.name)}</span>}
                   <div class="member-info">
                     <h3 class="member-name">
-                      {m.slug ? <a href={`/members/${m.slug}`}>{m.name}</a> : m.name}
+                      {m.slug ? <a href={`/members/${encodeURIComponent(m.slug)}`}>{m.name}</a> : m.name}
                     </h3>
                     {m.role && <p class="member-role">{m.role}</p>}
                     {m.institution && <p class="member-institution">{m.institution}</p>}

@@ -5,6 +5,25 @@ on:
     branches:
       - master
   pull_request:
+  # Manual GeoHive-triggered rebuild (POST /api/deploy in geohive dispatches
+  # this workflow on master with a job_id; the callback step below reports
+  # completion). This replaces the retired geohive-deploy.yml attested-patch
+  # workflow: no patch application, no contents:write — same verify + deploy
+  # path as a push to master.
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: GeoHive deploy job ID
+        required: false
+        type: string
+      author_name:
+        description: Initiating GeoHive user display name
+        required: false
+        type: string
+      author_email:
+        description: Initiating GeoHive user email
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -22,6 +41,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm run lint:style
       - run: npm run cf-typegen
       - run: npm run check
       - run: npm run typecheck
@@ -51,9 +71,27 @@ jobs:
           fi
 
       - name: Deploy to Cloudflare Workers
-        if: github.event_name == 'push' && github.ref == 'refs/heads/master' && env.HAS_CF_TOKEN == 'true'
+        id: deploy
+        if: env.HAS_CF_TOKEN == 'true' && ((github.event_name == 'push' && github.ref == 'refs/heads/master') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'))
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy
+
+      - name: Report dispatch completion to GeoHive
+        if: always() && github.event.inputs.job_id != ''
+        env:
+          RUNNER_TOKEN: ${{ secrets.GEOHIVE_DEPLOY_TOKEN }}
+          JOB_ID: ${{ inputs.job_id }}
+          DEPLOY_OUTCOME: ${{ steps.deploy.outcome }}
+          GH_RUN_ID: ${{ github.run_id }}
+        run: |
+          if [ -z "$RUNNER_TOKEN" ]; then
+            echo "GEOHIVE_DEPLOY_TOKEN not configured; skipping GeoHive callback."
+            exit 0
+          fi
+          FINAL="failed"
+          if [ "$DEPLOY_OUTCOME" = "success" ]; then FINAL="succeeded"; fi
+          jq -n --arg jobId "$JOB_ID" --arg status "$FINAL" --arg runId "$GH_RUN_ID" --arg sha "$GITHUB_SHA" '{jobId: $jobId, status: $status, githubRunId: $runId, commitSha: $sha}' \
+            | curl -fsSL -X POST -H "Authorization: Bearer $RUNNER_TOKEN" -H "Content-Type: application/json" -d @- "https://geohive.i-gymyouth.org/api/deploy/callback"

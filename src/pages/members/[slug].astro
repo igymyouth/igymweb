@@ -2,7 +2,7 @@
 export const prerender = false;
 import Layout from "../../layouts/Layout.astro";
 import FaultLine from "../../components/FaultLine.astro";
-import { flagSrc, initials } from "../../lib/chapters";
+import { flagSrc, initials, isCspAllowedPhotoUrl } from "../../lib/chapters";
 import { getRuntimeEnv } from "../../lib/cf-env";
 import { fetchGeoHiveMemberBySlug, renderSafeMarkdown, resolveGeoHiveUrl } from "../../lib/geohive";
 
@@ -10,17 +10,29 @@ const slug = (Astro.params.slug || "").trim();
 const runtimeEnv = await getRuntimeEnv();
 const member = slug ? await fetchGeoHiveMemberBySlug(slug, runtimeEnv) : null;
 
-if (!member) {
+if (member === undefined) {
+  // GeoHive unreachable: say so honestly instead of a misleading 404.
+  Astro.response.status = 503;
+  Astro.response.headers.set("Cache-Control", "no-store");
+  Astro.response.headers.set("Retry-After", "60");
+} else if (!member) {
   Astro.response.status = 404;
   Astro.response.headers.set("Cache-Control", "no-store");
 } else {
   Astro.response.headers.set("Cache-Control", "public, max-age=60, s-maxage=300, stale-while-revalidate=600");
 }
 
-const photoUrl = member?.photoUrl ? resolveGeoHiveUrl(member.photoUrl, runtimeEnv) : "";
+const resolvedPhotoUrl = member?.photoUrl ? resolveGeoHiveUrl(member.photoUrl, runtimeEnv) : "";
+// Only render a photo whose host the CSP img-src allows; anything else falls
+// back to the initials avatar (see isCspAllowedPhotoUrl in lib/chapters).
+const photoUrl = isCspAllowedPhotoUrl(resolvedPhotoUrl) ? resolvedPhotoUrl : "";
 const bioHtml = member?.bioMd ? renderSafeMarkdown(member.bioMd) : "";
+// External member links go through the same scheme-validating resolver as
+// every other GeoHive URL; unsafe schemes (javascript:, data:, …) drop out.
 const linkEntries = member?.links
-  ? Object.entries(member.links).filter(([, v]) => typeof v === "string" && v.trim())
+  ? Object.entries(member.links)
+      .map(([label, value]) => [label, resolveGeoHiveUrl(value, runtimeEnv)] as const)
+      .filter(([, value]) => Boolean(value))
   : [];
 ---
 
@@ -31,7 +43,7 @@ const linkEntries = member?.links
   >
     <section class="intro">
       <div class="container">
-        <a href={`/${member.chapterCode}`} class="back-link">
+        <a href={`/${encodeURIComponent(member.chapterCode)}`} class="back-link">
           <span aria-hidden="true">&larr;</span> {member.chapterName} Chapter
         </a>
 
@@ -73,7 +85,7 @@ const linkEntries = member?.links
           <dl class="profile-dl">
             <div>
               <dt>Chapter</dt>
-              <dd><a href={`/${member.chapterCode}`}>{member.chapterName}</a></dd>
+              <dd><a href={`/${encodeURIComponent(member.chapterCode)}`}>{member.chapterName}</a></dd>
             </div>
             {member.roleTitle && (
               <div>

@@ -288,13 +288,16 @@ const stories: LocalStory[] = [
   }
 ];
 
-function photoUrl(file: string): string {
+function photoMeta(file: string): ImageMetadata {
   const mod = photos[`../media/events/${file}`];
   if (!mod) throw new Error(`Outreach photo not found: src/media/events/${file}`);
-  return mod.default.src;
+  return mod.default;
 }
 
 export const localOutreach: GeoHiveOutreachItem[] = stories.map((s) => ({
   ...s,
-  images: s.images.map(({ file, ...img }) => ({ ...img, url: photoUrl(file) })),
+  images: s.images.map(({ file, ...img }) => {
+    const meta = photoMeta(file);
+    return { ...img, url: meta.src, width: meta.width, height: meta.height, localMeta: meta };
+  }),
 }));

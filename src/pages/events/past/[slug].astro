@@ -10,7 +10,11 @@ const runtimeEnv = await getRuntimeEnv();
 const bundle = await fetchGeoHiveChaptersBundle(runtimeEnv);
 const event = bundle?.pastEvents.find((p) => p.slug === slug) ?? null;
 
-if (!event) {
+if (!bundle) {
+  Astro.response.status = 503;
+  Astro.response.headers.set("Cache-Control", "no-store");
+  Astro.response.headers.set("Retry-After", "60");
+} else if (!event) {
   Astro.response.status = 404;
   Astro.response.headers.set("Cache-Control", "no-store");
 } else {

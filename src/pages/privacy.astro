@@ -5,7 +5,7 @@ import FaultLine from "../components/FaultLine.astro";
 ---
 <Layout
   title="Privacy Policy"
-  description="How I-GYM handles Get Involved applications, cookieless Cloudflare Web Analytics, Firebase App Check, and your privacy rights."
+  description="How I-GYM handles Get Involved applications, Cloudflare hosting and analytics, Firebase App Check, and your privacy rights."
 >
   <section class="intro">
     <div class="container">
@@ -14,7 +14,7 @@ import FaultLine from "../components/FaultLine.astro";
       <p class="lede">
         How the International Geoscience Youth Movement (I-GYM) collects, protects, and uses information on this website.
       </p>
-      <p class="policy-updated">Last updated: December 6, 2026</p>
+      <p class="policy-updated">Last updated: December 11, 2026</p>
     </div>
   </section>
 
@@ -54,31 +54,35 @@ import FaultLine from "../components/FaultLine.astro";
 
         <h2>4. Cookies &amp; Analytics</h2>
         <p>
-          This site does not use advertising or cross-site tracking cookies. We use <strong>Cloudflare Web Analytics</strong> to measure aggregate traffic (such as page views, referrers, and country-level trends) without cookies, <code>localStorage</code>, or persistent personal identifiers.
+          This site sets no session cookies and uses no advertising or cross-site tracking cookies of its own. Our code does not set analytics cookies or load an analytics beacon; however, because the site is served through Cloudflare, Cloudflare Web Analytics may be injected automatically at the edge to measure aggregate traffic (such as page views, referrers, and country-level trends) without persistent personal identifiers. When you submit the Get Involved form, Firebase App Check / reCAPTCHA Enterprise may store short-lived tokens in your browser (browser storage and/or cookies) solely to prove the submission is not automated abuse; see section 5.
         </p>
 
         <h2>5. Service Providers &amp; Security</h2>
         <p>To serve this website securely and process application submissions, we rely on the following infrastructure providers:</p>
         <ul>
           <li>
-            <strong>Cloudflare</strong> — DNS, CDN delivery, DDoS protection, and cookieless Web Analytics.
+            <strong>Cloudflare Workers</strong> — Hosts this website (static assets and server-rendered pages), plus DNS, CDN delivery, DDoS protection, and edge Web Analytics as described in section 4.
           </li>
           <li>
-            <strong>Google Firebase (Hosting &amp; Cloud Firestore)</strong> — Static website hosting and write-only storage for submitted applications. Visitor browsers cannot read, edit, or list other applicants' submissions.
+            <strong>GeoHive (geohive.i-gymyouth.org)</strong> — Our operations/CMS service, hosted on Cloudflare Workers with data in Cloudflare D1; it serves the chapter, event, member, and page content shown on this site and stores media (photos and documents) that this site loads from GeoHive's origin.
           </li>
           <li>
-            <strong>Google Cloud Fraud Defense (reCAPTCHA Enterprise / Firebase App Check)</strong> — Activated only when you submit the Get Involved form to prevent automated spam and abuse. Its use is subject to the{" "}
+            <strong>Google Firebase (Cloud Firestore)</strong> — Write-only storage for submitted Get Involved applications. Visitor browsers cannot read, edit, or list other applicants' submissions.
+          </li>
+          <li>
+            <strong>Google Cloud Fraud Defense (reCAPTCHA Enterprise / Firebase App Check)</strong> — Activated only when you submit the Get Involved form to prevent automated spam and abuse. As part of that check, App Check/reCAPTCHA may store tokens in your browser (browser storage and/or cookies) so the submission can be verified. Its use is subject to the{" "}
             <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a> and{" "}
             <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer">Terms of Service</a>.
           </li>
           <li>
-            <strong>Google Fonts &amp; jsDelivr</strong> — Delivers web typography and country flag SVGs used on chapter pages.
+            <strong>Google Fonts, jsDelivr &amp; cdnjs</strong> — Delivers web typography (Google Fonts), country flag SVGs (jsDelivr), and the pinned D3 library used by the Canada chapter's Geological Sites atlas page (cdnjs).
           </li>
         </ul>
 
         <h2>6. Data Retention &amp; Your Rights</h2>
         <p>
-          Application records are retained only as long as reasonably necessary to review inquiries and coordinate chapter activities.
+          Get Involved applications are stored in Firestore and retained there while needed for application handling — that is, until organizers have triaged and archived the application. We do not promise a fixed deletion deadline; if you would like your submitted details deleted sooner, contact us and we will action your request.
+          This site itself sets no session data or cookies for visitors (see section 4).
           Depending on your location (including under GDPR in the EU/UK, PIPEDA in Canada, and India's DPDP framework), you may request access to, correction of, or deletion of your submitted details at any time by emailing{" "}
           <a href="mailto:igymyouth@gmail.com">igymyouth@gmail.com</a>.
         </p>
