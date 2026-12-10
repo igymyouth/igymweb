@@ -24,7 +24,7 @@
 ---
 
 ## Current Project State & Known Gaps (2026-12-10)
-- **Production Status:** Live on `https://i-gymyouth.org` (Cloudflare Workers Hybrid SSR + `ASSETS`, `origin/master` @ `bc4ccd6`, with the `registration_required=0` test and repo-local style lint in CI).
+- **Production Status:** Live on `https://i-gymyouth.org` (Cloudflare Workers Hybrid SSR + `ASSETS`, `origin/master` synced 2026-12-11 @ `81b5305`, deployed via CI run `48619424083`; includes the `registration_required=0` and external-CTA tests, per-run Workerd cache isolation, and repo-local style lint in CI).
 - **Known Gaps / Half-Finished Work:**
   - `src/middleware.ts` calls `fetchGeoHiveConfig(runtimeEnv)` *before* `caches.default.match(cacheKey)`, adding a cold-isolate round-trip even on cached `HIT`s.
   - Core pages (`/`, `/youth-leaders`, `/about`, `/i-gym-committee`) and `igym-2025`/`igym-2026` + `src/data/outreach-local.ts` are still prerendered/hardcoded instead of SSR-native + GeoHive-native, so GeoHive CMS edits to those pages require a rebuild until migrated.
