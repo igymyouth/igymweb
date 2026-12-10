@@ -192,7 +192,7 @@ const chapterCards = chapters.map((c) => {
     </div>
 
     {chapterCards.map((c) => (
-      <dialog class="chapter-dialog" id={c.id} aria-labelledby={`${c.id}-title`}>
+      <dialog class="chapter-dialog" data-size={c.members.length > 12 ? "large" : c.members.length <= 4 ? "small" : undefined} id={c.id} aria-labelledby={`${c.id}-title`}>
         <div class="dialog-inner">
           <header class="dialog-head">
             <span class="dialog-flag">
@@ -209,23 +209,7 @@ const chapterCards = chapters.map((c) => {
               <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
             </button>
           </header>
-          {c.feature && (
-            <aside class="dialog-feature">
-              {c.featurePhoto && (
-                <figure class="dialog-feature-photo">
-                  <img src={c.featurePhoto.wide} alt={`${c.feature.name}, ${c.name}`} width="360" height="270" loading="lazy" decoding="async" />
-                  {c.featurePhoto.credit && (
-                    <figcaption>
-                      Photo: <a href={c.featurePhoto.credit.page} target="_blank" rel="noopener">{c.featurePhoto.credit.artist || "Wikimedia Commons"}</a>{c.featurePhoto.credit.license && `, ${c.featurePhoto.credit.license}`}, cropped
-                    </figcaption>
-                  )}
-                </figure>
-              )}
-              <p class="dialog-feature-label">Geological feature</p>
-              <p class="dialog-feature-name">{c.feature.name} <span>· {c.feature.kind}</span></p>
-              <p class="dialog-feature-note">{c.feature.note}</p>
-            </aside>
-          )}
+          <div class="dialog-body">
           {c.members.length > 0 && (
             <ul class="member-grid">
               {c.members.map((m) => (
@@ -248,6 +232,24 @@ const chapterCards = chapters.map((c) => {
           {c.members.length === 0 && c.customHtml && (
             <p class="dialog-summary">Chapter showcase available on the {c.name} chapter page.</p>
           )}
+          {c.feature && (
+            <aside class="dialog-feature">
+              {c.featurePhoto && (
+                <figure class="dialog-feature-photo">
+                  <img src={c.featurePhoto.wide} alt={`${c.feature.name}, ${c.name}`} width="360" height="270" loading="lazy" decoding="async" />
+                  {c.featurePhoto.credit && (
+                    <figcaption>
+                      Photo: <a href={c.featurePhoto.credit.page} target="_blank" rel="noopener">{c.featurePhoto.credit.artist || "Wikimedia Commons"}</a>{c.featurePhoto.credit.license && `, ${c.featurePhoto.credit.license}`}, cropped
+                    </figcaption>
+                  )}
+                </figure>
+              )}
+              <p class="dialog-feature-label">Geological feature</p>
+              <p class="dialog-feature-name">{c.feature.name} <span>· {c.feature.kind}</span></p>
+              <p class="dialog-feature-note">{c.feature.note}</p>
+            </aside>
+          )}
+          </div>
           {c.href && (
             <footer class="dialog-foot">
               <a href={c.href} class="btn btn-primary">
@@ -455,7 +457,7 @@ const chapterCards = chapters.map((c) => {
   }
 
   .dialog-feature {
-    margin: 0 0 1.5rem;
+    margin: 0 1.5rem 1.25rem;
     padding: 0.9rem 1.1rem;
     border-left: 3px solid var(--rust);
     background: rgba(224, 122, 46, 0.07);
@@ -541,8 +543,9 @@ const chapterCards = chapters.map((c) => {
 
   /* ---- Chapter panel ---- */
   .chapter-dialog {
-    width: min(760px, calc(100vw - 2rem));
-    max-height: min(85vh, 900px);
+    width: min(860px, calc(100vw - 2rem));
+    max-height: 92vh;
+    max-height: 92dvh;
     padding: 0;
     border: 0;
     border-top: 3px solid var(--rust);
@@ -559,12 +562,16 @@ const chapterCards = chapters.map((c) => {
   @keyframes backdrop-in { from { opacity: 0; } }
   :global(html:has(.chapter-dialog[open])) { overflow: hidden; }
 
+  /* header and button stay put; everything between them scrolls together */
+  .dialog-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .chapter-dialog[data-size="large"] { width: min(1080px, calc(100vw - 2rem)); }
+  .chapter-dialog[data-size="small"] { width: min(640px, calc(100vw - 2rem)); }
   .dialog-inner { display: flex; flex-direction: column; width: 100%; min-height: 0; }
   .dialog-head {
     display: flex;
     align-items: center;
     gap: 1.25rem;
-    padding: 1.5rem 1.5rem 1.25rem;
+    padding: 1rem 1.5rem 0.9rem;
     border-bottom: 1px solid var(--line);
   }
   .dialog-flag { width: 64px; height: 48px; }
@@ -598,26 +605,26 @@ const chapterCards = chapters.map((c) => {
   .member-grid {
     list-style: none;
     margin: 0;
-    padding: 1.25rem 1.5rem 1.5rem;
+    padding: 1rem 1.5rem 1.25rem;
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0.75rem;
-    overflow-y: auto;
-    overscroll-behavior: contain;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
   }
+  [data-size="large"] .member-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  [data-size="small"] .member-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .member-card {
     display: flex;
     align-items: flex-start;
-    gap: 0.9rem;
-    padding: 0.9rem 1rem;
+    gap: 0.7rem;
+    padding: 0.55rem 0.7rem;
     background: var(--stone);
     border: 1px solid var(--line);
     border-radius: var(--radius);
   }
   .avatar {
     flex-shrink: 0;
-    width: 44px;
-    height: 44px;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
     display: grid;
     place-items: center;
@@ -631,10 +638,11 @@ const chapterCards = chapters.map((c) => {
   .member-info { min-width: 0; align-self: center; }
   .member-name {
     font-family: var(--font-body);
-    font-size: 0.98rem;
+    font-size: 0.92rem;
     font-weight: 600;
-    line-height: 1.3;
+    line-height: 1.25;
     margin: 0;
+    overflow-wrap: anywhere;
   }
   .member-name a {
     color: inherit;
@@ -646,9 +654,9 @@ const chapterCards = chapters.map((c) => {
     text-underline-offset: 2px;
   }
   .member-role {
-    margin: 0.2rem 0 0;
+    margin: 0.1rem 0 0;
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.66rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--rust);
@@ -657,7 +665,7 @@ const chapterCards = chapters.map((c) => {
   .member-bio { margin: 0.45rem 0 0; font-size: 0.85rem; line-height: 1.5; color: var(--ink-soft); }
   .dialog-summary { margin: 0; padding: 1.25rem 1.5rem 0; font-size: 0.95rem; color: var(--ink-soft); }
   .dialog-foot {
-    padding: 1rem 1.5rem 1.25rem;
+    padding: 0.75rem 1.5rem;
     border-top: 1px solid var(--line);
     display: flex;
     justify-content: flex-end;
@@ -680,13 +688,23 @@ const chapterCards = chapters.map((c) => {
   @media (max-width: 1100px) {
     .chapter-grid { grid-template-columns: repeat(2, 1fr); }
   }
+  @media (max-width: 1000px) {
+    [data-size="large"] .member-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
   @media (max-width: 700px) {
     .chapter-grid { grid-template-columns: 1fr; }
     .chapter-tile { min-height: 210px; }
-    .member-grid { grid-template-columns: 1fr; padding: 1rem; }
-    .dialog-head { padding: 1.1rem 1rem 1rem; gap: 0.9rem; }
-    .dialog-flag { width: 52px; height: 39px; }
-    .chapter-dialog { max-height: 88vh; }
+    .member-grid,
+    [data-size="large"] .member-grid,
+    [data-size="small"] .member-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0.75rem; gap: 0.4rem; }
+    .member-card { gap: 0.5rem; padding: 0.45rem 0.5rem; }
+    .member-card .avatar { width: 28px; height: 28px; font-size: 0.64rem; }
+    .member-name { font-size: 0.84rem; }
+    .member-role { font-size: 0.58rem; letter-spacing: 0.02em; }
+    .dialog-head { padding: 0.75rem 1rem 0.65rem; gap: 0.9rem; }
+    .dialog-title .eyebrow { display: none; }
+    .dialog-flag { width: 48px; height: 36px; }
+    .dialog-foot { padding: 0.6rem 0.75rem; }
   }
   .stories-teaser {
   position: relative;
