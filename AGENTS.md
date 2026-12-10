@@ -33,6 +33,7 @@ Before finishing **any** turn in `igymweb`:
    - Never commit `.env` or service account credentials, and do **not** `git push` unless explicitly asked.
 
 ## `igymweb`-Specific Guardrails
+- **Raster media lives in GeoHive B2 public media, never in this repo** (migrated 2026-12-11, PR #22). Upload via GeoHive Media Library / `PUT /api/media/upload` (Public visibility; a D1 `media_assets` row is mandatory — B2-console uploads 404), keep derivatives small (<~350 KB; the worker→B2 stream path fails above ~500 KB), and reference them from `src/data/*-media` manifests (`site-media.ts`, `stories-gallery.json`, `feature-media.json`, `outlines-media.json`, `outreach-media.json`, `mentors-media.json`) via `resolveGeoHiveUrl()`. `scripts/lint.mjs` rejects raster binaries under `src/media/` and `public/ca/photos/`. Canada's atlas photos are referenced by absolute URL from `public/ca/geological-sites-of-canada.html`.
 - Keep `src/data/countries.geojson` and `src/data/countries-detail.geojson` out of the Cloudflare Worker bundle.
 - Guard `caches.default` and Cloudflare's `100k req/day` Worker quota: verify signed tokens before bypassing edge cache on preview params.
 - Preserve dual licensing (`GPL-3.0-only` source code + `CC BY-SA 4.0` content/media).
