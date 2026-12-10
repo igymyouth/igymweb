@@ -1,5 +1,16 @@
 # `igymweb` (`igymyouth/igymweb`) — Agent Execution Standards
 
+> Quick reference for standalone checkouts. The canonical multi-repo guide is the workspace root `AGENTS.md`.
+
+## Quick Reference
+- **Purpose:** Public I-GYM website (`https://i-gymyouth.org`) — Cloudflare Workers Hybrid SSR over static `ASSETS`, content from GeoHive `/api/public/*`, edge-cached with `s-maxage` + `caches.default`.
+- **Stack:** Astro 7 (`output: "server"`, `imageService: "compile"`) + `@astrojs/cloudflare`, TypeScript strict, Wrangler 4, Node 24, MapLibre GL, Swiper, Firebase client (only `/get-involved`).
+- **Key layout:** `src/lib/geohive.ts` (API client + safe Markdown), `src/middleware.ts` (CSP, redirects, edge cache), `src/pages/` (prerendered core + SSR `/[country]`, `/members/[slug]`, `/events/*`), `tests/build.test.mjs`.
+- **Commands:** `npm ci` → `npm run cf-typegen` → `npm run lint` → `npm run build` → `npm test`; dev: `npm run dev`; Workerd preview: `npm run preview`.
+- **Style:** 2 spaces, double quotes, semicolons, 100 cols; `PascalCase.astro` components, `kebab-case.ts` libs; design tokens `--stone/--paper/--ink/--rust`; never bundle `countries.geojson` (1.68 MB).
+- **Tests:** one command (`npm test`) after a build; Workerd SSR suite uses a mock GeoHive HTTP server. All checks must pass before finishing.
+- **Never:** add dependencies without asking, rewrite working code for style, delete/skip tests, commit secrets, bypass `caches.default` without a signed token, or deploy without approval.
+
 ## Mandatory End-of-Turn Documentation & Commit Rule
 Before finishing **any** turn in `igymweb`:
 1. **Update Tracking & Context Docs:**

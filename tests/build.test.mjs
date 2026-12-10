@@ -437,6 +437,26 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
               registered_count: 0,
               updated_at: "2026-12-10T00:00:00Z",
             },
+            {
+              id: "evt_external",
+              slug: "partner-registration-summit",
+              title: "Partner Registration Summit",
+              summary: "Registration hosted on the partner site.",
+              description_md: "",
+              event_type: "workshop",
+              chapter_code: null,
+              location_text: "Online",
+              is_virtual: 1,
+              starts_at: "2026-12-24T14:00:00.000Z",
+              ends_at: null,
+              timezone: "UTC",
+              registration_required: 1,
+              registration_mode: "external",
+              external_url: "https://example.org/register",
+              capacity: null,
+              registered_count: 0,
+              updated_at: "2026-12-10T00:00:00Z",
+            },
           ],
         }),
       );
@@ -485,6 +505,10 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
   const addr = mockServer.address();
   const mockBase = `http://127.0.0.1:${addr.port}`;
 
+  // A fresh persist directory per run keeps the edge cache (`caches.default`) from
+  // serving pages rendered against a previous mock server port.
+  const persistDir = path.join(root, ".astro", `wrangler-test-${Date.now()}`);
+
   let worker;
   try {
     worker = await unstable_startWorker({
@@ -494,7 +518,7 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
       bindings: {
         GEOHIVE_API_BASE: { type: "plain_text", value: mockBase },
       },
-      dev: { logLevel: "error" },
+      dev: { logLevel: "error", persist: persistDir },
     });
     await worker.ready;
 
@@ -531,6 +555,9 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
     assert.match(eventsHtml, /I-GYM 2026 Global Townhall/);
     assert.match(eventsHtml, /Open Walk-In GeoTalk/);
     assert.match(eventsHtml, /No registration required/);
+    // External registration mode links straight out to the partner site.
+    assert.match(eventsHtml, /Partner Registration Summit/);
+    assert.match(eventsHtml, /href="https:\/\/example\.org\/register"/);
 
     const outreachRes = await worker.fetch("http://igymweb.local/events/outreach");
     assert.equal(outreachRes.status, 200);
@@ -554,5 +581,6 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
   } finally {
     if (worker) await worker.dispose();
     await new Promise((resolve) => mockServer.close(resolve));
+    fs.rmSync(persistDir, { recursive: true, force: true });
   }
 });

@@ -36,6 +36,10 @@
   4. Precompute country outlines (`src/scripts/country-outlines.ts`) and convert `/youth-leaders`, `/`, `/about` to `prerender = false`.
   5. Migrate `igym-2025`/`2026`, `src/data/outreach-local.ts`, and `/i-gym-committee` to GeoHive D1/B2, then retire `src/lib/firestore-rest.js` build fallbacks.
 
+## Recently Completed (2026-12-10)
+- [x] **`/events` external-registration CTA coverage:** the Workerd SSR test now seeds an `external`-mode event and asserts `/events` links straight to the partner URL (`href="https://example.org/register"`), alongside the `registration_required=0` assertion. `9/9` tests passing.
+- [x] **Workerd cache-isolation fix in `tests/build.test.mjs`:** the suite reused Wrangler's default persist directory, so `caches.default` could serve a page rendered against a previous run's mock GeoHive port (observed as a stale `127.0.0.1:<old-port>` media URL). It now boots Workerd with a unique `.astro/wrangler-test-<timestamp>` `dev.persist` directory and deletes it in `finally`, matching `geolinks/tests/build.test.mjs`.
+
 ---
 
 ## Phase 1 — SSR Middleware, Edge Caching & Safe Draft Previews
