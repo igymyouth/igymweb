@@ -1,0 +1,152 @@
+{
+  "at": {
+    "src": "/api/media/public/public/global/2026-12/6ca312374f18-at.webp",
+    "width": 720,
+    "height": 405
+  },
+  "au": {
+    "src": "/api/media/public/public/global/2026-12/ba2c95fa1815-au.webp",
+    "width": 720,
+    "height": 540
+  },
+  "br": {
+    "src": "/api/media/public/public/global/2026-12/42cc8611b0f1-br.webp",
+    "width": 720,
+    "height": 444
+  },
+  "by": {
+    "src": "/api/media/public/public/global/2026-12/146c35f60731-by.webp",
+    "width": 720,
+    "height": 402
+  },
+  "ca": {
+    "src": "/api/media/public/public/global/2026-12/5d3e9ff81e3b-ca.webp",
+    "width": 600,
+    "height": 900
+  },
+  "cl": {
+    "src": "/api/media/public/public/global/2026-12/f4a3afc3b5f6-cl.webp",
+    "width": 720,
+    "height": 480
+  },
+  "cn": {
+    "src": "/api/media/public/public/global/2026-12/2e1c7a960590-cn.webp",
+    "width": 720,
+    "height": 359
+  },
+  "cz": {
+    "src": "/api/media/public/public/global/2026-12/6ef5319ea7e1-cz.webp",
+    "width": 598,
+    "height": 900
+  },
+  "de": {
+    "src": "/api/media/public/public/global/2026-12/6e3fdbaf3538-de.webp",
+    "width": 720,
+    "height": 538
+  },
+  "ee": {
+    "src": "/api/media/public/public/global/2026-12/c2ec459214e2-ee.webp",
+    "width": 720,
+    "height": 346
+  },
+  "es": {
+    "src": "/api/media/public/public/global/2026-12/1fb9e4a6c33e-es.webp",
+    "width": 650,
+    "height": 488
+  },
+  "fi": {
+    "src": "/api/media/public/public/global/2026-12/de1d517cbeee-fi.webp",
+    "width": 720,
+    "height": 358
+  },
+  "fr": {
+    "src": "/api/media/public/public/global/2026-12/0feeed00005f-fr.webp",
+    "width": 720,
+    "height": 281
+  },
+  "gb": {
+    "src": "/api/media/public/public/global/2026-12/e926687192f9-gb.webp",
+    "width": 720,
+    "height": 540
+  },
+  "hk": {
+    "src": "/api/media/public/public/global/2026-12/5da63f497c68-hk.webp",
+    "width": 720,
+    "height": 540
+  },
+  "hu": {
+    "src": "/api/media/public/public/global/2026-12/7c64d87cba35-hu.webp",
+    "width": 720,
+    "height": 540
+  },
+  "id": {
+    "src": "/api/media/public/public/global/2026-12/00173f24ea6c-id.webp",
+    "width": 720,
+    "height": 480
+  },
+  "il": {
+    "src": "/api/media/public/public/global/2026-12/a161e4200417-il.webp",
+    "width": 720,
+    "height": 540
+  },
+  "in": {
+    "src": "/api/media/public/public/global/2026-12/3c912721bc62-in.webp",
+    "width": 600,
+    "height": 900
+  },
+  "ir": {
+    "src": "/api/media/public/public/global/2026-12/e4bae949b889-ir.webp",
+    "width": 720,
+    "height": 440
+  },
+  "it": {
+    "src": "/api/media/public/public/global/2026-12/fb756ad5c4cd-it.webp",
+    "width": 720,
+    "height": 294
+  },
+  "kr": {
+    "src": "/api/media/public/public/global/2026-12/8c7ea6fee4d2-kr.webp",
+    "width": 720,
+    "height": 475
+  },
+  "lk": {
+    "src": "/api/media/public/public/global/2026-12/b9d7c61231a3-lk.webp",
+    "width": 506,
+    "height": 900
+  },
+  "lt": {
+    "src": "/api/media/public/public/global/2026-12/7180e4617bc1-lt.webp",
+    "width": 720,
+    "height": 477
+  },
+  "mk": {
+    "src": "/api/media/public/public/global/2026-12/a811f36268c0-mk.webp",
+    "width": 720,
+    "height": 540
+  },
+  "mn": {
+    "src": "/api/media/public/public/global/2026-12/02a31698da7d-mn.webp",
+    "width": 720,
+    "height": 480
+  },
+  "my": {
+    "src": "/api/media/public/public/global/2026-12/ed97f97b05c7-my.webp",
+    "width": 720,
+    "height": 280
+  },
+  "ro": {
+    "src": "/api/media/public/public/global/2026-12/f217144a74a7-ro.webp",
+    "width": 720,
+    "height": 480
+  },
+  "sg": {
+    "src": "/api/media/public/public/global/2026-12/8b9faa2b249e-sg.webp",
+    "width": 720,
+    "height": 540
+  },
+  "us": {
+    "src": "/api/media/public/public/global/2026-12/9c4d81f5cdd0-us.webp",
+    "width": 720,
+    "height": 462
+  }
+}

@@ -3,7 +3,13 @@ export const prerender = true;
 import Layout from "../layouts/Layout.astro";
 import FaultLine from "../components/FaultLine.astro";
 import { flagSrc, getChapters, initials, isCspAllowedPhotoUrl } from "../lib/chapters";
-import { countryOutline, countryLineArt } from "../scripts/country-outlines";
+import { countryOutline, countryLineArt, countryPin, countryContext, type PictureProjection } from "../scripts/country-outlines";
+import pictureProjections from "../media/country-outlines/projections.json";
+import { geoFeatures } from "../data/geo-features";
+import photoCredits from "../data/feature-photo-credits.json";
+import outlinesMedia from "../data/outlines-media.json";
+import featureMedia from "../data/feature-media.json";
+import { resolveGeoHiveUrl } from "../lib/geohive";
 
 // Each member optionally supports a bio field for chapters that want to add
 // short profiles later, e.g. { name: "...", bio: "..." }
@@ -13,14 +19,78 @@ const totalMembers = chapters.reduce((sum, c) => sum + c.members.length, 0);
 // ---- Presentation only: flags, slugs and optional member details ----
 const slugify = (s: string) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-const chapterCards = chapters.map((c) => ({
+// Supplied outline pictures (hosted in GeoHive B2, listed in
+// src/data/outlines-media.json) replace the auto-drawn outline for that country.
+const outlinePics: Record<string, string> = Object.fromEntries(
+  Object.entries(outlinesMedia).map(([code, m]) => [code, resolveGeoHiveUrl(m.src)]),
+);
+
+// Country photos shown inside the map shape: none hosted yet (the former
+// src/media/country-photos drop-in folder was retired in the B2 migration).
+const countryPhotos: Record<string, string> = {};
+
+// A photo of each chapter's geological feature (hosted in GeoHive B2, listed
+// in src/data/feature-media.json): a small round callout on the card, larger
+// in the chapter dialog. One served derivative is cropped by CSS at both sizes.
+type Credit = { artist: string; license: string; page: string };
+const credits = photoCredits as Record<string, Credit>;
+const featurePhotos: Record<string, { src: string; width: number; height: number }> = Object.fromEntries(
+  Object.entries(featureMedia).map(([code, m]) => [
+    code,
+    { src: resolveGeoHiveUrl(m.src), width: m.width, height: m.height },
+  ]),
+);
+
+// Place the round photo in whichever right-hand corner of the map is farther from
+// the pin, and draw a leader line from the pin to the photo's edge (100×100 box).
+const BUBBLE_R = 13;
+const callout = (pin: [number, number]) => {
+  const corners: [number, number][] = [[86, 14], [86, 86]];
+  const [cx, cy] = corners.reduce((a, b) =>
+    Math.hypot(b[0] - pin[0], b[1] - pin[1]) > Math.hypot(a[0] - pin[0], a[1] - pin[1]) ? b : a);
+  const d = Math.hypot(cx - pin[0], cy - pin[1]) || 1;
+  return {
+    cx, cy,
+    x2: +(cx - ((cx - pin[0]) / d) * BUBBLE_R).toFixed(1),
+    y2: +(cy - ((cy - pin[1]) / d) * BUBBLE_R).toFixed(1),
+  };
+};
+
+// Context maps: each country is shown with the land around it (e.g. Sri Lanka
+// with the southern tip of India), all drawn in the same style. CONTEXT_MARGIN
+// sets how far a card zooms out, as a share of the country's size on each side.
+const CONTEXT_MARGIN: Record<string, number> = { lk: 0.6 };
+const DEFAULT_MARGIN = 0.3;
+
+const chapterCards = chapters.map((c) => {
+  const code = c.code?.toLowerCase() ?? "";
+  const context = countryContext(c.name, CONTEXT_MARGIN[code] ?? DEFAULT_MARGIN);
+  // a context map is drawn from the map data, so it doesn't use a supplied outline picture
+  const outlinePic = code && !context && !countryPhotos[code] ? outlinePics[code] ?? null : null;
+  const feature = geoFeatures[code] ?? null;
+  // where the feature sits on the outline or on the supplied picture
+  const pin = !feature
+    ? null
+    : context
+      ? context.place(feature.at)
+      : countryPin(c.name, ...feature.at, outlinePic ? (pictureProjections as Record<string, PictureProjection>)[code] ?? "eq" : null);
+  const featurePhoto = feature && featurePhotos[code] ? { ...featurePhotos[code], credit: credits[code] ?? null } : null;
+  return {
   ...c,
+  feature,
+  pin,
+  featurePhoto,
+  callout: pin && featurePhoto ? callout(pin) : null,
   id: `chapter-${slugify(c.name)}`,
   href: c.code ? `/${c.code}` : null, // the chapter's own page
   // SVG path of the country's shape, drawn at build time (a supplied drawing where one exists)
+  photo: c.code ? countryPhotos[c.code.toLowerCase()] ?? null : null,
+  outlinePic,
+  context,
   outline: countryLineArt(c.name) ?? countryOutline(c.name),
   members: c.members,
-}));
+  };
+});
 ---
 
 <Layout title="Youth Leaders" description="Meet the students coordinating I-GYM chapters around the world.">
@@ -44,9 +114,37 @@ const chapterCards = chapters.map((c) => ({
         {chapterCards.map((c) => (
           <li id={slugify(c.name)}>
             <button type="button" class="chapter-tile" data-open={c.id} aria-haspopup="dialog">
-              {c.outline && (
+              {c.photo && c.outline ? (
+                <svg class="tile-map tile-photo" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+                  <defs><clipPath id={`shape-${c.code}`}><path d={c.outline} /></clipPath></defs>
+                  <image href={c.photo} x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid slice" clip-path={`url(#shape-${c.code})`} />
+                  <path d={c.outline} vector-effect="non-scaling-stroke" />
+                </svg>
+              ) : c.context ? (
+                <svg class="tile-map tile-context" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+                  <path class="ctx-land" d={c.context.land} vector-effect="non-scaling-stroke" />
+                  <path d={c.context.country} vector-effect="non-scaling-stroke" />
+                </svg>
+              ) : c.outlinePic ? (
+                <span class="tile-map tile-pic" style={`--pic: ${c.outlinePic.startsWith("data:") ? `url("${c.outlinePic}")` : `url(${c.outlinePic})`}`} aria-hidden="true"></span>
+              ) : c.outline && (
                 <svg class="tile-map" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
                   <path d={c.outline} vector-effect="non-scaling-stroke" />
+                </svg>
+              )}
+              {c.pin && (
+                <svg class="tile-map tile-pin" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+                  {c.callout && c.featurePhoto && (
+                    <g class="callout">
+                      <defs><clipPath id={`bubble-${c.code}`}><circle cx={c.callout.cx} cy={c.callout.cy} r={BUBBLE_R} /></clipPath></defs>
+                      <line class="callout-line" x1={c.pin[0].toFixed(1)} y1={c.pin[1].toFixed(1)} x2={c.callout.x2} y2={c.callout.y2} vector-effect="non-scaling-stroke" />
+                      <circle class="callout-ring" cx={c.callout.cx} cy={c.callout.cy} r={BUBBLE_R + 1.2} />
+                      <image class="callout-photo" href={c.featurePhoto.src} x={c.callout.cx - BUBBLE_R} y={c.callout.cy - BUBBLE_R} width={BUBBLE_R * 2} height={BUBBLE_R * 2} preserveAspectRatio="xMidYMid slice" clip-path={`url(#bubble-${c.code})`} />
+                      <circle class="callout-edge" cx={c.callout.cx} cy={c.callout.cy} r={BUBBLE_R} vector-effect="non-scaling-stroke" />
+                    </g>
+                  )}
+                  <circle class="pin-halo" cx={c.pin[0].toFixed(1)} cy={c.pin[1].toFixed(1)} r="3.6" />
+                  <circle class="pin-dot" cx={c.pin[0].toFixed(1)} cy={c.pin[1].toFixed(1)} r="1.5" />
                 </svg>
               )}
               <span class="tile-top">
@@ -63,6 +161,7 @@ const chapterCards = chapters.map((c) => ({
               </span>
               <span class="tile-bottom">
                 <span class="tile-name">{c.name}</span>
+                {c.feature && <span class="tile-feature"><span class="visually-hidden">Geological feature: </span>{c.feature.name}</span>}
                 <span class="tile-cta">{c.members.length > 0 ? "View members" : "View chapter"} <span class="tile-arrow" aria-hidden="true">&rarr;</span></span>
               </span>
             </button>
@@ -72,7 +171,7 @@ const chapterCards = chapters.map((c) => ({
     </div>
 
     {chapterCards.map((c) => (
-      <dialog class="chapter-dialog" id={c.id} aria-labelledby={`${c.id}-title`}>
+      <dialog class="chapter-dialog" data-size={c.members.length > 12 ? "large" : c.members.length <= 4 ? "small" : undefined} id={c.id} aria-labelledby={`${c.id}-title`}>
         <div class="dialog-inner">
           <header class="dialog-head">
             <span class="dialog-flag">
@@ -89,6 +188,7 @@ const chapterCards = chapters.map((c) => ({
               <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
             </button>
           </header>
+          <div class="dialog-body">
           {c.members.length > 0 && (
             <ul class="member-grid">
               {c.members.map((m) => (
@@ -111,6 +211,24 @@ const chapterCards = chapters.map((c) => ({
           {c.members.length === 0 && c.customHtml && (
             <p class="dialog-summary">Chapter showcase available on the {c.name} chapter page.</p>
           )}
+          {c.feature && (
+            <aside class="dialog-feature">
+              {c.featurePhoto && (
+                <figure class="dialog-feature-photo">
+                  <img src={c.featurePhoto.src} alt={`${c.feature.name}, ${c.name}`} width="360" height="270" loading="lazy" decoding="async" />
+                  {c.featurePhoto.credit && (
+                    <figcaption>
+                      Photo: <a href={c.featurePhoto.credit.page} target="_blank" rel="noopener">{c.featurePhoto.credit.artist || "Wikimedia Commons"}</a>{c.featurePhoto.credit.license && `, ${c.featurePhoto.credit.license}`}, cropped
+                    </figcaption>
+                  )}
+                </figure>
+              )}
+              <p class="dialog-feature-label">Geological feature</p>
+              <p class="dialog-feature-name">{c.feature.name} <span>· {c.feature.kind}</span></p>
+              <p class="dialog-feature-note">{c.feature.note}</p>
+            </aside>
+          )}
+          </div>
           {c.href && (
             <footer class="dialog-foot">
               <a href={c.href} class="btn btn-primary">
@@ -247,8 +365,107 @@ const chapterCards = chapters.map((c) => ({
     stroke-linejoin: round;
     transition: fill 0.25s ease;
   }
+  /* a photo from the country, clipped to its shape; warm-toned until hover */
+  .tile-photo image {
+    filter: sepia(0.35) saturate(0.85);
+    opacity: 0.85;
+    transition: filter 0.35s ease, opacity 0.35s ease;
+  }
+  .tile-photo path { fill: none; }
+  .chapter-tile:hover .tile-photo image { filter: none; opacity: 1; }
+  .chapter-tile:hover .tile-photo path { fill: none; }
+
+  /* a supplied outline picture, recoloured to the rust accent via a mask */
+  .tile-pic {
+    background: var(--rust);
+    opacity: 0.9;
+    -webkit-mask: var(--pic) center / contain no-repeat;
+    mask: var(--pic) center / contain no-repeat;
+    transition: transform 0.35s ease, opacity 0.25s ease;
+  }
+  .chapter-tile:hover .tile-pic { opacity: 1; }
   .chapter-tile:hover .tile-map { transform: scale(1.04); }
+  /* a context map draws the surrounding land just like the country itself,
+     softly fading out at the edges of the map area */
+  .tile-context {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 16%, #000 88%, transparent),
+      linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to right, transparent, #000 16%, #000 88%, transparent),
+      linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
+    mask-composite: intersect;
+  }
   .chapter-tile:hover .tile-map path { fill: rgba(224, 122, 46, 0.3); }
+
+  /* the chapter's geological feature: a pin on the outline and a caption */
+  .tile-pin { overflow: visible; }
+  .pin-dot { fill: var(--rust); stroke: var(--paper); stroke-width: 0.6; }
+  .pin-halo { fill: rgba(224, 122, 46, 0.22); transform-box: fill-box; transform-origin: center; }
+  .chapter-tile:hover .pin-halo { animation: pin-pulse 1.4s ease-out infinite; }
+  @keyframes pin-pulse { from { transform: scale(0.6); opacity: 1; } to { transform: scale(1.8); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .chapter-tile:hover .pin-halo { animation: none; } }
+  /* round photo of the feature, joined to the pin by a leader line */
+  .callout-line { stroke: var(--rust); stroke-width: 1; stroke-dasharray: 3 2; opacity: 0.7; }
+  .callout-ring { fill: var(--paper); }
+  .callout-edge { fill: none; stroke: var(--rust); stroke-width: 1.25; }
+  .callout-photo {
+    filter: sepia(0.4) saturate(0.8) contrast(1.05);
+    transition: filter 0.35s ease;
+  }
+  .chapter-tile:hover .callout-photo { filter: none; }
+
+  .tile-feature {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    color: var(--rust);
+    margin-top: -0.15rem;
+  }
+  .tile-feature::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--rust);
+    box-shadow: 0 0 0 3px rgba(224, 122, 46, 0.22);
+    flex-shrink: 0;
+  }
+
+  .dialog-feature {
+    margin: 0 1.5rem 1.25rem;
+    padding: 0.9rem 1.1rem;
+    border-left: 3px solid var(--rust);
+    background: rgba(224, 122, 46, 0.07);
+  }
+  .dialog-feature p { margin: 0; }
+  .dialog-feature:has(.dialog-feature-photo) {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    grid-template-rows: auto auto 1fr;
+    column-gap: 1.1rem;
+    align-items: start;
+  }
+  .dialog-feature-photo { margin: 0; grid-row: span 3; }
+  .dialog-feature-photo img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+  @media (max-width: 520px) {
+    .dialog-feature:has(.dialog-feature-photo) { grid-template-columns: 96px 1fr; column-gap: 0.85rem; }
+  }
+  .dialog-feature-photo figcaption { margin-top: 0.3rem; font-size: 0.66rem; line-height: 1.35; opacity: 0.7; }
+  .dialog-feature-photo figcaption a { color: inherit; }
+  .dialog-feature-label {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--rust);
+  }
+  .dialog-feature-name { font-weight: 600; margin-top: 0.25rem !important; }
+  .dialog-feature-name span { font-weight: 400; opacity: 0.7; }
+  .dialog-feature-note { font-size: 0.92rem; line-height: 1.55; margin-top: 0.3rem !important; opacity: 0.85; }
 
   .tile-top,
   .tile-bottom { position: relative; z-index: 1; }
@@ -305,8 +522,9 @@ const chapterCards = chapters.map((c) => ({
 
   /* ---- Chapter panel ---- */
   .chapter-dialog {
-    width: min(760px, calc(100vw - 2rem));
-    max-height: min(85vh, 900px);
+    width: min(860px, calc(100vw - 2rem));
+    max-height: 92vh;
+    max-height: 92dvh;
     padding: 0;
     border: 0;
     border-top: 3px solid var(--rust);
@@ -321,14 +539,20 @@ const chapterCards = chapters.map((c) => ({
   .chapter-dialog[open]::backdrop { animation: backdrop-in 0.2s ease-out; }
   @keyframes dialog-in { from { opacity: 0; transform: translateY(10px) scale(0.98); } }
   @keyframes backdrop-in { from { opacity: 0; } }
-  :global(html:has(.chapter-dialog[open])) { overflow: hidden; }
+  /* keep the scrollbar's space while the page is locked, so it doesn't jump sideways */
+  :global(html) { scrollbar-gutter: stable; }
+  :global(html:has(.chapter-dialog[open])) { overflow: hidden; background: color-mix(in srgb, rgb(43, 29, 18) 55%, var(--paper)); }
 
+  /* header and button stay put; everything between them scrolls together */
+  .dialog-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .chapter-dialog[data-size="large"] { width: min(1080px, calc(100vw - 2rem)); }
+  .chapter-dialog[data-size="small"] { width: min(640px, calc(100vw - 2rem)); }
   .dialog-inner { display: flex; flex-direction: column; width: 100%; min-height: 0; }
   .dialog-head {
     display: flex;
     align-items: center;
     gap: 1.25rem;
-    padding: 1.5rem 1.5rem 1.25rem;
+    padding: 1rem 1.5rem 0.9rem;
     border-bottom: 1px solid var(--line);
   }
   .dialog-flag { width: 64px; height: 48px; }
@@ -362,26 +586,26 @@ const chapterCards = chapters.map((c) => ({
   .member-grid {
     list-style: none;
     margin: 0;
-    padding: 1.25rem 1.5rem 1.5rem;
+    padding: 1rem 1.5rem 1.25rem;
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0.75rem;
-    overflow-y: auto;
-    overscroll-behavior: contain;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
   }
+  [data-size="large"] .member-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  [data-size="small"] .member-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .member-card {
     display: flex;
     align-items: flex-start;
-    gap: 0.9rem;
-    padding: 0.9rem 1rem;
+    gap: 0.7rem;
+    padding: 0.55rem 0.7rem;
     background: var(--stone);
     border: 1px solid var(--line);
     border-radius: var(--radius);
   }
   .avatar {
     flex-shrink: 0;
-    width: 44px;
-    height: 44px;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
     display: grid;
     place-items: center;
@@ -395,10 +619,11 @@ const chapterCards = chapters.map((c) => ({
   .member-info { min-width: 0; align-self: center; }
   .member-name {
     font-family: var(--font-body);
-    font-size: 0.98rem;
+    font-size: 0.92rem;
     font-weight: 600;
-    line-height: 1.3;
+    line-height: 1.25;
     margin: 0;
+    overflow-wrap: anywhere;
   }
   .member-name a {
     color: inherit;
@@ -410,9 +635,9 @@ const chapterCards = chapters.map((c) => ({
     text-underline-offset: 2px;
   }
   .member-role {
-    margin: 0.2rem 0 0;
+    margin: 0.1rem 0 0;
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.66rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--rust);
@@ -421,7 +646,7 @@ const chapterCards = chapters.map((c) => ({
   .member-bio { margin: 0.45rem 0 0; font-size: 0.85rem; line-height: 1.5; color: var(--ink-soft); }
   .dialog-summary { margin: 0; padding: 1.25rem 1.5rem 0; font-size: 0.95rem; color: var(--ink-soft); }
   .dialog-foot {
-    padding: 1rem 1.5rem 1.25rem;
+    padding: 0.75rem 1.5rem;
     border-top: 1px solid var(--line);
     display: flex;
     justify-content: flex-end;
@@ -444,13 +669,23 @@ const chapterCards = chapters.map((c) => ({
   @media (max-width: 1100px) {
     .chapter-grid { grid-template-columns: repeat(2, 1fr); }
   }
+  @media (max-width: 1000px) {
+    [data-size="large"] .member-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
   @media (max-width: 700px) {
     .chapter-grid { grid-template-columns: 1fr; }
     .chapter-tile { min-height: 210px; }
-    .member-grid { grid-template-columns: 1fr; padding: 1rem; }
-    .dialog-head { padding: 1.1rem 1rem 1rem; gap: 0.9rem; }
-    .dialog-flag { width: 52px; height: 39px; }
-    .chapter-dialog { max-height: 88vh; }
+    .member-grid,
+    [data-size="large"] .member-grid,
+    [data-size="small"] .member-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0.75rem; gap: 0.4rem; }
+    .member-card { gap: 0.5rem; padding: 0.45rem 0.5rem; }
+    .member-card .avatar { width: 28px; height: 28px; font-size: 0.64rem; }
+    .member-name { font-size: 0.84rem; }
+    .member-role { font-size: 0.58rem; letter-spacing: 0.02em; }
+    .dialog-head { padding: 0.75rem 1rem 0.65rem; gap: 0.9rem; }
+    .dialog-title .eyebrow { display: none; }
+    .dialog-flag { width: 48px; height: 36px; }
+    .dialog-foot { padding: 0.6rem 0.75rem; }
   }
   .stories-teaser {
   position: relative;

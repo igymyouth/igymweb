@@ -1,12 +1,14 @@
 ---
 export const prerender = true;
 import Layout from "../layouts/Layout.astro";
-import { Image } from "astro:assets";
 import FaultLine from "../components/FaultLine.astro";
+import Traverse from "../components/Traverse.astro";
+import mentorsMedia from "../data/mentors-media.json";
+import { resolveGeoHiveUrl } from "../lib/geohive";
 
-import aswathaBiju from "../media/mentors/aswatha-biju.jpeg";
-import nirOrion from "../media/mentors/nir-orion.jpeg";
-import rShankar from "../media/mentors/r-shankar.jpeg";
+const aswathaBiju = mentorsMedia["aswatha-biju"];
+const nirOrion = mentorsMedia["nir-orion"];
+const rShankar = mentorsMedia["r-shankar"];
 
 const shankarNow = [
   "Adviser to the International Geoscience Education Organisation",
@@ -22,6 +24,78 @@ const shankarBefore = [
   "Member, IUGS Commission on Geoscience Education, Training and Technology Transfer",
   "Foreign Secretary and Council Member, Geological Society of India",
 ];
+
+// One entry per committee member; the biography text lives in the markup below.
+// `focus` is the object-position used when the photo is cropped to a portrait frame.
+const people = [
+  {
+    id: "aswatha-biju",
+    kind: "Coordinator",
+    name: "Aswatha Biju",
+    roles: ["Coordinator, I-GYM", "Founder, Fossil Forever Club and Museum", "Social Media Manager, IGEO"],
+    photo: aswathaBiju,
+    focus: "50% 30%",
+    alt: "Aswatha Biju seated at a fossil-collecting site on a shale slope, holding a fossil in her hand",
+  },
+  {
+    id: "nir-orion",
+    kind: "Mentor",
+    name: "Prof. Nir Orion",
+    roles: ["Full Professor", "Department of Science Teaching", "Weizmann Institute of Science"],
+    photo: nirOrion,
+    focus: "50% 40%",
+    alt: "Prof. Nir Orion, smiling, seated in his office in front of shelves of rock samples and Earth science books",
+  },
+  {
+    id: "r-shankar",
+    kind: "Mentor",
+    name: "Prof. R. Shankar",
+    roles: ["Adviser, IGEO", "Coordinator, IESO", "Earth Science Adviser, Prayoga Institute"],
+    photo: rShankar,
+    focus: "50% 45%",
+    alt: "Prof. R. Shankar, smiling, photographed by the sea with a rocky shoreline behind him",
+  },
+];
+
+// "People along the traverse": the coordinator stands on today's surface; the
+// mentors are anchored in the IGEO unit that I-GYM grew from.
+const year = new Date().getFullYear();
+const traverseUnits = [
+  { label: `Today · ${year}` },
+  { label: "Launch · 2024" },
+  { label: "Founded · 2023" },
+  { label: "IGEO · 1997" },
+  { label: "Core · mission" },
+];
+const traverseStations = [
+  {
+    x: 100,
+    meta: "Station 1 · Coordinator",
+    title: "Aswatha Biju",
+    photo: { ...aswathaBiju, src: resolveGeoHiveUrl(aswathaBiju.src) },
+    photoFocus: "50% 30%",
+    html: "<p>Coordinator, I-GYM · Founder, Fossil Forever Club and Museum · Social Media Manager, IGEO.</p><p>A 19-year-old young palaeontologist from India, in her second year of B.Sc. Geology at Fergusson College, Pune. She has curated 138 fossil specimens from sites in India, China, the UK, Portugal and Armenia.</p><h4>Recognition</h4><ul><li>Pradhan Mantri Rashtriya Bal Puraskar (2022)</li><li>International Jon C. Graff Award, Society of Vertebrate Palaeontology</li></ul><p>Editor-in-Chief of <em>Petrified Pages</em>; author of <em>Fossil Melodies</em> and <em>Rock Across Ages</em>; has reached more than 40,000 students and enthusiasts.</p>",
+    link: { href: "#aswatha-biju", label: "Read full profile ↓" },
+  },
+  {
+    x: 580,
+    meta: "Station 2 · Mentor",
+    title: "Prof. Nir Orion",
+    photo: { ...nirOrion, src: resolveGeoHiveUrl(nirOrion.src) },
+    photoFocus: "50% 40%",
+    html: "<p>Full Professor, Department of Science Teaching, Weizmann Institute of Science.</p><p>Founder and head of its Earth and Environmental Sciences Education Group and creator of the Earth System Education Approach. His Blue Planet curriculum was adopted by UNESCO. In 1997 he initiated IGEO, later chaired it, and initiated GLESE and I-GYM.</p><h4>Recognition</h4><ul><li>IUGS Science Excellence Award in Geological Education</li><li>Israeli Geological Society Medal</li></ul>",
+    link: { href: "#nir-orion", label: "Read full profile ↓" },
+  },
+  {
+    x: 665,
+    meta: "Station 3 · Mentor",
+    title: "Prof. R. Shankar",
+    photo: { ...rShankar, src: resolveGeoHiveUrl(rShankar.src) },
+    photoFocus: "50% 45%",
+    html: "<p>Adviser, IGEO · Coordinator, IESO · Earth Science Adviser, Prayoga Institute.</p><p>M.Sc. and Ph.D. from IIT Bombay. One of the small group that established IGEO and later its Chair; organised India's IESO team from 2007; has visited 26 countries and published more than 85 refereed articles.</p><h4>Presently</h4><ul><li>Member, NCERT Curricular Area Group (Science)</li><li>Trustee, GRAMA</li></ul>",
+    link: { href: "#r-shankar", label: "Read full profile ↓" },
+  },
+];
 ---
 
 <Layout
@@ -29,22 +103,16 @@ const shankarBefore = [
   description="Meet the I-GYM Committee: the coordinator and mentors who support and guide I-GYM's young geoscience community."
 >
 
-  <!-- =========================
-       HERO
-       ========================= -->
-
-  <section class="intro">
-    <div class="container intro-inner">
-
+  <!-- ========== HERO ========== -->
+  <section class="intro" id="top">
+    <div class="container">
       <p class="eyebrow">I-GYM Committee</p>
-
       <h1>
         Guided by Experience.<br />
         Driven by Curiosity.
       </h1>
-
       <p class="lede">
-      Behind every young scientist is someone who helps them ask better questions, explore new ideas, and see possibilities beyond the classroom. Our coordinator and mentors bring together years of experience in geoscience, education, research, and scientific outreach to support the next generation of Earth scientists.
+        Behind every young scientist is someone who helps them ask better questions, explore new ideas, and see possibilities beyond the classroom. Our coordinator and mentors bring together years of experience in geoscience, education, research, and scientific outreach to support the next generation of Earth scientists.
       </p>
 
     </div>
@@ -52,39 +120,63 @@ const shankarBefore = [
 
   <FaultLine from="var(--stone)" to="var(--paper)" />
 
-
-  <!-- =========================
-       COORDINATOR
-       BIO LEFT — SMALL IMAGE RIGHT
-       ========================= -->
-
-  <section class="mentor mentor-reverse mentor-compact">
-    <div class="container mentor-container">
-
-      <div class="mentor-heading">
-        <p class="eyebrow">Coordinator</p>
-
-        <h2>Aswatha Biju</h2>
-
-        <p class="mentor-role">
-          Coordinator, I-GYM · Founder, Fossil Forever Club and Museum · Social Media Manager, IGEO
+  <section class="people" aria-labelledby="people-title">
+    <div class="container">
+      <div class="people-head">
+        <p class="eyebrow">The committee at a glance</p>
+        <h2 id="people-title">Meet the people along the traverse.</h2>
+        <p class="people-lede">
+          Every expedition needs a base and people who have walked the route before. Our coordinator stands on
+          today's surface; the two mentors are anchored in the IGEO unit that I-GYM grew from.
         </p>
       </div>
+      <Traverse id="people-traverse" caption="Traverse A–A′ · I-GYM Committee" units={traverseUnits} stations={traverseStations} />
+    </div>
+  </section>
 
-      <div class="mentor-bio-layout">
-
-        <div class="mentor-photo">
-          <Image
-            src={aswathaBiju}
-            alt="Aswatha Biju seated at a fossil-collecting site on a shale slope, holding a fossil in her hand"
-            widths={[360, 720]}
-            sizes="(max-width: 850px) 320px, 360px"
-            loading="eager"
+  <!-- ========== PROFILES ========== -->
+  {people.map((m, i) => (
+    <section class:list={["profile", { "profile-alt": i % 2 === 0 }]} id={m.id} aria-labelledby={`${m.id}-name`}>
+      <div class="container profile-grid">
+        <aside class="profile-card">
+          <img
+            src={resolveGeoHiveUrl(m.photo.src)}
+            alt={m.alt}
+            class="profile-photo"
+            style={`object-position: ${m.focus}`}
+            width={m.photo.width}
+            height={m.photo.height}
+            sizes="(max-width: 860px) 120px, 320px"
+            loading={i === 0 ? "eager" : "lazy"}
+            decoding="async"
           />
-        </div>
+          <div class="profile-id">
+            <p class="profile-kicker">
+              <span class="eyebrow">{m.kind}</span>
+              <span class="profile-count" aria-hidden="true">
+                {String(i + 1).padStart(2, "0")} / {String(people.length).padStart(2, "0")}
+              </span>
+            </p>
+            <h2 id={`${m.id}-name`}>{m.name}</h2>
+            <ul class="profile-roles">
+              {m.roles.map((r) => <li>{r}</li>)}
+            </ul>
+            <!-- fills as the biography is read (set by the script below) -->
+            <div class="profile-progress" aria-hidden="true"><span></span></div>
+            {i < people.length - 1 ? (
+              <a class="profile-next" href={`#${people[i + 1].id}`}>
+                <span>Next</span> {people[i + 1].name} <span aria-hidden="true">&darr;</span>
+              </a>
+            ) : (
+              <a class="profile-next" href="#top">
+                <span>Back to</span> the committee <span aria-hidden="true">&uarr;</span>
+              </a>
+            )}
+          </div>
+        </aside>
 
-        <div class="mentor-bio">
-
+        <div class="profile-bio">
+          {m.id === "aswatha-biju" && (<Fragment>
           <p>
             Aswatha Biju is a 19-year-old Young Palaeontologist from India, the Founder of Fossil Forever Club and Museum, Coordinator of the International Geoscience Youth Movement (I-GYM) and the Social Media Manager of the International Geoscience Education Organisation (IGEO). She is currently pursuing her second year of B.Sc. Geology at Fergusson College, Pune, India.
           </p>
@@ -116,48 +208,8 @@ const shankarBefore = [
           <p>
             Through her continued journey in Earth Sciences, she aspires to expand her scientific knowledge, develop diverse research and field skills, and create meaningful learning opportunities for students and young enthusiasts across the globe. Firmly believing that science is meant to be shared, she remains committed to promoting the wonders of Earth's history and inspiring the next generation of Earth scientists, one fossil at a time.
           </p>
-
-        </div>
-
-      </div>
-
-    </div>
-  </section>
-
-
-  <!-- =========================
-       MENTOR 1
-       IMAGE LEFT — BIO RIGHT
-       ========================= -->
-
-  <section class="mentor mentor-alt mentor-compact">
-    <div class="container mentor-container">
-
-      <div class="mentor-heading">
-        <p class="eyebrow">Mentor</p>
-
-        <h2>Prof. Nir Orion</h2>
-
-        <p class="mentor-role">
-          Full Professor · Department of Science Teaching · Weizmann Institute of Science
-        </p>
-      </div>
-
-
-      <div class="mentor-bio-layout">
-
-        <div class="mentor-photo">
-          <Image
-            src={nirOrion}
-            alt="Prof. Nir Orion, smiling, seated in his office in front of shelves of rock samples and Earth science books"
-            widths={[380, 431]}
-            sizes="(max-width: 850px) 320px, 380px"
-            loading="eager"
-          />
-        </div>
-
-        <div class="mentor-bio">
-
+          </Fragment>)}
+          {m.id === "nir-orion" && (<Fragment>
           <p>
             Prof. Nir Orion is a Full Professor in the Department of Science Teaching at the Weizmann Institute of Science and founder and head of its Earth and Environmental Sciences Education Group. He holds a BSc in Earth Sciences (Geology) from the Hebrew University of Jerusalem, and MSc and PhD degrees from the Weizmann Institute of Science.
           </p>
@@ -177,264 +229,231 @@ const shankarBefore = [
           <p>
             His contributions have been recognized internationally, including the IUGS Science Excellence Award in Geological Education and the Israeli Geological Society Medal for contribution to society through Earth science education.
           </p>
+          </Fragment>)}
+          {m.id === "r-shankar" && (<Fragment>
+          <p>
+            Prof. R. Shankar hails from a small place called Chitradurga in southern India, where he had his early education (up to B.Sc.). He completed his higher education, an M.Sc. (Applied Geology) and a Ph.D., at the Indian Institute of Technology, Bombay, and was awarded the Institute Medal and the Institute Notional Prize for securing First Rank in M.Sc. He was a Commonwealth Academic Staff Fellow at the University of Edinburgh, Scotland, in 1991–92.
+          </p>
 
-        </div>
+          <p>
+            Although he got a Class 1 job at the Geological Survey of India, his passion was teaching and research. So, he quit the job and joined the Department of Marine Geology, Mangalore University, as a Lecturer in 1980. After that, there was no looking back! He thoroughly enjoyed the profession. His interest in teaching was triggered by his observations of “good” and “not-so-good” teaching, and the germination experiment that he did as a schoolboy planted a germ of experiential learning in his mind. Although teaching M.Sc. students and research were his bread and butter, he engaged himself in school-level activities like Geology Teaching workshops, Geoscience Exhibitions, and talks on All India Radio and at public meetings.
+          </p>
 
-      </div>
+          <p>
+            He had invited Prof. P. G. Cooray to conduct a workshop on Scientific Writing and Editing at Mangalore University in 1989. Interactions with him catapulted Shankar into the international arena: on the way to Mangalore airport, Prof. Cooray invited him to be a Member of the IUGS Commission on Geoscience Education and Training (of which Prof. Cooray was Chair), and subsequently Editor of its Newsletter. Shankar presented his Earth Science Education (ESE) work at international conferences and came in touch with several ESE experts and colleagues.
+          </p>
 
-    </div>
-  </section>
+          <p>
+            He was one of the small group of enthusiasts that thought of establishing the International Geoscience Education Organisation. He was involved in the planning of the International Earth Science Olympiad (IESO), presenting papers at meetings in South Korea, and was a Member of the IESO Syllabus Commission. He organised the Indian National Team for IESO from 2007 onwards. In 2010, he was invited to be the Vice-Chair of IGEO, and then continued as its Chair, Past Chair and Advisor. His saga of ESE continues…
+          </p>
 
-
-  <!-- =========================
-       MENTOR 2
-       BIO LEFT — IMAGE RIGHT
-       ========================= -->
-
-
-<section class="mentor mentor-reverse">
-  <div class="container mentor-container">
-
-    <div class="mentor-heading">
-      <p class="eyebrow">Mentor</p>
-
-      <h2>Prof. R. Shankar</h2>
-
-      <p class="mentor-role">
-        Adviser, IGEO · Coordinator, IESO · Earth Science Adviser, Prayoga Institute
-      </p>
-    </div>
-
-    <div class="mentor-bio-layout">
-
-      <div class="mentor-photo">
-        <Image
-          src={rShankar}
-          alt="Prof. R. Shankar, smiling, photographed by the sea with a rocky shoreline behind him"
-          widths={[500, 900]}
-          sizes="(max-width: 850px) 100vw, 500px"
-          loading="lazy"
-        />
-      </div>
-
-      <div class="mentor-bio">
-
-        <p>
-          Prof. R. Shankar hails from a small place called Chitradurga in southern India, where he had his early education (up to B.Sc.). He completed his higher education, an M.Sc. (Applied Geology) and a Ph.D., at the Indian Institute of Technology, Bombay, and was awarded the Institute Medal and the Institute Notional Prize for securing First Rank in M.Sc. He was a Commonwealth Academic Staff Fellow at the University of Edinburgh, Scotland, in 1991–92.
-        </p>
-
-        <p>
-          Although he got a Class 1 job at the Geological Survey of India, his passion was teaching and research. So, he quit the job and joined the Department of Marine Geology, Mangalore University, as a Lecturer in 1980. After that, there was no looking back! He thoroughly enjoyed the profession. His interest in teaching was triggered by his observations of “good” and “not-so-good” teaching, and the germination experiment that he did as a schoolboy planted a germ of experiential learning in his mind. Although teaching M.Sc. students and research were his bread and butter, he engaged himself in school-level activities like Geology Teaching workshops, Geoscience Exhibitions, and talks on All India Radio and at public meetings.
-        </p>
-
-        <p>
-          He had invited Prof. P. G. Cooray to conduct a workshop on Scientific Writing and Editing at Mangalore University in 1989. Interactions with him catapulted Shankar into the international arena: on the way to Mangalore airport, Prof. Cooray invited him to be a Member of the IUGS Commission on Geoscience Education and Training (of which Prof. Cooray was Chair), and subsequently Editor of its Newsletter. Shankar presented his Earth Science Education (ESE) work at international conferences and came in touch with several ESE experts and colleagues.
-        </p>
-
-        <p>
-          He was one of the small group of enthusiasts that thought of establishing the International Geoscience Education Organisation. He was involved in the planning of the International Earth Science Olympiad (IESO), presenting papers at meetings in South Korea, and was a Member of the IESO Syllabus Commission. He organised the Indian National Team for IESO from 2007 onwards. In 2010, he was invited to be the Vice-Chair of IGEO, and then continued as its Chair, Past Chair and Advisor. His saga of ESE continues…
-        </p>
-
-        <p>
-          Shankar was conferred the National Mineral Award, the Sir C. V. Raman Award and the Young Scientist Award. He has visited 26 countries in all continents (save for Antarctica) for research, training and Earth Science Olympiad activities, and has published more than 85 refereed research articles.
-        </p>
-
-        <div class="mentor-roles">
-          <div>
-            <h3>Presently</h3>
-            <ul>{shankarNow.map((r) => <li>{r}</li>)}</ul>
+          <p>
+            Shankar was conferred the National Mineral Award, the Sir C. V. Raman Award and the Young Scientist Award. He has visited 26 countries in all continents (save for Antarctica) for research, training and Earth Science Olympiad activities, and has published more than 85 refereed research articles.
+          </p>
+          <div class="profile-lists">
+            <div>
+              <h3>Presently</h3>
+              <ul>{shankarNow.map((r) => <li>{r}</li>)}</ul>
+            </div>
+            <div>
+              <h3>Previously</h3>
+              <ul>{shankarBefore.map((r) => <li>{r}</li>)}</ul>
+            </div>
           </div>
-          <div>
-            <h3>Previously</h3>
-            <ul>{shankarBefore.map((r) => <li>{r}</li>)}</ul>
-          </div>
+          </Fragment>)}
         </div>
-
       </div>
+    </section>
+  ))}
 
-    </div>
-
-  </div>
-</section>
-
-
-
-
-  <!-- =========================
-       CLOSING
-       ========================= -->
-
+  <!-- ========== CLOSING ========== -->
   <section class="closing">
     <div class="container closing-inner">
-
       <p class="eyebrow">Learning beyond the classroom</p>
-
       <h2>Experience meets curiosity.</h2>
-
       <p>
         Our mentors help turn questions into exploration, ideas into action,
         and young curiosity into meaningful scientific learning.
       </p>
-
     </div>
   </section>
 
 </Layout>
 
+<script>
+  // Reading progress: fill each profile's line as its biography scrolls past.
+  const profiles = [...document.querySelectorAll<HTMLElement>(".profile")];
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const vh = window.innerHeight;
+    for (const sec of profiles) {
+      const bio = sec.querySelector<HTMLElement>(".profile-bio");
+      const card = sec.querySelector<HTMLElement>(".profile-card");
+      if (!bio || !card) continue;
+      const r = bio.getBoundingClientRect();
+      // 0 when the bio's top reaches the middle of the screen, 1 when its end does
+      const read = Math.min(1, Math.max(0, (vh * 0.6 - r.top) / Math.max(1, r.height)));
+      card.style.setProperty("--read", read.toFixed(3));
+    }
+  };
+  const onScroll = () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  };
+  update();
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+</script>
+
 
 <style>
-
-  /* =========================
-     HERO
-     ========================= */
-
-  .intro {
-    padding-block: clamp(4rem, 8vw, 7rem);
-  }
-
-  .intro-inner {
-    width: 100%;
-    max-width: 1100px;
-    margin-inline: auto;
-  }
-
-  .intro-inner h1 {
-    max-width: 1050px;
-    margin-top: 0.4rem;
-    margin-bottom: 2rem;
-  }
-
-  .intro-inner .lede {
-    max-width: 800px;
+  /* ========== HERO ========== */
+  .intro { padding-block: clamp(3.5rem, 8vw, 6.5rem) clamp(3rem, 6vw, 5rem); }
+  .intro h1 { margin: 0.4rem 0 1.6rem; max-width: 18ch; }
+  .intro .lede {
+    max-width: 62ch;
     font-size: var(--step-1);
     line-height: 1.55;
-  }
-
-
-  /* =========================
-     MENTOR SECTION
-     ========================= */
-
-  .mentor {
-    padding-block: clamp(4rem, 7vw, 6rem);
-    background: var(--paper);
-  }
-
-  .mentor-alt {
-    background: var(--stone);
-  }
-
-  .mentor-container {
-    max-width: 1300px;
-    margin-inline: auto;
-  }
-
-
-  /* =========================
-     MENTOR HEADING
-     ========================= */
-
-  .mentor-heading {
-    margin-bottom: 2.75rem;
-  }
-
-  .mentor-heading h2 {
-    margin-top: 0.25rem;
-    margin-bottom: 0.4rem;
-  }
-
-  .mentor-role {
     margin: 0;
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    line-height: 1.5;
-    color: var(--rust);
   }
 
+  /* Traverse section */
+  .people { padding-block: clamp(3.5rem, 7vw, 5.5rem); background: var(--paper); }
+  .people-head { max-width: 46rem; margin-bottom: clamp(1.75rem, 4vw, 2.5rem); }
+  .people-head h2 { margin: 0.25rem 0 0.9rem; }
+  .people-lede { margin: 0; font-size: 1.08rem; line-height: 1.65; color: var(--ink-soft); }
 
-  /* =========================
-     IMAGE + BIOGRAPHY
-     ========================= */
-
-  .mentor-bio-layout {
+  /* ========== PROFILES ========== */
+  .profile {
+    padding-block: clamp(3.5rem, 7vw, 6rem);
+    background: var(--paper);
+    scroll-margin-top: 76px;
+  }
+  .profile-alt { background: var(--stone); }
+  .profile-grid {
     display: grid;
-
-    /*
-      Image width | Biography width
-    */
-    grid-template-columns: 500px minmax(0, 1fr);
-
-    gap: clamp(3rem, 5vw, 5rem);
-
-    /*
-      IMPORTANT:
-      This centers the image against
-      the biography only.
-    */
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: clamp(2.5rem, 6vw, 5.5rem);
     align-items: start;
-
-    width: 100%;
   }
 
-
-  /* =========================
-     IMAGE
-     ========================= */
-
-  .mentor-photo {
-    width: 100%;
-    display: flex;
-    align-items: center;
+  /* left column: photo + name + roles, stays in view while reading */
+  .profile-card {
     position: sticky;
-    top: 7rem;
+    top: 104px;
   }
-
-  .mentor-photo img {
+  .profile-photo {
+    display: block;
     width: 100%;
     height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: 4px;
+    box-shadow: 0 18px 36px -24px rgba(43, 29, 18, 0.55);
+  }
+  .profile-id { margin-top: 1.6rem; }
+  .profile-kicker {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0;
+  }
+  .profile-kicker .eyebrow { margin: 0; }
+  .profile-count {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    color: var(--ink-soft);
+    opacity: 0.75;
+  }
+  /* reading progress for this biography */
+  .profile-progress {
+    height: 2px;
+    margin-top: 1.1rem;
+    background: var(--line);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .profile-progress span {
     display: block;
-
-    /*
-      Do NOT crop the photograph.
-    */
-    object-fit: contain;
-
-    border-radius: var(--radius);
+    height: 100%;
+    background: var(--rust);
+    transform: scaleX(var(--read, 0));
+    transform-origin: left;
+    transition: transform 0.12s linear;
+  }
+  .profile-next {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    margin-top: 1rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+  .profile-next span:first-child {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .profile-next span:last-child { color: var(--rust); transition: transform 0.15s ease; }
+  .profile-next:hover { color: var(--rust); }
+  .profile-next:hover span:last-child { transform: translateY(2px); }
+  .profile-id h2 {
+    margin: 0.3rem 0 0.9rem;
+    font-size: var(--step-2);
+    line-height: 1.1;
+  }
+  .profile-roles {
+    list-style: none;
+    margin: 0;
+    padding: 0.9rem 0 0;
+    border-top: 1px solid var(--line);
+  }
+  .profile-roles li {
+    padding: 0.3rem 0;
+    font-size: 0.92rem;
+    line-height: 1.4;
+    color: var(--ink-soft);
   }
 
-
-  /* =========================
-     BIOGRAPHY
-     ========================= */
-
-  .mentor-bio {
-    width: 100%;
-    max-width: 760px;
+  @media (min-width: 861px) and (max-height: 860px) {
+    .profile-photo {
+      aspect-ratio: auto;
+      height: max(220px, calc(100vh - 470px));
+    }
   }
 
-  .mentor-bio p {
-    margin-top: 0;
-    margin-bottom: 1.2rem;
-
+  /* right column: biography */
+  .profile-bio { max-width: 68ch; }
+  .profile-bio > p {
+    margin: 0 0 1.15rem;
+    font-size: 1.04rem;
+    line-height: 1.72;
+    color: var(--ink);
+  }
+  .profile-bio > p:first-child {
+    font-size: var(--step-1);
     line-height: 1.55;
-
-    text-align: justify;
+    font-family: var(--font-display);
   }
+  .profile-bio > p:last-of-type { margin-bottom: 0; }
 
-  .mentor-bio p:last-child {
-    margin-bottom: 0;
-  }
-
-  .mentor-roles {
+  .profile-lists {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 2rem;
-    margin-top: 2rem;
+    margin-top: 2.25rem;
     padding-top: 1.75rem;
     border-top: 1px solid var(--line);
   }
-
-  .mentor-roles h3 {
+  .profile-lists h3 {
     margin: 0 0 0.75rem;
     font-family: var(--font-mono);
     font-size: 0.78rem;
@@ -443,14 +462,8 @@ const shankarBefore = [
     text-transform: uppercase;
     color: var(--rust);
   }
-
-  .mentor-roles ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  .mentor-roles li {
+  .profile-lists ul { list-style: none; margin: 0; padding: 0; }
+  .profile-lists li {
     position: relative;
     padding: 0.55rem 0 0.55rem 1.25rem;
     border-top: 1px solid var(--line);
@@ -458,10 +471,8 @@ const shankarBefore = [
     line-height: 1.45;
     color: var(--ink-soft);
   }
-
-  .mentor-roles li:first-child { border-top: 0; padding-top: 0; }
-
-  .mentor-roles li::before {
+  .profile-lists li:first-child { border-top: 0; padding-top: 0; }
+  .profile-lists li::before {
     content: "";
     position: absolute;
     left: 0;
@@ -471,174 +482,45 @@ const shankarBefore = [
     background: var(--rust);
     transform: rotate(45deg);
   }
+  .profile-lists li:first-child::before { top: 0.5em; }
 
-  .mentor-roles li:first-child::before { top: 0.5em; }
-
-
-  /* =========================
-     ALTERNATE LAYOUT
-     ========================= */
-
-  /*
-    Default:
-
-    IMAGE | BIO
-
-    mentor-reverse:
-
-    BIO | IMAGE
-  */
-
-  .mentor-reverse .mentor-bio-layout {
-    grid-template-columns: minmax(0, 1fr) 500px;
-  }
-
-  .mentor-reverse .mentor-photo {
-    order: 2;
-  }
-
-  /* Smaller photo (used where the source image is low resolution). */
-  .mentor-compact .mentor-bio-layout {
-    grid-template-columns: 380px minmax(0, 1fr);
-  }
-
-  .mentor-compact.mentor-reverse .mentor-bio-layout {
-    grid-template-columns: minmax(0, 1fr) 360px;
-  }
-
-  .mentor-reverse .mentor-bio {
-    order: 1;
-  }
-
-
-  /* =========================
-     CLOSING
-     ========================= */
-
+  /* ========== CLOSING ========== */
   .closing {
-    padding-block: clamp(4rem, 7vw, 6rem);
+    padding-block: clamp(3.5rem, 7vw, 6rem);
     background: var(--stone);
+    border-top: 1px solid var(--line);
   }
+  .closing-inner { max-width: 700px; text-align: center; }
+  .closing h2 { margin: 0.25rem 0 1rem; }
+  .closing p:last-child { margin: 0; line-height: 1.6; color: var(--ink-soft); }
 
-  .closing-inner {
-    max-width: 700px;
-    margin-inline: auto;
-    text-align: center;
-  }
-
-  .closing-inner h2 {
-    margin-top: 0.25rem;
-    margin-bottom: 1rem;
-  }
-
-  .closing-inner p:last-child {
-    line-height: 1.6;
-  }
-
-
-  /* =========================
-     LAPTOP
-     ========================= */
-
-  @media (max-width: 1100px) {
-
-    .mentor-container {
-      max-width: 900px;
-    }
-
-    .mentor-bio-layout {
-      grid-template-columns: 400px minmax(0, 1fr);
-      gap: 3rem;
-    }
-
-    .mentor-reverse .mentor-bio-layout {
-      grid-template-columns: minmax(0, 1fr) 400px;
-    }
-
-  }
-
-
-  /* =========================
-     TABLET
-     ========================= */
-
-  @media (max-width: 850px) {
-
-    .intro-inner {
-      max-width: 100%;
-    }
-
-    .intro-inner h1 {
-      max-width: 800px;
-    }
-
-    .mentor-bio-layout,
-    .mentor-reverse .mentor-bio-layout {
-      grid-template-columns: 1fr;
-      gap: 2.5rem;
-    }
-
-    /*
-      On mobile, always show image first.
-    */
-    .mentor-reverse .mentor-photo {
-      order: 1;
-    }
-
-    .mentor-reverse .mentor-bio {
-      order: 2;
-    }
-
-    .mentor-photo {
-      max-width: 550px;
+  /* ========== TABLET ========== */
+  @media (max-width: 860px) {
+    .profile-grid { grid-template-columns: 1fr; gap: 2rem; }
+    /* compact header: small portrait beside the name and roles */
+    .profile-card {
       position: static;
+      display: grid;
+      grid-template-columns: 120px minmax(0, 1fr);
+      gap: 1.25rem;
+      align-items: center;
+      padding-bottom: 1.75rem;
+      border-bottom: 1px solid var(--line);
     }
-
-    .mentor-compact .mentor-photo {
-      max-width: 320px;
-    }
-
-    .mentor-roles {
-      grid-template-columns: 1fr;
-    }
-
-    .mentor-bio {
-      max-width: 100%;
-    }
-
+    .profile-id { margin-top: 0; }
+    .profile-id h2 { margin-bottom: 0.6rem; }
+    .profile-roles { padding-top: 0.6rem; }
+    .profile-roles li { padding: 0.15rem 0; font-size: 0.86rem; }
+    .profile-bio { max-width: none; }
+    .profile-progress, .profile-next, .profile-count { display: none; }
   }
 
-
-  /* =========================
-     MOBILE
-     ========================= */
-
+  /* ========== PHONE ========== */
   @media (max-width: 600px) {
-
-    .intro {
-      padding-block: 3.5rem;
-    }
-
-    .mentor {
-      padding-block: 3.5rem;
-    }
-
-    .mentor-heading {
-      margin-bottom: 2rem;
-    }
-
-    .mentor-role {
-      font-size: 0.72rem;
-    }
-
-    .mentor-bio p {
-      text-align: left;
-    }
-
-    .closing {
-      padding-block: 3.5rem;
-    }
-
+    .profile-card { grid-template-columns: 96px minmax(0, 1fr); gap: 1rem; }
+    .profile-id h2 { font-size: 1.5rem; }
+    .profile-bio > p { font-size: 1rem; line-height: 1.68; }
+    .profile-bio > p:first-child { font-size: 1.15rem; }
+    .profile-lists { grid-template-columns: 1fr; gap: 1.5rem; }
   }
-
 </style>

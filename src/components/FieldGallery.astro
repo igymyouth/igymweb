@@ -1,0 +1,483 @@
+---
+// Photo carousel for the About page's "Newsletter & Stories" section.
+// Photos are hosted in GeoHive B2 and listed (with captions) in
+// src/data/stories-gallery.json. To add a photo: upload it in the GeoHive
+// Media Library (Public), then add an entry there in file-name order.
+import { resolveGeoHiveUrl } from "../lib/geohive";
+import storiesRaw from "../data/stories-gallery.json";
+
+type StoryEntry = {
+  file: string; src: string; width: number; height: number;
+  alt?: string; caption?: string; place?: string; year?: number | string;
+};
+
+const slides = (storiesRaw as StoryEntry[])
+  .sort((a, b) => a.file.localeCompare(b.file, undefined, { numeric: true }))
+  .map((s) => ({
+    ...s,
+    url: resolveGeoHiveUrl(s.src),
+    alt: s.alt ?? "I-GYM members during a hands-on Earth science activity",
+    caption: s.caption ?? "",
+    meta: [s.place, s.year].filter(Boolean).join(" · "),
+    // The frame is 3:2. Photos close to that fill it; any other shape (portrait,
+    // square, 4:3…) is shown whole on a blurred copy of itself, so nothing is cut off.
+    whole: Math.abs(s.width / s.height - 1.5) > 0.05,
+  }));
+
+const pad = (n: number) => String(n).padStart(2, "0");
+const total = pad(slides.length);
+---
+
+{slides.length > 0 && (
+  <div class="fg-wrap" data-fg-scope>
+      <div class="fg-bar">
+        <p class="fg-label">From the field</p>
+        <p class="fg-count" aria-hidden="true">
+          <span class="fg-count-now" data-fg-now>01</span><span class="fg-count-sep">/</span>{total}
+        </p>
+      </div>
+
+      <div class="fg" data-field-gallery role="region" aria-roledescription="carousel" aria-label="Photos from I-GYM activities">
+        <div class="fg-stage" data-fg-stage aria-live="off">
+          {slides.map((s, i) => (
+            <figure
+              class:list={["fg-slide", { "is-active": i === 0 }]}
+              data-fg-slide
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${i + 1} of ${slides.length}`}
+              aria-hidden={i === 0 ? "false" : "true"}
+            >
+              {s.whole && (
+                <img class="fg-backdrop" src={s.url} alt="" width={96} height={Math.round((96 * s.height) / s.width)} loading="lazy" decoding="async" />
+              )}
+              <img
+                class:list={[{ "fg-whole": s.whole }]}
+                src={s.url}
+                alt={s.alt}
+                width={s.width}
+                height={s.height}
+                sizes="(max-width: 1100px) calc(100vw - 2.5rem), 1050px"
+                loading={i === 0 ? "eager" : "lazy"}
+                decoding="async"
+              />
+              <figcaption class="fg-cap">
+                <span class="fg-plate">Plate {pad(i + 1)}</span>
+                {s.caption && <span class="fg-text">{s.caption}</span>}
+                {s.meta && <span class="fg-meta">{s.meta}</span>}
+              </figcaption>
+            </figure>
+          ))}
+
+          <span class="fg-mark fg-mark-tl" aria-hidden="true"></span>
+          <span class="fg-mark fg-mark-tr" aria-hidden="true"></span>
+          <span class="fg-mark fg-mark-bl" aria-hidden="true"></span>
+          <span class="fg-mark fg-mark-br" aria-hidden="true"></span>
+
+          {slides.length > 1 && (
+            <div class="fg-controls">
+              <button type="button" class="fg-btn" data-fg-prev aria-label="Previous photo">
+                <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M12.5 4 6.5 10l6 6" /></svg>
+              </button>
+              <button type="button" class="fg-btn" data-fg-toggle aria-label="Pause slideshow">
+                <svg class="fg-icon-pause" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M7 4.5v11M13 4.5v11" /></svg>
+                <svg class="fg-icon-play" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M7 4.5 15 10l-8 5.5z" /></svg>
+              </button>
+              <button type="button" class="fg-btn" data-fg-next aria-label="Next photo">
+                <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M7.5 4l6 6-6 6" /></svg>
+              </button>
+            </div>
+          )}
+          <div class="fg-progress" aria-hidden="true"><i data-fg-bar></i></div>
+        </div>
+
+        {slides.length > 1 && (
+          <div class="fg-thumbs" data-fg-thumbs>
+            {slides.map((s, i) => (
+              <button
+                type="button"
+                class:list={["fg-thumb", { "is-active": i === 0 }]}
+                data-fg-thumb
+                aria-label={`Show photo ${i + 1}${s.caption ? `: ${s.caption}` : ""}`}
+                aria-current={i === 0 ? "true" : undefined}
+              >
+                <img src={s.url} alt="" width={240} height={160} loading="lazy" decoding="async" />
+                <span class="fg-thumb-n" aria-hidden="true">{pad(i + 1)}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+  </div>
+)}
+
+<style>
+  .fg-wrap {
+    --fg-dur: 6.5s;
+    /* keep the 3:2 frame whole: on wide screens it gets narrower, never shorter */
+    max-width: min(100%, calc(min(70vh, 700px) * 1.5));
+    margin-inline: auto;
+  }
+  .fg-bar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+  }
+  .fg-label {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--rust);
+  }
+  .fg-count {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+  .fg-count-now {
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 3vw, 2.1rem);
+    letter-spacing: 0;
+    color: var(--rust);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .fg-count-sep { margin-inline: 0.35rem; opacity: 0.5; }
+
+  /* ---------- stage ---------- */
+  .fg-stage {
+    position: relative;
+    aspect-ratio: 3 / 2;
+    width: 100%;
+    overflow: hidden;
+    background: #1b1109;
+    box-shadow: 0 24px 48px -30px rgba(43, 29, 18, 0.55);
+    touch-action: pan-y;
+    user-select: none;
+  }
+  .fg-slide {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.9s ease, visibility 0s linear 0.9s;
+  }
+  .fg-slide.is-active {
+    opacity: 1;
+    visibility: visible;
+    z-index: 1;
+    transition: opacity 0.9s ease, visibility 0s;
+  }
+  .fg-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transform-origin: center;
+  }
+  /* off-shape photo: shown whole, over a blurred, darkened copy filling the frame */
+  .fg-slide img.fg-whole { position: relative; object-fit: contain; }
+  .fg-slide img.fg-backdrop {
+    position: absolute;
+    inset: 0;
+    filter: blur(22px) brightness(0.55) saturate(1.1);
+    transform: scale(1.15);
+    animation: none !important;
+  }
+  /* a gentle settle as each photo arrives (too small to crop anything) */
+  .fg-slide.is-active img { animation: fg-settle 1.6s ease-out both; }
+  @keyframes fg-settle { from { transform: scale(1.015); } to { transform: scale(1); } }
+
+  .fg-cap {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 1rem;
+    row-gap: 0.3rem;
+    padding: 4.5rem 12rem 1.5rem 1.75rem;
+    background: linear-gradient(to top, rgba(20, 12, 6, 0.82), rgba(20, 12, 6, 0.35) 55%, transparent);
+    color: var(--stone);
+  }
+  .fg-cap > * { opacity: 0; transform: translateY(8px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .fg-slide.is-active .fg-cap > * { opacity: 1; transform: none; transition-delay: 0.35s; }
+  .fg-plate {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ochre);
+  }
+  .fg-text {
+    font-family: var(--font-display);
+    font-size: clamp(1.1rem, 1.6vw, 1.45rem);
+    line-height: 1.25;
+  }
+  .fg-meta {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    color: var(--on-dark);
+  }
+
+  /* map-plate crop marks in the corners */
+  .fg-mark {
+    position: absolute;
+    z-index: 3;
+    width: 22px;
+    height: 22px;
+    border: 0 solid var(--ochre);
+    pointer-events: none;
+    opacity: 0.9;
+  }
+  .fg-mark-tl { top: 14px; left: 14px; border-top-width: 2px; border-left-width: 2px; }
+  .fg-mark-tr { top: 14px; right: 14px; border-top-width: 2px; border-right-width: 2px; }
+  .fg-mark-bl { bottom: 14px; left: 14px; border-bottom-width: 2px; border-left-width: 2px; }
+  .fg-mark-br { bottom: 14px; right: 14px; border-bottom-width: 2px; border-right-width: 2px; }
+
+  /* ---------- controls ---------- */
+  .fg-controls {
+    position: absolute;
+    right: 1.5rem;
+    bottom: 1.4rem;
+    z-index: 4;
+    display: flex;
+    gap: 0.5rem;
+  }
+  .fg-btn {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(248, 236, 214, 0.45);
+    background: rgba(20, 12, 6, 0.5);
+    color: var(--stone);
+    cursor: pointer;
+    backdrop-filter: blur(4px);
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  }
+  .fg-btn:hover { background: var(--rust); border-color: var(--rust); }
+  .fg-btn:active { transform: scale(0.94); }
+  .fg-btn:focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; }
+  .fg-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .fg-icon-play { fill: currentColor !important; display: none; }
+  .fg.is-paused .fg-icon-pause { display: none; }
+  .fg.is-paused .fg-icon-play { display: block; }
+
+  .fg-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 4;
+    height: 3px;
+    background: rgba(248, 236, 214, 0.14);
+  }
+  .fg-progress i {
+    display: block;
+    height: 100%;
+    background: var(--ochre);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  .fg-progress i.is-running { animation: fg-fill var(--fg-dur) linear forwards; }
+  .fg.is-held .fg-progress i.is-running { animation-play-state: paused; }
+  .fg.is-paused .fg-progress i { animation: none; transform: scaleX(0); }
+  @keyframes fg-fill { to { transform: scaleX(1); } }
+
+  /* ---------- thumbnails ---------- */
+  .fg-thumbs {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    padding: 4px 2px;
+  }
+  .fg-thumbs::-webkit-scrollbar { display: none; }
+  .fg-thumb {
+    position: relative;
+    flex: 0 0 auto;
+    width: clamp(84px, 10vw, 120px);
+    aspect-ratio: 3 / 2;
+    padding: 0;
+    border: 0;
+    background: #1b1109;
+    cursor: pointer;
+    scroll-snap-align: center;
+    opacity: 0.55;
+    transition: opacity 0.25s ease;
+  }
+  .fg-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .fg-thumb::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 2px;
+    background: var(--rust);
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+  }
+  .fg-thumb:hover { opacity: 0.8; }
+  .fg-thumb.is-active { opacity: 1; }
+  .fg-thumb.is-active::after { transform: scaleX(1); }
+  .fg-thumb:focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; opacity: 1; }
+  .fg-thumb-n {
+    position: absolute;
+    left: 6px;
+    top: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    color: var(--stone);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+  }
+
+  @media (max-width: 640px) {
+    .fg-cap { padding: 3.5rem 1.1rem 1.1rem; }
+    .fg-controls { top: 0.9rem; right: 0.9rem; bottom: auto; }
+    .fg-btn { width: 40px; height: 40px; }
+    .fg-mark { width: 16px; height: 16px; }
+    .fg-mark-tr { display: none; } /* the controls sit there */
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fg-slide, .fg-slide.is-active { transition: none; }
+    .fg-slide.is-active img { animation: none; }
+    .fg-cap > * { transition: none; }
+  }
+</style>
+
+<script>
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  document.querySelectorAll<HTMLElement>("[data-field-gallery]").forEach((root) => {
+    const slides = [...root.querySelectorAll<HTMLElement>("[data-fg-slide]")];
+    const thumbs = [...root.querySelectorAll<HTMLButtonElement>("[data-fg-thumb]")];
+    const strip = root.querySelector<HTMLElement>("[data-fg-thumbs]");
+    const stage = root.querySelector<HTMLElement>("[data-fg-stage]")!;
+    const bar = root.querySelector<HTMLElement>("[data-fg-bar]")!;
+    const toggle = root.querySelector<HTMLButtonElement>("[data-fg-toggle]");
+    const now = root.closest("[data-fg-scope]")?.querySelector<HTMLElement>("[data-fg-now]");
+    const n = slides.length;
+    if (n < 2) return;
+
+    const dur = parseFloat(getComputedStyle(root).getPropertyValue("--fg-dur")) * 1000 || 6500;
+    let index = 0;
+    let playing = !reduced; // the user's choice (pause button); reduced motion starts paused
+    let held = false; // temporarily held: hover, focus, off-screen or hidden tab
+    let timer = 0;
+    let remaining = dur;
+    let startedAt = 0;
+    let inView = false;
+    let hovering = false;
+    let focused = false;
+
+    const pad = (k: number) => String(k).padStart(2, "0");
+
+    const restartBar = () => {
+      bar.classList.remove("is-running");
+      void bar.offsetWidth; // restart the CSS animation
+      if (playing) bar.classList.add("is-running");
+    };
+
+    const schedule = () => {
+      clearTimeout(timer);
+      if (!playing || held) return;
+      startedAt = performance.now();
+      timer = window.setTimeout(() => go(index + 1), remaining);
+    };
+
+    const updateHold = () => {
+      const shouldHold = hovering || focused || !inView || document.hidden;
+      if (shouldHold === held) return;
+      if (shouldHold && playing) remaining -= performance.now() - startedAt;
+      held = shouldHold;
+      root.classList.toggle("is-held", held);
+      schedule();
+    };
+
+    function go(k: number) {
+      index = (k + n) % n;
+      slides.forEach((s, i) => {
+        const on = i === index;
+        s.classList.toggle("is-active", on);
+        s.setAttribute("aria-hidden", on ? "false" : "true");
+      });
+      thumbs.forEach((t, i) => {
+        const on = i === index;
+        t.classList.toggle("is-active", on);
+        if (on) t.setAttribute("aria-current", "true");
+        else t.removeAttribute("aria-current");
+      });
+      if (now) now.textContent = pad(index + 1);
+      // keep the active thumbnail in view without scrolling the page
+      const t = thumbs[index];
+      if (strip && t) {
+        strip.scrollTo({ left: t.offsetLeft - (strip.clientWidth - t.clientWidth) / 2, behavior: reduced ? "auto" : "smooth" });
+      }
+      remaining = dur;
+      restartBar();
+      schedule();
+    }
+
+    const setPlaying = (on: boolean) => {
+      playing = on;
+      root.classList.toggle("is-paused", !on);
+      toggle?.setAttribute("aria-label", on ? "Pause slideshow" : "Play slideshow");
+      stage.setAttribute("aria-live", on ? "off" : "polite");
+      remaining = dur;
+      restartBar();
+      schedule();
+    };
+
+    root.querySelector("[data-fg-prev]")?.addEventListener("click", () => go(index - 1));
+    root.querySelector("[data-fg-next]")?.addEventListener("click", () => go(index + 1));
+    toggle?.addEventListener("click", () => setPlaying(!playing));
+    thumbs.forEach((t, i) => t.addEventListener("click", () => go(i)));
+
+    root.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") { go(index - 1); e.preventDefault(); }
+      if (e.key === "ArrowRight") { go(index + 1); e.preventDefault(); }
+    });
+
+    // swipe on touch screens
+    let x0: number | null = null;
+    stage.addEventListener("pointerdown", (e) => { x0 = e.clientX; });
+    stage.addEventListener("pointerup", (e) => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0;
+      x0 = null;
+      if (Math.abs(dx) > 40) go(index + (dx < 0 ? 1 : -1));
+    });
+
+    root.addEventListener("mouseenter", () => { hovering = true; updateHold(); });
+    root.addEventListener("mouseleave", () => { hovering = false; updateHold(); });
+    root.addEventListener("focusin", () => { focused = true; updateHold(); });
+    root.addEventListener("focusout", (e) => {
+      if (!root.contains(e.relatedTarget as Node)) { focused = false; updateHold(); }
+    });
+    document.addEventListener("visibilitychange", updateHold);
+    new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; updateHold(); }, { threshold: 0.35 }).observe(stage);
+
+    held = true; // until the observer reports the gallery is in view
+    root.classList.add("is-held");
+    setPlaying(playing);
+  });
+</script>

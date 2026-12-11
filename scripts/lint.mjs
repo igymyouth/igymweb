@@ -1,6 +1,8 @@
 // Zero-dependency style/hygiene lint (runs in CI and locally).
 // Checks src/ and tests/ for merge-conflict markers, tab indentation,
-// stray `debugger` statements, and `@ts-ignore` escapes.
+// stray `debugger` statements, and `@ts-ignore` escapes. Also rejects
+// raster binaries under src/media/ and public/ca/photos/ — photos live
+// in GeoHive B2 public media (see src/data/*-media manifests).
 import fs from "node:fs";
 import path from "node:path";
 
@@ -46,6 +48,30 @@ function walk(dir) {
     });
   }
 }
+
+const MEDIA_GUARD_DIRS = ["src/media", "public/ca/photos"];
+const RASTER_EXTS = new Set([".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif", ".bmp", ".tiff"]);
+
+function walkMedia(dir) {
+  if (!fs.existsSync(dir)) return;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (SKIP_DIRS.has(entry.name)) continue;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      walkMedia(full);
+      continue;
+    }
+    if (RASTER_EXTS.has(path.extname(entry.name).toLowerCase())) {
+      const rel = path.relative(ROOT, full).replace(/\\/g, "/");
+      errors.push(
+        `${rel}: raster binary in repo (media lives in GeoHive B2 public media; ` +
+          `upload via the GeoHive Media Library and reference it from src/data/*-media manifests)`,
+      );
+    }
+  }
+}
+
+for (const dir of MEDIA_GUARD_DIRS) walkMedia(path.join(ROOT, dir));
 
 for (const dir of SCAN_DIRS) {
   const full = path.join(ROOT, dir);

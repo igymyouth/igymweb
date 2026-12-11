@@ -1,14 +1,76 @@
 ---
 export const prerender = true;
 import Layout from "../layouts/Layout.astro";
-import { Image } from "astro:assets";
 import FaultLine from "../components/FaultLine.astro";
-import img8 from "../media/img8.jpeg"
-import img99 from "../media/image 99.png"
-import { fetchGeoHivePage, renderSafeMarkdown } from "../lib/geohive";
+import { SITE_MEDIA } from "../data/site-media";
+import { fetchGeoHivePage, renderSafeMarkdown, resolveGeoHiveUrl } from "../lib/geohive";
+import Traverse from "../components/Traverse.astro";
+import FieldGallery from "../components/FieldGallery.astro";
+import { getChapters } from "../lib/chapters";
 
 const cmsAbout = await fetchGeoHivePage("about");
 
+// Live figures, rounded the same way as on the home page (e.g. 112 -> "100+")
+const allChapters = await getChapters();
+const chapterCount = allChapters.length;
+const memberCount = allChapters.reduce((sum, c) => sum + c.members.length, 0);
+const memberStep = memberCount >= 100 ? 100 : 10;
+const memberRounded = Math.floor(memberCount / memberStep) * memberStep;
+const year = new Date().getFullYear();
+
+// "Our story" traverse: walking east goes down-section, from today back to the core.
+const storyUnits = [
+  { label: `Today · ${year}` },
+  { label: "Launch · 2024" },
+  { label: "Founded · 2023" },
+  { label: "IGEO · 1997" },
+  { label: "Core · mission" },
+];
+const storyStations = [
+  {
+    x: 100,
+    meta: `Station 1 · Unit 1 · Today, ${year}`,
+    title: "A student-run movement",
+    html: `<p>I-GYM is run by students, region by region. Youth Leaders coordinate chapters and bring hands-on workshops and outreach to their own communities.</p><p><strong>${memberRounded}+</strong> members from <strong>${chapterCount}</strong> countries, in <strong>${chapterCount}</strong> chapters.</p>`,
+    link: { href: "/youth-leaders", label: "Meet the Youth Leaders →" },
+  },
+  {
+    x: 280,
+    meta: "Station 2 · Unit 2 · August 2024",
+    title: "Launch at IESO 2024",
+    html: "<p>The I-GYM program was launched during the International Earth Science Olympiad in 2024. Since then, it has championed inquiry-based learning in Earth science education.</p>",
+    link: { href: "/events/past", label: "See past events →" },
+  },
+  {
+    x: 445,
+    meta: "Station 3 · Unit 3 · 2023",
+    title: "Founded",
+    html: "<p>I-GYM took shape in 2023 as one of IGEO's key initiatives: a global program that inspires and empowers young geoscience enthusiasts through inquiry-based, experiential learning.</p>",
+  },
+  {
+    x: 615,
+    meta: "Station 4 · Unit 4 · 1997",
+    title: "The organisation beneath it: IGEO",
+    html: "<p>The International Geoscience Education Organisation was established in 1997 on the initiative of Prof. Nir Orion. IGEO hosts the International Earth Science Olympiad and leads several flagship initiatives, I-GYM among them.</p>",
+    link: { href: "/i-gym-committee#nir-orion", label: "Meet Prof. Nir Orion →" },
+  },
+  {
+    x: 800,
+    meta: "Station 5 · Unit 5 · Basement",
+    title: "Inquiry and the Earth Systems Approach",
+    html: "<p><strong>Our mission:</strong> spread inquiry-based learning in Earth science, built on the Earth Systems Approach, so environmental education reaches every school level in every part of the world.</p><p><strong>How:</strong> the “Stimulating the Learning Instinct” technique, with Youth Leaders running workshops in schools and universities to grow informed, empathetic, responsible global citizens.</p>",
+    link: { href: "#mission", label: "Read our mission ↓" },
+  },
+];
+
+// "Get Involved" closes the About page; these mirror the options on the
+// application form (/get-involved), which each card opens.
+const waysIn = [
+  "Joining an existing chapter",
+  "Starting a new chapter",
+  "Volunteering as a coordinator",
+  "Partnering or supporting I-GYM",
+];
 // GeoHive `cms_pages` overlay: when an `about` page is published in GeoHive,
 // render its body_md / structured sections; otherwise the hardcoded copy
 // below is used unchanged. Sections follow the GeoHive Normal Pages CMS
@@ -54,10 +116,36 @@ const hasCmsOverlay = Boolean(cmsBodyHtml) || cmsSections.length > 0;
       <p class="lede" style="text-align: justify;">
        {cmsAbout?.summary || "The International Geoscience Education Organisation (IGEO), the global organization that hosts the International Earth Science Olympiad (IESO), also leads several flagship initiatives aimed at strengthening Earth Science education worldwide. One of its key initiatives is the International Geoscience Youth Movement (I-GYM), a global program that inspires and empowers young geoscience enthusiasts through inquiry-based, experiential learning. By promoting hands-on scientific exploration, collaboration, and innovation, I-GYM nurtures the next generation of Earth Scientists and Environmental Leaders across the world."}
       </p>
+      <div class="intro-actions">
+        <a href="#get-involved" class="btn btn-primary">Join I-GYM <span aria-hidden="true">&darr;</span></a>
+        <a
+          href="https://geohive.i-gymyouth.org/login"
+          class="btn btn-ghost"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Member sign in <span aria-hidden="true">&#8599;</span>
+          <span class="visually-hidden">(opens GeoHive in a new tab)</span>
+        </a>
+      </div>
     </div>
   </section>
 
   <FaultLine from="var(--stone)" to="var(--paper)" />
+
+  <section class="story" id="our-story" aria-labelledby="story-title">
+    <div class="container">
+      <div class="story-head">
+        <p class="eyebrow">Our story, layer by layer</p>
+        <h2 id="story-title">Walk the traverse. Go back in time.</h2>
+        <p class="story-lede">
+          Geologists read history by walking across tilted rock: each step east drops you into an older layer.
+          Walk I-GYM's traverse from today's surface down to the core it is built on.
+        </p>
+      </div>
+      <Traverse id="story-traverse" caption="Traverse A–A′ · About I-GYM" units={storyUnits} stations={storyStations} />
+    </div>
+  </section>
 
 
   
@@ -79,7 +167,7 @@ const hasCmsOverlay = Boolean(cmsBodyHtml) || cmsSections.length > 0;
     </section>
   )}
 
-  <section class="mission" style="background: var(--paper);">
+  <section class="mission" id="mission" style="background: var(--stone);">
     <div class="container mission-inner">
       <div>
         <p class="eyebrow">Our Global Mission</p>
@@ -87,20 +175,16 @@ const hasCmsOverlay = Boolean(cmsBodyHtml) || cmsSections.length > 0;
         <p>To spread inquiry-based Cognitive learning in Earth Science education built upon the Earth Systems Approach, ensuring access to environmental education at all school levels and in all parts of the world. Creating transformative opportunities for young individuals to engage with nature, cultures and people in such a way as to promote care and responsibility towards Earth Science Education System. </p>
       </div>
       <div class="mission-photo">
-        <Image src={img8} alt="Students in lab coats conducting an Earth science experiment" width={960} height={722} loading="lazy" />
+        <img src={resolveGeoHiveUrl(SITE_MEDIA.hero8.src)} alt="Students in lab coats conducting an Earth science experiment" width={SITE_MEDIA.hero8.width} height={SITE_MEDIA.hero8.height} loading="lazy" decoding="async" />
       </div>
     </div>
   </section>
 
-<section class="coming-soon" style="background: var(--paper);">
-    <div class="container coming-soon-inner">
-      <p class="eyebrow">Coming soon</p>
-      <h2>Newsletter & Stories</h2>
-      <p style="text-align: justify;">
-Stay connected with the latest from IGYM. Discover inspiring stories from our members, explore blogs on Earth science and outreach, and be the first to hear about new initiatives, events, and opportunities through our newsletter.      </p>
-      <span class="coming-soon-badge">In progress</span>
+<section class="stories-gallery" style="background: var(--paper);">
+    <div class="container">
+      <FieldGallery />
     </div>
-  </section> 
+  </section>
 
   <section class="values" style="background: var(--paper);">
     <div class="container values-inner">
@@ -110,7 +194,63 @@ Stay connected with the latest from IGYM. Discover inspiring stories from our me
         <p style="text-align: justify;">At I-GYM, we inspire curiosity through the Earth Systems Approach and the "Stimulating the Learning Instinct" technique. Our youth leaders engage in various outreach programs and hands-on workshops that prepare them to become ambassadors of Earth Science Education. Through interactive learning experiences in schools, universities, and educational institutions, we nurture informed, empathetic, and responsible global citizens with a strong appreciation for our planet.</p>
       </div>
       <div class="values-photo">
-        <Image src={img99} alt="I-GYM youth leaders in a workshop" width={651} height={433} loading="lazy" />
+        <img src={resolveGeoHiveUrl(SITE_MEDIA.aboutWorkshop.src)} alt="I-GYM youth leaders in a workshop" width={SITE_MEDIA.aboutWorkshop.width} height={SITE_MEDIA.aboutWorkshop.height} loading="lazy" decoding="async" />
+      </div>
+    </div>
+  </section>
+
+  <section class="join" id="get-involved" aria-labelledby="join-title">
+    <div class="container">
+      <div class="join-head">
+        <div>
+          <p class="eyebrow">Join I-GYM</p>
+          <h2 id="join-title">Take the first step.</h2>
+        </div>
+        <p class="join-lede">
+          Whether you're a student, educator, or Earth enthusiast, there's a place for you at I-GYM.
+          Join a global community that's inspiring curiosity, advancing Earth Science Education, and
+          empowering young people to create a more sustainable future.
+        </p>
+      </div>
+
+      <ol class="join-ways" aria-label="Ways to take part">
+        {waysIn.map((w, i) => (
+          <li>
+            <a href="/get-involved#signup">
+              <span class="join-num">{String(i + 1).padStart(2, "0")}</span>
+              <span class="join-label">{w}</span>
+              <span class="join-arrow" aria-hidden="true">&rarr;</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+
+      <div class="join-cta">
+        <a href="/get-involved#signup" class="btn btn-primary">Apply now <span aria-hidden="true">&rarr;</span></a>
+        <p>Every application is carefully reviewed, and we'll reach out with the next steps.</p>
+      </div>
+
+      <!-- existing members and coordinators sign in on GeoHive -->
+      <div class="join-member">
+        <span class="join-member-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false">
+            <circle cx="12" cy="8.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.7" />
+            <path d="M4.8 19.5c1.2-3.3 4-5 7.2-5s6 1.7 7.2 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+        </span>
+        <p>
+          <strong>Already part of I-GYM?</strong>
+          <span>Members and coordinators can sign in on GeoHive.</span>
+        </p>
+        <a
+          href="https://geohive.i-gymyouth.org/login"
+          class="btn btn-ghost join-login"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Sign in <span aria-hidden="true">&#8599;</span>
+          <span class="visually-hidden">(opens GeoHive in a new tab)</span>
+        </a>
       </div>
     </div>
   </section>
@@ -119,34 +259,36 @@ Stay connected with the latest from IGYM. Discover inspiring stories from our me
 <style>
   .intro { padding-block: clamp(3rem, 7vw, 5rem); }
   .intro-inner .lede { font-size: var(--step-1); max-width: 60ch; }
-
   .cms-overlay { padding-block: clamp(3rem, 7vw, 5rem) 0; }
   .cms-overlay-inner { display: flex; flex-direction: column; gap: 2.5rem; max-width: 820px; }
   .cms-body :global(p), .cms-section-body :global(p) { color: var(--ink-soft); max-width: 65ch; }
   .cms-section h2 { margin-bottom: 0.75rem; }
 
-  .coming-soon { padding-block: clamp(2.5rem, 6vw, 4rem); }
-  .coming-soon-inner {
-    max-width: 60ch;
-    text-align: center;
-    margin-inline: auto;
+  .intro-actions {
     display: flex;
-    flex-direction: column;
-    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 2rem;
   }
-  .coming-soon-inner h2 { margin-top: 0.25rem; }
-  .coming-soon-badge {
-    display: inline-block;
-    margin-top: 1rem;
-    padding: 0.35rem 0.9rem;
-    border: 1px solid var(--rust);
-    border-radius: 999px;
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    letter-spacing: 0.03em;
-    color: var(--rust);
-    text-transform: uppercase;
+  @media (max-width: 520px) {
+    .intro-actions .btn { flex: 1 1 100%; justify-content: center; text-align: center; }
   }
+  /* justified text leaves wide gaps on narrow screens */
+  @media (max-width: 600px) {
+    .intro-inner .lede,
+    .values-inner p { text-align: left !important; }
+  }
+
+  .story {
+    padding-block: clamp(3.5rem, 7vw, 5.5rem);
+    background: var(--paper);
+  }
+  .story-head { max-width: 46rem; margin-bottom: clamp(1.75rem, 4vw, 2.5rem); }
+  .story-head h2 { margin: 0.25rem 0 0.9rem; }
+  .story-lede { margin: 0; font-size: 1.08rem; line-height: 1.65; color: var(--ink-soft); }
+  .mission { scroll-margin-top: 76px; }
+
+  .stories-gallery { padding-block: clamp(2.5rem, 6vw, 4rem); }
 
   .mission { padding-block: clamp(3rem, 7vw, 5rem); }
   .mission-inner {
@@ -190,6 +332,132 @@ Stay connected with the latest from IGYM. Discover inspiring stories from our me
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+
+  /* ---------- Get Involved (closing part) ---------- */
+  .join {
+    padding-block: clamp(3.5rem, 8vw, 6rem);
+    background: var(--stone);
+    border-top: 1px solid var(--line);
+    scroll-margin-top: 76px;
+  }
+  .join-head {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 1.5rem 4rem;
+    align-items: end;
+  }
+  .join-head h2 { margin: 0.25rem 0 0; }
+  .join-lede {
+    margin: 0;
+    font-size: var(--step-0);
+    line-height: 1.65;
+    color: var(--ink-soft);
+  }
+  .join-ways {
+    list-style: none;
+    margin: clamp(2.25rem, 5vw, 3rem) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .join-ways a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    height: 100%;
+    padding: 22px 22px 20px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--rust);
+    border-radius: 4px;
+    color: var(--ink);
+    text-decoration: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+  .join-ways a:hover,
+  .join-ways a:focus-visible {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 28px -18px rgba(43, 29, 18, 0.45);
+    border-color: var(--rust);
+  }
+  .join-num {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    color: var(--rust);
+  }
+  .join-label {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .join-arrow {
+    margin-top: auto;
+    color: var(--rust);
+    font-size: 1.1rem;
+    transition: transform 0.2s ease;
+  }
+  .join-ways a:hover .join-arrow { transform: translateX(4px); }
+  .join-cta {
+    display: flex;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    flex-wrap: wrap;
+    margin-top: clamp(2rem, 4vw, 2.75rem);
+  }
+  .join-cta p { margin: 0; color: var(--ink-soft); font-size: 0.95rem; }
+
+  /* member sign-in strip */
+  .join-member {
+    display: flex;
+    align-items: center;
+    gap: 1rem 1.25rem;
+    margin-top: clamp(2rem, 4vw, 2.5rem);
+    padding: 18px 22px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+  }
+  .join-member-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--orange-pale);
+    color: var(--rust);
+  }
+  .join-member-icon svg { width: 22px; height: 22px; }
+  .join-member p { margin: 0; line-height: 1.45; }
+  .join-member p strong { display: block; color: var(--ink); font-weight: 600; }
+  .join-member p span { color: var(--ink-soft); font-size: 0.95rem; }
+  .join-login { margin-left: auto; white-space: nowrap; }
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 1000px) {
+    .join-ways { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 760px) {
+    .join-head { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .join-ways { grid-template-columns: 1fr; }
+    .join-ways a { flex-direction: row; align-items: center; gap: 1rem; padding: 18px; }
+    .join-arrow { margin: 0 0 0 auto; }
+    .join-cta .btn { width: 100%; justify-content: center; text-align: center; }
+    .join-member { display: grid; grid-template-columns: 44px minmax(0, 1fr); padding: 18px; }
+    .join-login { grid-column: 1 / -1; margin-left: 0; width: 100%; justify-content: center; text-align: center; }
   }
 
   @media (max-width: 900px) {

@@ -62,12 +62,14 @@ const simplify = (pts: Position[], tol: number): Position[] => {
   return pts.filter((_, i) => keep[i]);
 };
 
-/**
- * SVG path data for a chapter's country, fitted into a 100×100 box, or null if the
- * chapter can't be matched. Far-flung small territories (e.g. French Guiana for
- * France) are left out so the main shape fills the card.
- */
-export function countryOutline(chapterName: string): string | null {
+type Frame = {
+  kept: Position[][][];
+  bounds: { w: number; s: number; e: number; n: number };
+  place: (p: Position) => Position;
+};
+
+// The country's main polygons and the projection that fits them into the 100×100 box.
+function frame(chapterName: string): Frame | null {
   const f = lookup.get(countryKey(chapterName));
   if (!f) return null;
 
@@ -94,12 +96,24 @@ export function countryOutline(chapterName: string): string | null {
   const ox = (100 - pw * scale) / 2;
   const oy = (100 - ph * scale) / 2;
   const toBox = ([x, y]: Position): Position => [(x - all.w * k) * scale + ox, (y + all.n) * scale + oy];
+  return { kept, bounds: all, place: (p) => toBox(project(p)) };
+}
+
+/**
+ * SVG path data for a chapter's country, fitted into a 100×100 box, or null if the
+ * chapter can't be matched. Far-flung small territories (e.g. French Guiana for
+ * France) are left out so the main shape fills the card.
+ */
+export function countryOutline(chapterName: string): string | null {
+  const fr = frame(chapterName);
+  if (!fr) return null;
+  const { kept, place } = fr;
 
   const tol = 0.35; // in box units (0–100): plenty of detail for a card
   const parts: string[] = [];
   for (const poly of kept) {
     for (const ring of poly.slice(0, 1)) { // outer rings only: holes don't matter at this size
-      const pts = simplify(ring.map((p) => toBox(project(p))), tol);
+      const pts = simplify(ring.map(place), tol);
       if (pts.length < 3) continue;
       const [x0, y0] = pts[0];
       // skip specks smaller than about a pixel
@@ -118,4 +132,112 @@ export function countryOutline(chapterName: string): string | null {
 /** Supplied outline for a chapter's country, if one has been drawn (see outline-art.js). */
 export function countryLineArt(chapterName: string): string | null {
   return (outlineArt as Record<string, string>)[countryKey(chapterName)] ?? null;
+}
+
+/** The map projection a supplied outline picture was drawn in. */
+export type PictureProjection = "merc" | "eq";
+
+const mercY = (lat: number) => (Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) * 180) / Math.PI;
+
+/**
+ * Where a point (longitude, latitude) falls in the card's 100×100 box: on the drawn
+ * outline, or, given its projection, on a supplied picture (fitted with a 4% margin).
+ */
+export function countryPin(chapterName: string, lon: number, lat: number, pic?: PictureProjection | null): Position | null {
+  const fr = frame(chapterName);
+  if (!fr) return null;
+  if (!pic) return fr.place([lon, lat]);
+  const { w, s, e, n } = fr.bounds;
+  const k = pic === "eq" ? Math.cos((((n + s) / 2) * Math.PI) / 180) : 1;
+  const y = pic === "merc" ? mercY : (v: number) => v;
+  const pw = (e - w) * k;
+  const ph = y(n) - y(s);
+  const scale = 92 / Math.max(pw, ph);
+  return [(100 - pw * scale) / 2 + (lon - w) * k * scale, (100 - ph * scale) / 2 + (y(n) - y(lat)) * scale];
+}
+
+// ---- Context maps: the country plus the land around it ----------------------
+
+// every country once (the detailed shapes win where both files have one)
+const uniqueFeatures: Feature[] = [...lookup.values()].filter((f, i, all) => all.indexOf(f) === i);
+
+// Sutherland–Hodgman: clip a ring to the box [lo, hi] on both axes
+const clipRing = (pts: Position[], lo: number, hi: number): Position[] => {
+  const edges: [(p: Position) => boolean, (a: Position, b: Position) => Position][] = [
+    [(p) => p[0] >= lo, (a, b) => [lo, a[1] + ((b[1] - a[1]) * (lo - a[0])) / (b[0] - a[0])]],
+    [(p) => p[0] <= hi, (a, b) => [hi, a[1] + ((b[1] - a[1]) * (hi - a[0])) / (b[0] - a[0])]],
+    [(p) => p[1] >= lo, (a, b) => [a[0] + ((b[0] - a[0]) * (lo - a[1])) / (b[1] - a[1]), lo]],
+    [(p) => p[1] <= hi, (a, b) => [a[0] + ((b[0] - a[0]) * (hi - a[1])) / (b[1] - a[1]), hi]],
+  ];
+  let out = pts;
+  for (const [inside, cross] of edges) {
+    if (!out.length) break;
+    const input = out;
+    out = [];
+    for (let i = 0; i < input.length; i++) {
+      const cur = input[i];
+      const prev = input[(i + input.length - 1) % input.length];
+      if (inside(cur)) {
+        if (!inside(prev)) out.push(cross(prev, cur));
+        out.push(cur);
+      } else if (inside(prev)) {
+        out.push(cross(prev, cur));
+      }
+    }
+  }
+  return out;
+};
+
+const toPath = (rings: Position[][], tol = 0.35) =>
+  rings
+    .map((pts) => simplify(pts, tol))
+    .filter((pts) => {
+      if (pts.length < 3) return false;
+      const b = bbox(pts);
+      return b.e - b.w >= 0.6 || b.n - b.s >= 0.6;
+    })
+    .map((pts) => `M${pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")}Z`)
+    .join("");
+
+export type ContextMap = { country: string; land: string; place: (p: Position) => Position };
+
+/**
+ * The country centred in a wider window that also shows the surrounding land
+ * (e.g. the tip of India beside Sri Lanka). `margin` is how far the window extends
+ * beyond the country, as a share of its size on each side.
+ */
+export function countryContext(chapterName: string, margin = 0.6): ContextMap | null {
+  const fr = frame(chapterName);
+  const self = lookup.get(countryKey(chapterName));
+  if (!fr || !self) return null;
+  const { w, s, e, n } = fr.bounds;
+  // measure on the map (longitude shrinks with latitude), not in raw degrees
+  const k = Math.cos((((n + s) / 2) * Math.PI) / 180);
+  const pw = (e - w) * k;
+  const ph = n - s;
+  const pad = Math.max(pw, ph) * margin;
+  const win = { w: w - pad / k, e: e + pad / k, s: s - pad, n: n + pad };
+
+  const cx = ((w + e) / 2) * k;
+  const cy = -(n + s) / 2;
+  const scale = 100 / (Math.max(pw, ph) + 2 * pad);
+  const place = ([x, y]: Position): Position => [50 + (x * k - cx) * scale, 50 + (-y - cy) * scale];
+
+  const country = toPath(fr.kept.map((p) => p[0].map(place)));
+
+  const land: Position[][] = [];
+  for (const f of uniqueFeatures) {
+    if (f === self) continue;
+    const polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
+    for (const poly of polys) {
+      const b = bbox(poly[0]);
+      const padX = (win.e - win.w) * 0.3;
+      const padY = (win.n - win.s) * 0.3;
+      if (b.e < win.w - padX || b.w > win.e + padX || b.n < win.s - padY || b.s > win.n + padY) continue;
+      // land runs past the square so it can fill a wider card; the card fades the edges
+      const clipped = clipRing(poly[0].map(place), -30, 130);
+      if (clipped.length >= 3) land.push(clipped);
+    }
+  }
+  return { country, land: toPath(land, 0.5), place };
 }

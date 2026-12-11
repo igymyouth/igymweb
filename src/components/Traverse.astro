@@ -1,0 +1,568 @@
+---
+// A geological "field traverse": a map with the line A–A′ above a cross-section.
+// The rock units dip west, so walking east goes down-section into older rock, which
+// maps onto I-GYM's history (or its people). Visitors step from station to station;
+// the field log below the sheet shows that station's notes.
+//
+// Geometry is computed here so the sheet renders without JavaScript; the script at
+// the bottom only handles moving between stations.
+import type { ImageMetadata } from "astro";
+
+export interface TraverseUnit {
+  label: string;
+}
+export interface TraverseStation {
+  x: number; // position along A–A′ (0–900)
+  meta: string;
+  title: string;
+  html: string; // authored copy (trusted)
+  // Local astro:assets metadata or a hosted media entry ({ src, width, height });
+  // src is rendered as-is, so hosted entries must carry an absolute/resolved URL.
+  photo?: ImageMetadata | { src: string; width: number; height: number };
+  photoAlt?: string;
+  photoFocus?: string;
+  link?: { href: string; label: string };
+}
+interface Props {
+  id: string;
+  caption: string;
+  units: TraverseUnit[]; // exactly 5, youngest first
+  stations: TraverseStation[];
+}
+const { id, caption, units, stations } = Astro.props;
+
+const W = 900;
+const MAP_H = 280;
+const SEC_H = 250;
+const K = 0.9; // dip of the contacts in the section
+const CX = [0, 200, 360, 530, 700, 900]; // where each contact meets the surface
+const LINE_Y = 140; // the traverse line on the map
+
+const surf = (x: number) => 62 + 9 * Math.sin(x / 110) + 6 * Math.sin(x / 37);
+const cxAt = (i: number, y: number) => CX[i] - (y - surf(CX[i])) * K;
+const unitAt = (x: number, y: number) => {
+  let n = 0;
+  for (let i = 1; i < 5; i++) if (cxAt(i, y) < x) n++;
+  return n;
+};
+const r = (n: number) => Math.round(n * 10) / 10;
+
+// fills echo the site's palette; patterns tell the units apart without colour
+const FILL = ["#F9E6AE", "#F4C28F", "#E5CDA6", "#D2B08A", "#B98C66"];
+const PAT = ["dots", "bricks", "dash", "vees", "cross"];
+
+const mapUnits = units.map((_, i) => {
+  const L0 = i ? CX[i] + 12 : -1;
+  const L1 = i ? CX[i] - 12 : -1;
+  const R0 = i < 4 ? CX[i + 1] + 12 : W + 1;
+  const R1 = i < 4 ? CX[i + 1] - 12 : W + 1;
+  return `${L0},0 ${R0},0 ${R1},${MAP_H} ${L1},${MAP_H}`;
+});
+const secUnits = units.map((_, i) => {
+  const pts: string[] = [];
+  for (const y of [0, SEC_H]) pts.push(`${r(i ? cxAt(i, y) : -5)},${y}`);
+  for (const y of [SEC_H, 0]) pts.push(`${r(i < 4 ? cxAt(i + 1, y) : W + 5)},${y}`);
+  return pts.join(" ");
+});
+let ground = `M0 ${r(surf(0))}`;
+for (let x = 10; x <= W; x += 10) ground += `L${x} ${r(surf(x))}`;
+const groundFill = `${ground}L${W} ${SEC_H}L0 ${SEC_H}Z`;
+
+// strike-and-dip symbols beside each contact (beds dip 40° west)
+const dips = [1, 2, 3, 4].flatMap((i) =>
+  [48, 228].map((y) => ({ x: r(CX[i] + 12 - (24 * y) / MAP_H), y })),
+);
+
+const stationData = stations.map((s) => {
+  const top = surf(s.x);
+  const unit = unitAt(s.x, top);
+  const drilled: number[] = [];
+  for (let y = top; y <= SEC_H; y += 2) {
+    const u = unitAt(s.x, y);
+    if (!drilled.includes(u)) drilled.push(u);
+  }
+  return { ...s, unit, top: r(top), drilled };
+});
+const first = stationData[0];
+---
+
+<div class="tv" data-traverse id={id}>
+  <div class="tv-sheet" role="group" aria-label={`Geological map and cross-section along traverse A to A prime: ${caption}`}>
+    <div class="tv-cap">
+      <span>{caption}</span>
+      <span class="tv-cap-note">Beds dip west · walking east goes down-section, to older rock</span>
+    </div>
+
+    <svg class="tv-map" viewBox={`0 0 ${W} ${MAP_H}`} aria-hidden="true" focusable="false">
+      <defs>
+        <pattern id={`${id}-dots`} width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" /><circle cx="6.5" cy="6.5" r="1" /></pattern>
+        <pattern id={`${id}-bricks`} width="14" height="10" patternUnits="userSpaceOnUse"><path d="M0 5H14M7 0V5M0 5V10" /></pattern>
+        <pattern id={`${id}-dash`} width="12" height="8" patternUnits="userSpaceOnUse"><path d="M1 3H8M4 7H11" /></pattern>
+        <pattern id={`${id}-vees`} width="12" height="12" patternUnits="userSpaceOnUse"><path d="M2 2L6 8L10 2" /></pattern>
+        <pattern id={`${id}-cross`} width="12" height="12" patternUnits="userSpaceOnUse"><path d="M3 6H9M6 3V9" /></pattern>
+        <clipPath id={`${id}-ground`}><path d={groundFill} /></clipPath>
+      </defs>
+
+      {mapUnits.map((pts, i) => (
+        <g class="tv-unit" data-unit={i}>
+          <polygon points={pts} fill={FILL[i]} />
+          <polygon points={pts} fill={`url(#${id}-${PAT[i]})`} class="tv-pat" />
+        </g>
+      ))}
+      {[1, 2, 3, 4].map((i) => (
+        <line x1={CX[i] + 12} y1="0" x2={CX[i] - 12} y2={MAP_H} class="tv-contact" />
+      ))}
+      <!-- contours and a stream for map character -->
+      <path d="M0 220C140 190 260 250 420 215S700 160 900 205" class="tv-contour" />
+      <path d="M0 70C180 45 300 95 480 60S760 30 900 70" class="tv-contour" />
+      <path d="M310 0C330 60 290 120 330 180S360 250 340 280" class="tv-stream" />
+      {dips.map((d) => (
+        <g class="tv-dip" transform={`translate(${d.x},${d.y}) rotate(-5)`}>
+          <line x1="0" y1="-10" x2="0" y2="10" />
+          <line x1="0" y1="0" x2="-9" y2="0" />
+          <text x="-31" y="4">40°</text>
+        </g>
+      ))}
+      <line x1="18" y1={LINE_Y} x2="882" y2={LINE_Y} class="tv-line" />
+      <text x="10" y={LINE_Y - 10} class="tv-end">A</text>
+      <text x="890" y={LINE_Y - 10} class="tv-end">A′</text>
+      <g class="tv-north">
+        <path d="M862 18L870 46L862 40L854 46Z" />
+        <text x="862" y="14">N</text>
+      </g>
+      <g class="tv-scale">
+        <path d="M24 262H124M24 257V262M74 259V262M124 257V262" />
+        <text x="24" y="250">0   schematic scale   1 km</text>
+      </g>
+
+      <path class="tv-walker" d="M0 -22L-9 -6H9Z" transform={`translate(${first.x},${LINE_Y})`} />
+      {stationData.map((s, i) => (
+        <g
+          class:list={["tv-stn", { on: i === 0 }]}
+          transform={`translate(${s.x},${LINE_Y})`}
+          data-station={i}
+          tabindex="0"
+          role="button"
+          aria-label={`${s.meta}: ${s.title}`}
+        >
+          <circle r="14" />
+          <text y="5">{i + 1}</text>
+        </g>
+      ))}
+    </svg>
+
+    <svg class="tv-sec" viewBox={`0 0 ${W} ${SEC_H}`} aria-hidden="true" focusable="false">
+      <g clip-path={`url(#${id}-ground)`}>
+        {secUnits.map((pts, i) => (
+          <g class:list={["tv-unit", { dim: i !== first.unit }]} data-unit={i}>
+            <polygon points={pts} fill={FILL[i]} />
+            <polygon points={pts} fill={`url(#${id}-${PAT[i]})`} class="tv-pat" />
+          </g>
+        ))}
+        {[1, 2, 3, 4].map((i) => (
+          <line x1={r(cxAt(i, 0))} y1="0" x2={r(cxAt(i, SEC_H))} y2={SEC_H} class="tv-contact" />
+        ))}
+      </g>
+      <path d={ground} class="tv-surface" />
+      <text x="10" y="22" class="tv-end">A</text>
+      <text x="890" y="22" class="tv-end">A′</text>
+      <line class="tv-hole" x1={first.x} y1={first.top} x2={first.x} y2={SEC_H} />
+      <circle class="tv-pin" r="9" cx={first.x} cy={first.top} />
+    </svg>
+
+    <div class="tv-legend" role="group" aria-label="Rock units, youngest to oldest">
+      {units.map((u, i) => (
+        <button type="button" class:list={["tv-key", { on: i === first.unit }]} data-unit-key={i}>
+          <i style={`background:${FILL[i]}`}></i>Unit {i + 1} · {u.label}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- station picker: easier to tap than the map on small screens -->
+  <ol class="tv-steps" aria-label="Stations">
+    {stationData.map((s, i) => (
+      <li>
+        <button type="button" class:list={["tv-step", { on: i === 0 }]} data-step={i} aria-current={i === 0 ? "step" : undefined}>
+          <span class="tv-step-n">{String(i + 1).padStart(2, "0")}</span>
+          <span class="tv-step-t">{s.title}</span>
+        </button>
+      </li>
+    ))}
+  </ol>
+
+  <div class="tv-log" aria-live="polite">
+    {stationData.map((s, i) => (
+      <article class="tv-panel" data-panel={i} hidden={i !== 0}>
+        <div class="tv-main">
+          <p class="tv-meta">{s.meta}</p>
+          <div class="tv-title">
+            {s.photo && (
+              <img
+                src={s.photo.src}
+                alt={s.photoAlt ?? ""}
+                class="tv-photo"
+                style={s.photoFocus ? `object-position:${s.photoFocus}` : undefined}
+                width={s.photo.width}
+                height={s.photo.height}
+                loading="lazy"
+                decoding="async"
+              />
+            )}
+            <h3>{s.title}</h3>
+          </div>
+          <div class="tv-body" set:html={s.html} />
+          {s.link && (
+            <a class="tv-link" href={s.link.href}>{s.link.label}</a>
+          )}
+        </div>
+        <aside class="tv-side">
+          <p class="tv-side-h">If you drilled here</p>
+          <ul>
+            {s.drilled.map((u) => (
+              <li><i style={`background:${FILL[u]}`}></i>Unit {u + 1} · {units[u].label}</li>
+            ))}
+          </ul>
+          <p class="tv-side-note">From the surface down, units are younger to older.</p>
+        </aside>
+      </article>
+    ))}
+    <div class="tv-ctrl">
+      <button type="button" class="btn btn-ghost" data-prev disabled>&larr; Previous station</button>
+      <button type="button" class="btn btn-primary" data-next>Walk to next station &rarr;</button>
+    </div>
+  </div>
+
+  <script is:inline type="application/json" data-traverse-data set:html={JSON.stringify(stationData.map((s) => ({ x: s.x, unit: s.unit, top: s.top })))} />
+</div>
+
+<style>
+  .tv { --tv-ink: var(--ink); }
+
+  /* ---------- the sheet ---------- */
+  .tv-sheet {
+    background: var(--paper);
+    border: 1px solid var(--line-strong);
+    padding: 10px 10px 4px;
+    box-shadow: 0 0 0 5px var(--stone), 0 0 0 6px var(--line);
+    margin: 6px;
+  }
+  .tv-sheet svg { display: block; width: 100%; height: auto; }
+  .tv-sec { margin-top: 6px; border-top: 1.5px solid var(--line-strong); }
+  .tv-cap {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px 16px;
+    flex-wrap: wrap;
+    padding: 4px 2px 8px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .tv-cap-note { color: var(--ink-soft); letter-spacing: 0.04em; }
+
+  .tv-pat { opacity: 0.9; }
+  .tv pattern circle { fill: var(--ink); opacity: 0.35; }
+  .tv pattern path { stroke: var(--ink); stroke-width: 0.9; fill: none; opacity: 0.32; }
+  .tv-contact { stroke: var(--ink); stroke-width: 1.3; }
+  .tv-contour { fill: none; stroke: var(--brown); stroke-width: 1; opacity: 0.5; }
+  .tv-stream { fill: none; stroke: #4f86b3; stroke-width: 2.2; opacity: 0.85; }
+  .tv-dip line { stroke: var(--ink); stroke-width: 1.6; }
+  .tv-dip text, .tv-scale text {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    fill: var(--ink);
+  }
+  .tv-line { stroke: var(--ink); stroke-width: 2.4; stroke-dasharray: 9 5; }
+  .tv-end {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 600;
+    text-anchor: middle;
+    fill: var(--ink);
+  }
+  .tv-north path { fill: var(--ink); }
+  .tv-north text {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    text-anchor: middle;
+    fill: var(--ink);
+  }
+  .tv-scale path { stroke: var(--ink); stroke-width: 2; fill: none; }
+  .tv-surface { fill: none; stroke: var(--ink); stroke-width: 2.2; }
+  .tv-hole { stroke: var(--ink); stroke-width: 3; stroke-dasharray: 2 4; }
+  .tv-pin { fill: var(--rust); stroke: var(--ink); stroke-width: 2; }
+  .tv-walker { fill: var(--rust); stroke: var(--ink); stroke-width: 1.6; }
+  .tv-sec .tv-unit { transition: opacity 0.35s ease; }
+  .tv-sec .tv-unit.dim { opacity: 0.38; }
+
+  .tv-stn { cursor: pointer; outline: none; }
+  .tv-stn circle { fill: #fff; stroke: var(--ink); stroke-width: 2; transition: fill 0.2s ease; }
+  .tv-stn text {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 500;
+    text-anchor: middle;
+    fill: var(--ink);
+    pointer-events: none;
+  }
+  .tv-stn:hover circle { fill: var(--yellow-pale); }
+  .tv-stn.on circle { fill: var(--ochre); }
+  .tv-stn:focus-visible circle { stroke: var(--rust); stroke-width: 4; }
+
+  .tv-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 8px 0 6px; }
+  .tv-key {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 3px 6px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    background: none;
+    color: var(--ink-soft);
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+  .tv-key i { width: 22px; height: 14px; border: 1px solid var(--ink); display: inline-block; }
+  .tv-key:hover { color: var(--ink); }
+  .tv-key.on { color: var(--ink); font-weight: 600; border-color: var(--ochre); }
+  .tv-key:focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; }
+
+  /* ---------- station picker ---------- */
+  .tv-steps {
+    list-style: none;
+    margin: 22px 0 0;
+    padding: 0;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .tv-steps li { flex: 1 1 0; min-width: 150px; }
+  .tv-step {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    width: 100%;
+    height: 100%;
+    padding: 10px 12px;
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    color: var(--ink-soft);
+    text-align: left;
+    font: inherit;
+    font-size: 0.88rem;
+    line-height: 1.3;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+  }
+  .tv-step:hover { border-color: var(--rust); color: var(--ink); }
+  .tv-step.on { background: var(--paper); border-color: var(--rust); color: var(--ink); box-shadow: inset 0 -2px 0 var(--rust); }
+  .tv-step:focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; }
+  .tv-step-n { font-family: var(--font-mono); font-size: 0.72rem; color: var(--rust); }
+
+  /* ---------- field log ---------- */
+  .tv-log {
+    margin-top: 14px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--rust);
+    border-radius: 3px;
+    padding: clamp(20px, 3vw, 28px) clamp(20px, 3vw, 32px);
+  }
+  .tv-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 230px;
+    gap: 0 36px;
+  }
+  .tv-panel[hidden] { display: none; }
+  .tv-panel.entering { animation: tv-in 0.35s cubic-bezier(0.2, 0.65, 0.3, 1); }
+  @keyframes tv-in { from { opacity: 0; transform: translateY(6px); } }
+  .tv-meta {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--rust);
+  }
+  .tv-title { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.75rem; }
+  .tv-title h3 { margin: 0; font-size: var(--step-2); line-height: 1.12; }
+  .tv-photo {
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 2px solid var(--stone);
+    box-shadow: 0 0 0 1px var(--line);
+  }
+  .tv-body { max-width: 64ch; }
+  .tv-body :global(p) { margin: 0 0 0.85rem; line-height: 1.65; color: var(--ink); }
+  .tv-body :global(h4) {
+    margin: 1rem 0 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--rust);
+  }
+  .tv-body :global(ul) { margin: 0 0 0.85rem; padding-left: 1.1rem; }
+  .tv-body :global(li) { margin: 0.2rem 0; line-height: 1.5; color: var(--ink-soft); }
+  .tv-link {
+    display: inline-block;
+    margin-top: 0.25rem;
+    font-weight: 600;
+    color: var(--rust);
+    text-decoration: none;
+  }
+  .tv-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+  .tv-side {
+    border-left: 1px solid var(--line);
+    padding-left: 24px;
+    font-size: 0.88rem;
+    line-height: 1.4;
+  }
+  .tv-side-h {
+    margin: 0 0 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .tv-side ul { list-style: none; margin: 0; padding: 0; }
+  .tv-side li { display: flex; align-items: center; gap: 8px; margin: 5px 0; color: var(--ink-soft); }
+  .tv-side li i { width: 18px; height: 12px; border: 1px solid var(--ink); flex: none; }
+  .tv-side-note { margin: 0.75rem 0 0; font-size: 0.8rem; color: var(--ink-soft); }
+
+  .tv-ctrl {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 1.4rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--line);
+  }
+  .tv-ctrl .btn[disabled] { opacity: 0.35; cursor: default; pointer-events: none; }
+
+  @media (max-width: 760px) {
+    .tv-cap-note { display: none; }
+    .tv-panel { grid-template-columns: 1fr; }
+    .tv-side { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 14px; margin-top: 10px; }
+    .tv-steps li { min-width: 132px; }
+    .tv-ctrl .btn { flex: 1 1 0; justify-content: center; text-align: center; padding-inline: 0.8rem; }
+  }
+</style>
+
+<script>
+  const surf = (x: number) => 62 + 9 * Math.sin(x / 110) + 6 * Math.sin(x / 37);
+  const LINE_Y = 140;
+  const SEC_H = 250;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  document.querySelectorAll<HTMLElement>("[data-traverse]").forEach((root) => {
+    const data: { x: number; unit: number; top: number }[] = JSON.parse(
+      root.querySelector("[data-traverse-data]")?.textContent || "[]",
+    );
+    if (!data.length) return;
+
+    const walker = root.querySelector<SVGPathElement>(".tv-walker")!;
+    const pin = root.querySelector<SVGCircleElement>(".tv-pin")!;
+    const hole = root.querySelector<SVGLineElement>(".tv-hole")!;
+    const stns = [...root.querySelectorAll<SVGGElement>(".tv-stn")];
+    const steps = [...root.querySelectorAll<HTMLButtonElement>(".tv-step")];
+    const panels = [...root.querySelectorAll<HTMLElement>(".tv-panel")];
+    const keys = [...root.querySelectorAll<HTMLButtonElement>(".tv-key")];
+    const secUnits = [...root.querySelectorAll<SVGGElement>(".tv-sec .tv-unit")];
+    const prev = root.querySelector<HTMLButtonElement>("[data-prev]")!;
+    const next = root.querySelector<HTMLButtonElement>("[data-next]")!;
+
+    let cur = 0;
+    let px = data[0].x;
+    let raf = 0;
+
+    const place = (x: number) => {
+      px = x;
+      const y = surf(x);
+      walker.setAttribute("transform", `translate(${x},${LINE_Y})`);
+      pin.setAttribute("cx", String(x));
+      pin.setAttribute("cy", String(y));
+      hole.setAttribute("x1", String(x));
+      hole.setAttribute("y1", String(y));
+      hole.setAttribute("x2", String(x));
+      hole.setAttribute("y2", String(SEC_H));
+    };
+
+    const walk = (to: number) => {
+      cancelAnimationFrame(raf);
+      if (reduce) return place(to);
+      const from = px;
+      const t0 = performance.now();
+      const dur = Math.min(1100, Math.max(300, Math.abs(to - from) * 2.2));
+      const step = (now: number) => {
+        let k = Math.min(1, (now - t0) / dur);
+        k = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        place(from + (to - from) * k);
+        if (k < 1) raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    };
+
+    const show = (i: number) => {
+      if (i < 0 || i >= data.length) return;
+      cur = i;
+      const unit = data[i].unit;
+      stns.forEach((g, j) => g.classList.toggle("on", j === i));
+      steps.forEach((b, j) => {
+        b.classList.toggle("on", j === i);
+        if (j === i) b.setAttribute("aria-current", "step");
+        else b.removeAttribute("aria-current");
+      });
+      panels.forEach((p, j) => {
+        p.hidden = j !== i;
+        p.classList.toggle("entering", j === i && !reduce);
+      });
+      keys.forEach((k, j) => k.classList.toggle("on", j === unit));
+      secUnits.forEach((g, j) => g.classList.toggle("dim", j !== unit));
+      prev.disabled = i === 0;
+      next.disabled = i === data.length - 1;
+      next.innerHTML = i === data.length - 1 ? "End of traverse (A′)" : "Walk to next station &rarr;";
+      // keep the active step visible in the scrollable picker
+      steps[i]?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: reduce ? "auto" : "smooth" });
+      walk(data[i].x);
+    };
+
+    stns.forEach((g, i) => {
+      g.addEventListener("click", () => show(i));
+      g.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          show(i);
+        }
+      });
+    });
+    steps.forEach((b, i) => b.addEventListener("click", () => show(i)));
+    keys.forEach((k, u) =>
+      k.addEventListener("click", () => {
+        const i = data.findIndex((d) => d.unit === u);
+        if (i >= 0) show(i);
+      }),
+    );
+    prev.addEventListener("click", () => show(cur - 1));
+    next.addEventListener("click", () => show(cur + 1));
+    root.addEventListener("keydown", (e) => {
+      const t = e.target as HTMLElement;
+      if (t.tagName === "BUTTON" || t.tagName === "A") return;
+      if (e.key === "ArrowRight") show(cur + 1);
+      if (e.key === "ArrowLeft") show(cur - 1);
+    });
+  });
+</script>
