@@ -539,6 +539,8 @@ const chapterCards = chapters.map((c) => {
   .chapter-dialog[open]::backdrop { animation: backdrop-in 0.2s ease-out; }
   @keyframes dialog-in { from { opacity: 0; transform: translateY(10px) scale(0.98); } }
   @keyframes backdrop-in { from { opacity: 0; } }
+  /* keep the scrollbar's space while the page is locked, so it doesn't jump sideways */
+  :global(html) { scrollbar-gutter: stable; }
   :global(html:has(.chapter-dialog[open])) { overflow: hidden; }
 
   /* header and button stay put; everything between them scrolls together */
