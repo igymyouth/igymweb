@@ -270,6 +270,17 @@ export async function initGeoMap(root: HTMLElement): Promise<void> {
 
   let query = "";
   let chapterFilter = "all";
+  // Preselect from the URL client-side: igymweb edge-caches by pathname, so
+  // SSR HTML cannot vary by ?chapter= — the query is read here instead.
+  const initialChapter = (new URLSearchParams(window.location.search).get("chapter") || "").toLowerCase();
+  if (
+    initialChapter &&
+    chapterSelect &&
+    [...chapterSelect.options].some((o) => o.value === initialChapter)
+  ) {
+    chapterFilter = initialChapter;
+    chapterSelect.value = initialChapter;
+  }
   let regionFilter = "all";
   const hiddenCategories = new Set<string>();
   let visibleSites: Site[] = sites;

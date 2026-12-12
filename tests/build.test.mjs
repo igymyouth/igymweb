@@ -921,6 +921,7 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
     assert.equal(sitemapRes.status, 200);
     const sitemapBody = await sitemapRes.text();
     assert.match(sitemapBody, /<loc>https:\/\/i-gymyouth\.org\/ca<\/loc>/);
+    assert.match(sitemapBody, /<loc>https:\/\/i-gymyouth\.org\/geo-map<\/loc>/);
     assert.match(sitemapBody, /<loc>https:\/\/i-gymyouth\.org\/members\/in-aarav-sharma<\/loc>/);
     assert.match(sitemapBody, /<loc>https:\/\/i-gymyouth\.org\/events\/past\/igym-2026<\/loc>/);
 
@@ -963,6 +964,20 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
     assert.match(homeHtml, /id="global-geo-map"/);
     assert.match(homeHtml, /Burgess Shale/);
     assert.match(homeHtml, /Nagpur Site/);
+    assert.match(homeHtml, /href="\/geo-map"/);
+
+    // Standalone /geo-map page: same global engine, chapter preselect via query.
+    const geoMapPageRes = await worker.fetch("http://igymweb.local/geo-map");
+    assert.equal(geoMapPageRes.status, 200);
+    const geoMapPageHtml = await geoMapPageRes.text();
+    assert.match(geoMapPageHtml, /id="global-geo-map"/);
+    assert.match(geoMapPageHtml, /Burgess Shale/);
+    assert.doesNotMatch(geoMapPageHtml, /Open the standalone Global Geo Map/);
+    // ?chapter= preselect is client-side (pathname-only edge cache), so the
+    // SSR response is param-independent; assert the page serves identically.
+    const geoMapChapterRes = await worker.fetch("http://igymweb.local/geo-map?chapter=in");
+    assert.equal(geoMapChapterRes.status, 200);
+    assert.match(await geoMapChapterRes.text(), /Nagpur Site/);
     // Home entry scripts must dynamically reference the split globe chunk.
     const homeEntryScripts = [...new Set(homeHtml.match(/\/_astro\/[^"'\s)>]+\.js/g) ?? [])];
     assert.ok(homeEntryScripts.length >= 1, "Expected module script entry on SSR home");

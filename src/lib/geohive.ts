@@ -448,6 +448,39 @@ export async function fetchGeoHiveGlobalGeoMap(
   };
 }
 
+export interface GeoHiveGeoMapSitePoint {
+  name: string;
+  category: string;
+  region: string;
+  chapterName: string;
+  lat: number;
+  lng: number;
+}
+
+/** Point sites from a global geo map bundle, for SSR fallback lists (capped). */
+export function globalGeoMapSites(map: GeoHiveGlobalGeoMap | null): GeoHiveGeoMapSitePoint[] {
+  if (!map) return [];
+  return map.geojson.features
+    .flatMap((f) => {
+      const geometry = f.geometry as { type?: string; coordinates?: unknown } | undefined;
+      const props = (f.properties ?? {}) as Record<string, unknown>;
+      if (geometry?.type !== "Point" || !Array.isArray(geometry.coordinates)) return [];
+      const [lng, lat] = geometry.coordinates as [number, number];
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return [];
+      return [
+        {
+          name: String(props.name || "Site"),
+          category: String(props.category || ""),
+          region: String(props.region || ""),
+          chapterName: String(props.chapterName || ""),
+          lat,
+          lng,
+        },
+      ];
+    })
+    .slice(0, 300);
+}
+
 export async function fetchGeoHiveEvents(
   params: { chapter?: string; upcoming?: boolean } = {},
   runtimeEnv?: Record<string, unknown>,

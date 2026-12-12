@@ -18,9 +18,11 @@ interface Props {
   attribution?: string;
   sites: GeoMapSite[];
   chapters?: Array<{ code: string; name: string; featureCount?: number }>;
+  /** True on the standalone /geo-map page itself (hides the self-link). */
+  standalone?: boolean;
 }
 
-const { mode, code, geohiveBase, eyebrow, title, summary, attribution, sites, chapters } = Astro.props as Props;
+const { mode, code, geohiveBase, eyebrow, title, summary, attribution, sites, chapters, standalone } = Astro.props as Props;
 
 const groups = new Map<string, GeoMapSite[]>();
 for (const site of sites) {
@@ -146,6 +148,15 @@ const siteCount = sites.length;
       </form>
     </details>
   </div>
+  {!standalone && (
+    <p class="geo-map-open mono">
+      {mode === "global" ? (
+        <a href="/geo-map">Open the standalone Global Geo Map &#8599;</a>
+      ) : (
+        <a href={`/geo-map?chapter=${encodeURIComponent(code || "")}`}>Open in the Global Geo Map &#8599;</a>
+      )}
+    </p>
+  )}
 </section>
 
 <style is:global>
@@ -207,6 +218,8 @@ const siteCount = sites.length;
   .geo-detail-rows dd { margin: 0; }
   .geo-detail-links { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
   .geo-map-attr { font-size: 0.74rem; color: var(--ink-soft); margin: 0.5rem 0 0; }
+  .geo-map-open { font-size: 0.85rem; margin: 0.8rem 0 0; }
+  .geo-map-open a { color: var(--rust); }
   .geo-popup p { margin: 0.3rem 0 0; font-size: 0.82rem; }
   .geo-suggest { margin-top: 1rem; border: 1px solid var(--line); border-radius: var(--radius); padding: 0.9rem 1rem; background: var(--stone); }
   .geo-suggest summary { cursor: pointer; font-weight: 700; }
