@@ -1,6 +1,7 @@
 import { defineMiddleware } from "astro:middleware";
 import { getRuntimeEnv } from "./lib/cf-env";
 import { fetchGeoHiveConfig } from "./lib/geohive";
+import { verifyPreviewToken } from "./lib/preview";
 
 const CSP_POLICY = [
   "default-src 'self'",
@@ -69,6 +70,28 @@ export const onRequest = defineMiddleware(async (context, next) => {
     }
   }
 
+  // Signed draft preview: only a cryptographically valid, unexpired preview
+  // token (verified against PREVIEW_SIGNING_SECRET, slug-bound on /p/<slug>)
+  // may bypass caches.default. Invalid/expired tokens are ignored and the
+  // request takes the normal cached path — unauthenticated callers cannot
+  // bust the edge cache with arbitrary ?preview= values.
+  let previewToken: string | null = null;
+  if (isGetOrHead) {
+    const rawPreview = url.searchParams.get("preview")?.trim() || "";
+    if (rawPreview) {
+      const pMatch = /^\/p\/([^/]+)$/.exec(cleanPath);
+      const claims = await verifyPreviewToken(
+        runtimeEnv,
+        rawPreview,
+        pMatch ? decodeURIComponent(pMatch[1]) : undefined,
+      );
+      if (claims) {
+        previewToken = rawPreview;
+        (context.locals as unknown as Record<string, unknown>).previewToken = rawPreview;
+      }
+    }
+  }
+
   const cache = request.method === "GET" && !isStaticAsset ? getWorkersDefaultCache() : undefined;
   // Cache keys are pathname-only: no SSR page reads query params, and letting
   // arbitrary query strings into the key would let any unauthenticated caller
@@ -79,7 +102,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   // redirect over an existing cached 200 takes effect on cache expiry/purge).
   const cacheKey = cache ? new Request(`${url.origin}${cleanPath}`, { method: "GET" }) : null;
 
-  if (cache && cacheKey) {
+  if (cache && cacheKey && !previewToken) {
     try {
       const cached = await cache.match(cacheKey);
       if (cached) {
@@ -96,7 +119,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
     }
   }
 
-  if (isGetOrHead && !isStaticAsset) {
+  if (isGetOrHead && !isStaticAsset && !previewToken) {
     const cfg = await fetchGeoHiveConfig(runtimeEnv);
     const target = cfg.redirects[cleanPath] ?? cfg.redirects[url.pathname];
     if (typeof target === "string" && target.startsWith("/")) {
@@ -139,6 +162,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
     if (!headers.has("Cache-Control")) {
       headers.set("Cache-Control", "no-cache");
     }
+  }
+
+  if (previewToken) {
+    // Drafts are private: never edge-cached, never indexed.
+    headers.set("Cache-Control", "private, no-store");
+    headers.set("X-Robots-Tag", "noindex");
   }
 
   const cacheControl = headers.get("cache-control") || "";

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { generateKeyPairSync, createVerify } from "node:crypto";
+import { generateKeyPairSync, createVerify, createHmac } from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
@@ -14,6 +14,24 @@ const builtWranglerConfig = path.join(distDir, "server", "wrangler.json");
 
 function readClient(relPath) {
   return fs.readFileSync(path.join(clientDir, relPath), "utf8");
+}
+
+const TEST_PREVIEW_SECRET = "test-preview-signing-secret-32ch";
+
+function mintPreviewToken(slug) {
+  const payload = { kind: "preview", slug, exp: Math.floor(Date.now() / 1000) + 900 };
+  const body = Buffer.from(JSON.stringify(payload), "utf8")
+    .toString("base64")
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+  const sig = createHmac("sha256", TEST_PREVIEW_SECRET)
+    .update(body)
+    .digest("base64")
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+  return `${body}.${sig}`;
 }
 
 test("data modules, GeoJSON assets, and wrangler.jsonc are valid", async () => {
@@ -618,6 +636,28 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
       return;
     }
     if (reqUrl.pathname === "/api/public/pages") {
+      const slug = reqUrl.searchParams.get("slug") || "";
+      const previewHeader = req.headers["x-geohive-preview"];
+      if (slug === "draft-page" && typeof previewHeader === "string" && previewHeader.length > 0) {
+        res.end(
+          JSON.stringify({
+            page: {
+              slug: "draft-page",
+              title: "Draft Probe Page",
+              eyebrow: "Preview",
+              summary: "Unpublished summary.",
+              body_md: "## Draft heading\nDraft secret body.",
+              hero_image_url: "",
+              seo_title: "",
+              seo_description: "",
+              sections_json: "[]",
+              updated_at: "2026-12-12T00:00:00Z",
+            },
+            draft: true,
+          }),
+        );
+        return;
+      }
       res.statusCode = 404;
       res.end(JSON.stringify({ error: "Not found" }));
       return;
@@ -642,6 +682,7 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
       envFiles: [],
       bindings: {
         GEOHIVE_API_BASE: { type: "plain_text", value: mockBase },
+        PREVIEW_SIGNING_SECRET: { type: "plain_text", value: TEST_PREVIEW_SECRET },
       },
       dev: { logLevel: "error", persist: persistDir },
     });
@@ -772,6 +813,30 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
     assert.match(sitemapBody, /<loc>https:\/\/i-gymyouth\.org\/ca<\/loc>/);
     assert.match(sitemapBody, /<loc>https:\/\/i-gymyouth\.org\/members\/in-aarav-sharma<\/loc>/);
     assert.match(sitemapBody, /<loc>https:\/\/i-gymyouth\.org\/events\/past\/igym-2026<\/loc>/);
+
+    // 8c. Signed draft preview: a valid token for the slug renders the
+    // draft privately (no edge-cache HIT, noindex); invalid or slug-mismatched
+    // tokens are ignored and the draft stays hidden (404).
+    const previewToken = mintPreviewToken("draft-page");
+    const previewRes = await worker.fetch(
+      `http://igymweb.local/p/draft-page?preview=${encodeURIComponent(previewToken)}`,
+    );
+    assert.equal(previewRes.status, 200);
+    assert.match(previewRes.headers.get("cache-control") || "", /private, no-store/);
+    assert.equal(previewRes.headers.get("x-robots-tag"), "noindex");
+    assert.notEqual(previewRes.headers.get("x-edge-cache"), "HIT");
+    const previewHtml = await previewRes.text();
+    assert.match(previewHtml, /Draft Probe Page/);
+    assert.match(previewHtml, /Draft secret body/);
+
+    const badPreviewRes = await worker.fetch("http://igymweb.local/p/draft-page?preview=garbage-token");
+    assert.equal(badPreviewRes.status, 404);
+
+    const wrongSlugToken = mintPreviewToken("about");
+    const wrongSlugRes = await worker.fetch(
+      `http://igymweb.local/p/draft-page?preview=${encodeURIComponent(wrongSlugToken)}`,
+    );
+    assert.equal(wrongSlugRes.status, 404);
 
     // 9. GeoHive outage: memCache failures are not sticky, member lookups 404,
     // and already-cached pages keep serving from the edge cache.

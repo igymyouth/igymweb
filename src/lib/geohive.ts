@@ -439,7 +439,29 @@ export async function fetchGeoHiveMemberBySlug(
 export async function fetchGeoHivePage(
   slug: string,
   runtimeEnv?: Record<string, unknown>,
+  options?: { previewToken?: string | null },
 ): Promise<GeoHiveCmsPage | null> {
+  const previewToken = options?.previewToken?.trim() || "";
+  if (previewToken) {
+    // Draft preview: bypass the in-isolate cache entirely and forward the
+    // middleware-verified token so GeoHive returns the unpublished row.
+    const base = getGeoHiveBaseUrl(runtimeEnv);
+    try {
+      const res = await fetchGeoHive(
+        `${base}/api/public/pages?slug=${encodeURIComponent(slug)}`,
+        {
+          headers: { accept: "application/json", "x-geohive-preview": previewToken },
+          signal: AbortSignal.timeout(5000),
+        },
+        runtimeEnv,
+      );
+      if (!res.ok) return null;
+      const data = (await res.json().catch(() => null)) as { page?: GeoHiveCmsPage } | null;
+      return data?.page ?? null;
+    } catch {
+      return null;
+    }
+  }
   const data = await fetchGeoHiveJson<{ page?: GeoHiveCmsPage }>(
     `/api/public/pages?slug=${encodeURIComponent(slug)}`,
     runtimeEnv,
