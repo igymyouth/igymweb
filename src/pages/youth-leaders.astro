@@ -1,9 +1,11 @@
 ---
-export const prerender = true;
+export const prerender = false;
 import Layout from "../layouts/Layout.astro";
 import FaultLine from "../components/FaultLine.astro";
 import { flagSrc, getChapters, initials, isCspAllowedPhotoUrl } from "../lib/chapters";
-import { countryOutline, countryLineArt, countryPin, countryContext, type PictureProjection } from "../scripts/country-outlines";
+import { getRuntimeEnv } from "../lib/cf-env";
+import { fetchGeoHiveChaptersBundle } from "../lib/geohive";
+import { loadCountryOutlines, countryOutline, countryLineArt, countryPin, countryContext, type PictureProjection } from "../scripts/country-outlines";
 import pictureProjections from "../media/country-outlines/projections.json";
 import { geoFeatures } from "../data/geo-features";
 import photoCredits from "../data/feature-photo-credits.json";
@@ -13,7 +15,21 @@ import { resolveGeoHiveUrl } from "../lib/geohive";
 
 // Each member optionally supports a bio field for chapters that want to add
 // short profiles later, e.g. { name: "...", bio: "..." }
-const chapters = await getChapters();
+const runtimeEnv = await getRuntimeEnv();
+const bundle = await fetchGeoHiveChaptersBundle(runtimeEnv);
+if (!bundle) {
+  // GeoHive unreachable: say so honestly instead of rendering a phantom roster.
+  Astro.response.status = 503;
+  Astro.response.headers.set("Cache-Control", "no-store");
+  Astro.response.headers.set("Retry-After", "60");
+} else {
+  Astro.response.headers.set(
+    "Cache-Control",
+    "public, max-age=60, s-maxage=300, stale-while-revalidate=600",
+  );
+}
+await loadCountryOutlines(runtimeEnv);
+const chapters = bundle ? await getChapters(runtimeEnv) : [];
 const totalMembers = chapters.reduce((sum, c) => sum + c.members.length, 0);
 
 // ---- Presentation only: flags, slugs and optional member details ----

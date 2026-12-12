@@ -67,7 +67,6 @@ test("built hybrid dist contains prerendered static routes, worker entrypoint, a
     "404.html",
     "about/index.html",
     "i-gym-committee/index.html",
-    "youth-leaders/index.html",
     "events/past/igym-2025/index.html",
     "events/past/igym-2026/index.html",
     "get-involved/index.html",
@@ -98,7 +97,6 @@ test("prerendered HTML uses optimized images, descriptive alt text, accessible c
     "404.html",
     "about/index.html",
     "i-gym-committee/index.html",
-    "youth-leaders/index.html",
     "events/past/igym-2025/index.html",
     "get-involved/index.html",
     "privacy/index.html",
@@ -109,9 +107,6 @@ test("prerendered HTML uses optimized images, descriptive alt text, accessible c
   assert.match(indexHtml, /<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="primary-nav"/);
   assert.match(indexHtml, /href="\/privacy"/);
   assert.doesNotMatch(indexHtml, /maplibre-gl\.css/);
-
-  const youthHtml = readClient("youth-leaders/index.html");
-  assert.match(youthHtml, /<dialog class="chapter-dialog"/);
 
   const aboutHtml = readClient("about/index.html");
   assert.doesNotMatch(aboutHtml, /timeline-year/);
@@ -813,6 +808,16 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
     assert.match(sitemapBody, /<loc>https:\/\/i-gymyouth\.org\/ca<\/loc>/);
     assert.match(sitemapBody, /<loc>https:\/\/i-gymyouth\.org\/members\/in-aarav-sharma<\/loc>/);
     assert.match(sitemapBody, /<loc>https:\/\/i-gymyouth\.org\/events\/past\/igym-2026<\/loc>/);
+
+    // 8aa. SSR /youth-leaders renders live GeoHive chapters (dialog roster,
+    // country outline tiles) with s-maxage caching.
+    const youthRes = await worker.fetch("http://igymweb.local/youth-leaders/");
+    assert.equal(youthRes.status, 200);
+    assert.match(youthRes.headers.get("cache-control") || "", /s-maxage=300/);
+    const youthHtml = await youthRes.text();
+    assert.match(youthHtml, /<dialog class="chapter-dialog"/);
+    assert.match(youthHtml, /Maya Lin/);
+    assert.match(youthHtml, /tile-map/);
 
     // 8c. Signed draft preview: a valid token for the slug renders the
     // draft privately (no edge-cache HIT, noindex); invalid or slug-mismatched
