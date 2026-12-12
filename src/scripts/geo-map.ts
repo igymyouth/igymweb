@@ -107,27 +107,32 @@ function pointCoords(feature: AnyFeature): [number, number] | null {
   return null;
 }
 
-function extendBounds(bounds: LngLatBounds, coords: unknown): void {
-  if (!Array.isArray(coords)) return;
-  if (typeof coords[0] === "number" && typeof coords[1] === "number") {
-    bounds.extend([coords[0], coords[1]]);
-    return;
-  }
-  for (const c of coords) extendBounds(bounds, c);
-}
-
 function featureBounds(features: AnyFeature[]): LngLatBounds | null {
-  const bounds = new LngLatBounds();
+  // NOTE: never call toArray() on an empty LngLatBounds (MapLibre v6 throws
+  // reading the undefined south-west corner) — accumulate min/max manually
+  // and construct the bounds only once a valid position has been seen.
+  let west = Infinity;
+  let south = Infinity;
+  let east = -Infinity;
+  let north = -Infinity;
   let found = false;
-  for (const f of features) {
-    const before = bounds.toArray();
-    extendBounds(bounds, f.geometry.coordinates);
-    if (JSON.stringify(before) !== JSON.stringify(bounds.toArray()) || !found) {
-      const arr = bounds.toArray();
-      if (arr.flat().every((n) => Number.isFinite(n))) found = true;
+  const visit = (coords: unknown): void => {
+    if (!Array.isArray(coords)) return;
+    if (typeof coords[0] === "number" && typeof coords[1] === "number") {
+      const [lng, lat] = coords as [number, number];
+      if (Number.isFinite(lng) && Number.isFinite(lat)) {
+        found = true;
+        west = Math.min(west, lng);
+        east = Math.max(east, lng);
+        south = Math.min(south, lat);
+        north = Math.max(north, lat);
+      }
+      return;
     }
-  }
-  return found ? bounds : null;
+    for (const c of coords) visit(c);
+  };
+  for (const f of features) visit(f.geometry.coordinates);
+  return found ? new LngLatBounds([west, south], [east, north]) : null;
 }
 
 function csvCell(value: string): string {
@@ -296,6 +301,7 @@ export async function initGeoMap(root: HTMLElement): Promise<void> {
   }
 
   // --- Map ---
+  canvasEl.textContent = "Loading map…";
   const allBounds = featureBounds(processed);
   const first = chaptersMeta[0];
   const center: [number, number] = [
