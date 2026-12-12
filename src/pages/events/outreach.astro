@@ -1,6 +1,5 @@
 ---
 export const prerender = false;
-import { Image } from "astro:assets";
 import Layout from "../../layouts/Layout.astro";
 import FaultLine from "../../components/FaultLine.astro";
 import { getRuntimeEnv } from "../../lib/cf-env";
@@ -10,17 +9,9 @@ import {
   resolveGeoHiveUrl,
   type GeoHiveOutreachImage,
 } from "../../lib/geohive";
-import { localOutreach } from "../../data/outreach-local";
-
 const runtimeEnv = await getRuntimeEnv();
 const bundle = await fetchGeoHiveChaptersBundle(runtimeEnv);
-const remoteOutreach = bundle?.outreach ?? [];
-// Stories kept in the site show until GeoHive publishes one with the same slug.
-const remoteSlugs = new Set(remoteOutreach.map((o) => o.slug || o.id));
-const outreach = [
-  ...remoteOutreach,
-  ...localOutreach.filter((o) => !remoteSlugs.has(o.slug || o.id)),
-];
+const outreach = bundle?.outreach ?? [];
 
 Astro.response.headers.set(
   "Cache-Control",
@@ -126,7 +117,7 @@ function imgsByLayout(images: GeoHiveOutreachImage[] | undefined, layout: GeoHiv
                   const src = resolveGeoHiveUrl(img.url, runtimeEnv);
                   return src ? (
                     <figure class="story-lead">
-                      {img.localMeta ? <Image src={img.localMeta} alt={img.alt || story.title} widths={[480, 900, 1400]} sizes="(max-width: 768px) 100vw, 1200px" loading="lazy" /> : <img src={src} alt={img.alt || story.title} width={img.width} height={img.height} loading="lazy" decoding="async" />}
+                      <img src={src} alt={img.alt || story.title} width={img.width} height={img.height} loading="lazy" decoding="async" />
                       {img.caption && <figcaption>{img.caption}</figcaption>}
                     </figure>
                   ) : null;
@@ -167,7 +158,7 @@ function imgsByLayout(images: GeoHiveOutreachImage[] | undefined, layout: GeoHiv
                           const src = resolveGeoHiveUrl(img.url, runtimeEnv);
                           return src ? (
                             <figure>
-                              {img.localMeta ? <Image src={img.localMeta} alt={img.alt || story.title} widths={[480, 900, 1400]} sizes="(max-width: 768px) 100vw, 1200px" loading="lazy" /> : <img src={src} alt={img.alt || story.title} width={img.width} height={img.height} loading="lazy" decoding="async" />}
+                              <img src={src} alt={img.alt || story.title} width={img.width} height={img.height} loading="lazy" decoding="async" />
                               {img.caption && <figcaption>{img.caption}</figcaption>}
                             </figure>
                           ) : null;
@@ -180,7 +171,7 @@ function imgsByLayout(images: GeoHiveOutreachImage[] | undefined, layout: GeoHiv
                           const src = resolveGeoHiveUrl(img.url, runtimeEnv);
                           return src ? (
                             <figure>
-                              {img.localMeta ? <Image src={img.localMeta} alt={img.alt || story.title} widths={[480, 900, 1400]} sizes="(max-width: 768px) 100vw, 1200px" loading="lazy" /> : <img src={src} alt={img.alt || story.title} width={img.width} height={img.height} loading="lazy" decoding="async" />}
+                              <img src={src} alt={img.alt || story.title} width={img.width} height={img.height} loading="lazy" decoding="async" />
                               {img.caption && <figcaption>{img.caption}</figcaption>}
                             </figure>
                           ) : null;
@@ -195,7 +186,7 @@ function imgsByLayout(images: GeoHiveOutreachImage[] | undefined, layout: GeoHiv
                             const src = resolveGeoHiveUrl(img.url, runtimeEnv);
                             return src ? (
                               <figure>
-                                {img.localMeta ? <Image src={img.localMeta} alt={img.alt || story.title} widths={[480, 900, 1400]} sizes="(max-width: 768px) 100vw, 1200px" loading="lazy" /> : <img src={src} alt={img.alt || story.title} width={img.width} height={img.height} loading="lazy" decoding="async" />}
+                                <img src={src} alt={img.alt || story.title} width={img.width} height={img.height} loading="lazy" decoding="async" />
                                 {img.caption && <figcaption>{img.caption}</figcaption>}
                               </figure>
                             ) : null;

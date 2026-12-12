@@ -1,5 +1,3 @@
-import type { ImageMetadata } from "astro";
-
 export interface GeoHiveChapterMember {
   id?: string;
   slug?: string | null;
@@ -40,8 +38,6 @@ export interface GeoHiveOutreachImage {
   caption: string;
   width?: number;
   height?: number;
-  /** Build-time image metadata for locally bundled photos (Astro <Image>). */
-  localMeta?: ImageMetadata;
 }
 
 export interface GeoHiveOutreachItem {
