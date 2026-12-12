@@ -58,7 +58,7 @@ export interface GeoHiveGlobalGeoChapter {
 
 export interface GeoHiveGlobalGeoMap {
   chapters: GeoHiveGlobalGeoChapter[];
-  geojson: { type: "FeatureCollection"; features: Array<Record<string, unknown>> };
+  geojson: { type: string; features: Array<Record<string, unknown>> };
 }
 
 export interface GeoHiveOutreachStep {
