@@ -965,6 +965,9 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
     assert.match(homeHtml, /Burgess Shale/);
     assert.match(homeHtml, /Nagpur Site/);
     assert.match(homeHtml, /href="\/geo-map"/);
+    // Discovery is via the navbar Geo Map link (and footer), not an embed link.
+    assert.match(homeHtml, /href="\/geo-map"[^>]*>\s*Geo Map\s*<\/a>/);
+    assert.doesNotMatch(homeHtml, /Open the standalone Global Geo Map/);
 
     // Standalone /geo-map page: same global engine, chapter preselect via query.
     const geoMapPageRes = await worker.fetch("http://igymweb.local/geo-map");
@@ -973,6 +976,9 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
     assert.match(geoMapPageHtml, /id="global-geo-map"/);
     assert.match(geoMapPageHtml, /Burgess Shale/);
     assert.doesNotMatch(geoMapPageHtml, /Open the standalone Global Geo Map/);
+    // Standalone page provides its own H1 header; the component heading block
+    // (eyebrow/title) is suppressed there so nothing duplicates/cuts through.
+    assert.doesNotMatch(geoMapPageHtml, /All chapter geo maps/);
     // ?chapter= preselect is client-side (pathname-only edge cache), so the
     // SSR response is param-independent; assert the page serves identically.
     const geoMapChapterRes = await worker.fetch("http://igymweb.local/geo-map?chapter=in");

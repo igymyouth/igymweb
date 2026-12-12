@@ -35,9 +35,15 @@ const siteCount = sites.length;
 ---
 
 <section id={mode === "global" ? "global-geo-map" : "geo-map"} class="geo-map-section">
-  <p class="eyebrow">{eyebrow}</p>
-  <h2>{title}</h2>
-  {summary && <p class="geo-map-lede">{summary}</p>}
+  {/* On the standalone page the page itself provides the H1 header, so the
+      component heading block is suppressed there (map follows the intro). */}
+  {!standalone && (
+    <>
+      <p class="eyebrow">{eyebrow}</p>
+      <h2>{title}</h2>
+      {summary && <p class="geo-map-lede">{summary}</p>}
+    </>
+  )}
   <p class="geo-map-stats mono">
     {siteCount} site{siteCount === 1 ? "" : "s"}
     {mode === "global" && chapters?.length ? ` · ${chapters.length} chapter${chapters.length === 1 ? "" : "s"} with maps` : ""}
@@ -148,19 +154,15 @@ const siteCount = sites.length;
       </form>
     </details>
   </div>
-  {!standalone && (
+  {mode === "chapter" && (
     <p class="geo-map-open mono">
-      {mode === "global" ? (
-        <a href="/geo-map">Open the standalone Global Geo Map &#8599;</a>
-      ) : (
-        <a href={`/geo-map?chapter=${encodeURIComponent(code || "")}`}>Open in the Global Geo Map &#8599;</a>
-      )}
+      <a href={`/geo-map?chapter=${encodeURIComponent(code || "")}`}>Open in the Global Geo Map &#8599;</a>
     </p>
   )}
 </section>
 
 <style is:global>
-  .geo-map-section { margin-top: 2.5rem; }
+  .geo-map-section { margin-top: 2.5rem; scroll-margin-top: 5.5rem; }
   .geo-map-lede { max-width: 68ch; }
   .geo-map-stats { font-size: 0.82rem; color: var(--ink-soft); margin: 0.35rem 0 1rem; }
   .geo-map-toolbar {
