@@ -167,6 +167,45 @@ export function getGeoHiveBaseUrl(runtimeEnv?: Record<string, unknown>): string 
   return raw.replace(/\/+$/, "");
 }
 
+export interface GeoHiveServiceBinding {
+  fetch: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+
+/**
+ * Worker-to-Worker service binding (`GEOHIVE` -> geohive Worker) when wired
+ * in wrangler.jsonc. Only used when the configured base is the production
+ * GeoHive origin, so local dev/tests against a mock GeoHive over HTTP are
+ * never hijacked by a stray binding.
+ */
+export function getGeoHiveBinding(
+  runtimeEnv?: Record<string, unknown>,
+): GeoHiveServiceBinding | null {
+  const binding = runtimeEnv?.GEOHIVE as GeoHiveServiceBinding | undefined;
+  if (!binding || typeof binding.fetch !== "function") return null;
+  try {
+    if (new URL(getGeoHiveBaseUrl(runtimeEnv)).origin !== DEFAULT_GEOHIVE_BASE) return null;
+  } catch {
+    return null;
+  }
+  return binding;
+}
+
+export async function fetchGeoHive(
+  url: string,
+  init: RequestInit,
+  runtimeEnv?: Record<string, unknown>,
+): Promise<Response> {
+  const binding = getGeoHiveBinding(runtimeEnv);
+  if (binding) {
+    try {
+      return await binding.fetch(new Request(url, init));
+    } catch {
+      // Fall through to HTTPS on binding transport errors.
+    }
+  }
+  return fetch(url, init);
+}
+
 export function resolveGeoHiveUrl(
   rawUrl: string | null | undefined,
   runtimeEnv?: Record<string, unknown>,
@@ -278,10 +317,14 @@ async function fetchGeoHiveJson<T>(
   }
 
   try {
-    const res = await fetch(url, {
-      headers: { accept: "application/json" },
-      signal: AbortSignal.timeout(5000),
-    });
+    const res = await fetchGeoHive(
+      url,
+      {
+        headers: { accept: "application/json" },
+        signal: AbortSignal.timeout(5000),
+      },
+      runtimeEnv,
+    );
     if (!res.ok) return null;
     const data = (await res.json()) as T;
     if (ttlMs > 0) {
@@ -362,10 +405,14 @@ export async function fetchGeoHiveMemberBySlug(
 ): Promise<GeoHivePublicMember | null | undefined> {
   const base = getGeoHiveBaseUrl(runtimeEnv);
   try {
-    const res = await fetch(`${base}/api/public/members?slug=${encodeURIComponent(slug)}`, {
-      headers: { accept: "application/json" },
-      signal: AbortSignal.timeout(5000),
-    });
+    const res = await fetchGeoHive(
+      `${base}/api/public/members?slug=${encodeURIComponent(slug)}`,
+      {
+        headers: { accept: "application/json" },
+        signal: AbortSignal.timeout(5000),
+      },
+      runtimeEnv,
+    );
     if (res.status === 404) return null;
     if (!res.ok) return undefined;
     const data = (await res.json().catch(() => null)) as { member?: GeoHivePublicMember } | null;
