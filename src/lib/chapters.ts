@@ -189,6 +189,19 @@ function fromFirestoreChapter(id: string, data: Record<string, unknown>): Chapte
  * Fetch all I-GYM chapters from GeoHive's edge-cached /api/public/chapters feed.
  * Falls back to Firestore Service Account during offline/local static builds if configured.
  */
+/** Map an already-fetched public bundle to chapters (no re-fetch, so SSR
+ * pages that check bundle freshness for outage handling cannot diverge
+ * into the Firestore/CANADA fallback between two fetches). */
+export function chaptersFromBundle(
+  bundle: Awaited<ReturnType<typeof fetchGeoHiveChaptersBundle>>,
+  runtimeEnv?: Record<string, unknown>,
+): Chapter[] {
+  if (!bundle) return [];
+  return bundle.chapters
+    .map((c) => fromGeoHiveChapter(c, runtimeEnv))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
 export async function getChapters(runtimeEnv?: Record<string, unknown>): Promise<Chapter[]> {
   const bundle = await fetchGeoHiveChaptersBundle(runtimeEnv);
   let chapters: Chapter[] = [];
@@ -196,7 +209,7 @@ export async function getChapters(runtimeEnv?: Record<string, unknown>): Promise
   if (bundle) {
     // A successful GeoHive answer (even legitimately empty) is authoritative:
     // never fall through to the legacy Firestore replica.
-    chapters = bundle.chapters.map((c) => fromGeoHiveChapter(c, runtimeEnv));
+    chapters = chaptersFromBundle(bundle, runtimeEnv);
   } else {
     const saInput =
       typeof process !== "undefined"

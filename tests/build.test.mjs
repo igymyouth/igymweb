@@ -65,8 +65,6 @@ test("built hybrid dist contains prerendered static routes, worker entrypoint, a
   const expectedPrerendered = [
     "404.html",
     "i-gym-committee/index.html",
-    "events/past/igym-2025/index.html",
-    "events/past/igym-2026/index.html",
     "get-involved/index.html",
     "privacy/index.html",
   ];
@@ -84,7 +82,6 @@ test("prerendered HTML uses optimized images, descriptive alt text, accessible c
   const pagesToCheck = [
     "404.html",
     "i-gym-committee/index.html",
-    "events/past/igym-2025/index.html",
     "get-involved/index.html",
     "privacy/index.html",
   ];
@@ -474,9 +471,33 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
               summary: "Second annual international workshop.",
               body_md: "Foundational and advanced tracks.",
               facts: [{ label: "Format", value: "Two tracks" }],
-              sections: [{ eyebrow: "Track 01", title: "Foundational Geoscience", text: "Hands-on geology." }],
+              sections: [
+                {
+                  eyebrow: "Track 01",
+                  title: "Foundational Geoscience",
+                  text: "Hands-on geology.",
+                  blocks: [
+                    { type: "list", intro: "Activities included:", items: ["Mineral identification lab"] },
+                    { type: "note", text: "Facilitated by mentors." },
+                  ],
+                },
+              ],
               aims: ["Empower Youth Leaders"],
               vision: "Inspire young minds.",
+            },
+            {
+              id: "pst_2025",
+              slug: "igym-2025",
+              title: "I-GYM'25",
+              year_label: "July 2025",
+              dates_label: "25–29 July 2025",
+              location: "Bangalore, India",
+              summary: "Inaugural international workshop.",
+              body_md: "",
+              facts: [],
+              sections: [],
+              aims: [],
+              vision: "",
             },
           ],
         }),
@@ -762,7 +783,10 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
 
     const past26Res = await worker.fetch("http://igymweb.local/events/past/igym-2026");
     assert.equal(past26Res.status, 200);
-    assert.match(await past26Res.text(), /Foundational Geoscience/);
+    const past26Html = await past26Res.text();
+    assert.match(past26Html, /Foundational Geoscience/);
+    assert.match(past26Html, /Mineral identification lab/);
+    assert.match(past26Html, /Facilitated by mentors/);
 
     const memberRes = await worker.fetch("http://igymweb.local/members/in-aarav-sharma");
     assert.equal(memberRes.status, 200);
@@ -823,6 +847,22 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
     assert.match(homeHtml, /href="\/privacy"/);
     assert.doesNotMatch(homeHtml, /maplibre-gl\.css/);
     assert.doesNotMatch(homeHtml, /alt="IGYM gallery photo"/);
+    // Mock fixture totals 2 members: the <10 counter branch must render the
+    // exact count "2" (no suffix), never a misleading "0+".
+    assert.match(homeHtml, /data-count="2"[^>]*>2<\/strong>/);
+    // Home entry scripts must dynamically reference the split globe chunk.
+    const homeEntryScripts = [...new Set(homeHtml.match(/\/_astro\/[^"'\s)>]+\.js/g) ?? [])];
+    assert.ok(homeEntryScripts.length >= 1, "Expected module script entry on SSR home");
+    const homeContents = homeEntryScripts.map((src) =>
+      fs.readFileSync(path.join(clientDir, src.replace(/^\//, "")), "utf8"),
+    );
+    const homeGlobeChunks = fs
+      .readdirSync(path.join(clientDir, "_astro"))
+      .filter((file) => /^chapter-globe[.-][^/\\]+\.js$/.test(file));
+    assert.ok(
+      homeContents.some((c) => homeGlobeChunks.some((chunk) => c.includes(chunk))),
+      "Expected home entry script to dynamically reference split chapter-globe chunk",
+    );
 
     const aboutRes = await worker.fetch("http://igymweb.local/about/");
     assert.equal(aboutRes.status, 200);
@@ -830,6 +870,7 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
     const aboutHtml = await aboutRes.text();
     assert.doesNotMatch(aboutHtml, /timeline-year/);
     assert.match(aboutHtml, /About IGYM|Grounded in Science/);
+    assert.match(aboutHtml, /<strong>2<\/strong> members/);
 
     const aboutPreviewToken = mintPreviewToken("about");
     const aboutPreviewRes = await worker.fetch(

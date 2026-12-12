@@ -7,7 +7,7 @@ import { fetchGeoHiveChaptersBundle, fetchGeoHivePage, renderSafeMarkdown, resol
 import { getRuntimeEnv } from "../lib/cf-env";
 import Traverse from "../components/Traverse.astro";
 import FieldGallery from "../components/FieldGallery.astro";
-import { getChapters } from "../lib/chapters";
+import { chaptersFromBundle } from "../lib/chapters";
 
 const runtimeEnv = await getRuntimeEnv();
 const previewRaw = (Astro.locals as unknown as { previewToken?: unknown }).previewToken;
@@ -28,7 +28,7 @@ if (!bundle) {
 const cmsAbout = await fetchGeoHivePage("about", runtimeEnv, { previewToken });
 
 // Live figures, rounded the same way as on the home page (e.g. 112 -> "100+")
-const allChapters = bundle ? await getChapters(runtimeEnv) : [];
+const allChapters = chaptersFromBundle(bundle, runtimeEnv);
 const chapterCount = allChapters.length;
 const memberCount = allChapters.reduce((sum, c) => sum + c.members.length, 0);
 const memberStep = memberCount >= 100 ? 100 : 10;

@@ -10,7 +10,7 @@ import { getRuntimeEnv } from "../lib/cf-env";
 
 // Member and chapter totals come from the same live chapter data as the
 // Youth Leaders page, so both pages always show the same numbers.
-import { getChapters } from "../lib/chapters";
+import { chaptersFromBundle } from "../lib/chapters";
 const runtimeEnv = await getRuntimeEnv();
 const bundle = await fetchGeoHiveChaptersBundle(runtimeEnv);
 if (!bundle) {
@@ -23,7 +23,7 @@ if (!bundle) {
     "public, max-age=60, s-maxage=300, stale-while-revalidate=600",
   );
 }
-const allChapters = bundle ? await getChapters(runtimeEnv) : [];
+const allChapters = chaptersFromBundle(bundle, runtimeEnv);
 const chapterCount = allChapters.length;
 const memberCount = allChapters.reduce((sum, c) => sum + c.members.length, 0);
 // shown rounded down, e.g. 112 -> "100+" (and 205 -> "200+", 87 -> "80+");

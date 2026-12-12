@@ -55,15 +55,26 @@ export async function loadCountryOutlines(runtimeEnv?: Record<string, unknown>):
           return { features: [] };
         }),
       ]);
-      const features: Feature[] = [...(detail.features ?? []), ...(countries.features ?? [])];
-      const next = new Map<string, Feature>();
-      for (const f of features) {
-        for (const key of [f.properties.name, f.properties.admin]) {
-          if (key && !next.has(normName(key))) next.set(normName(key), f);
+      try {
+        const features: Feature[] = [
+          ...(Array.isArray(detail.features) ? detail.features : []),
+          ...(Array.isArray(countries.features) ? countries.features : []),
+        ];
+        const next = new Map<string, Feature>();
+        for (const f of features) {
+          if (!f || typeof f !== "object" || !f.properties) continue;
+          for (const key of [f.properties.name, f.properties.admin]) {
+            if (key && !next.has(normName(key))) next.set(normName(key), f);
+          }
         }
+        // Never regress a good partial lookup with an empty retry result.
+        if (next.size > 0) {
+          lookup = next;
+          uniqueFeatures = [...lookup.values()].filter((f, i, all) => all.indexOf(f) === i);
+        }
+      } catch {
+        failed = true;
       }
-      lookup = next;
-      uniqueFeatures = [...lookup.values()].filter((f, i, all) => all.indexOf(f) === i);
       // Never poison the isolate with a transient empty/partial load: the
       // next request retries (current request keeps whatever loaded).
       if (failed || lookup.size === 0) loadPromise = null;

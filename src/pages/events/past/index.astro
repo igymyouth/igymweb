@@ -23,25 +23,6 @@ const pastList: Array<{ date: string; title: string; location: string; href?: st
   href: `/events/past/${encodeURIComponent(p.slug)}`,
 }));
 
-// Events with a page in the site itself, listed until GeoHive has them.
-if (!remotePast.some((p) => p.slug === "igym-2026")) {
-  pastList.push({
-    date: "July 2026",
-    title: "I-GYM'26",
-    location: "Bangalore, India",
-    href: "/events/past/igym-2026",
-  });
-}
-
-if (!remotePast.some((p) => p.slug === "igym-2025")) {
-  pastList.push({
-    date: "July 2025",
-    title: "I-GYM'25",
-    location: "Bangalore, India",
-    href: "/events/past/igym-2025",
-  });
-}
-
 const aims = [
   "Encourage inquiry-based and experiential approaches to Earth Science Education.",
   "Empower Youth Leaders to initiate educational programs within their respective countries.",

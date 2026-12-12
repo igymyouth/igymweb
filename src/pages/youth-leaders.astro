@@ -2,7 +2,7 @@
 export const prerender = false;
 import Layout from "../layouts/Layout.astro";
 import FaultLine from "../components/FaultLine.astro";
-import { flagSrc, getChapters, initials, isCspAllowedPhotoUrl } from "../lib/chapters";
+import { chaptersFromBundle, flagSrc, initials, isCspAllowedPhotoUrl } from "../lib/chapters";
 import { getRuntimeEnv } from "../lib/cf-env";
 import { fetchGeoHiveChaptersBundle } from "../lib/geohive";
 import { loadCountryOutlines, countryOutline, countryLineArt, countryPin, countryContext, type PictureProjection } from "../scripts/country-outlines";
@@ -29,7 +29,7 @@ if (!bundle) {
   );
 }
 if (bundle) await loadCountryOutlines(runtimeEnv);
-const chapters = bundle ? await getChapters(runtimeEnv) : [];
+const chapters = chaptersFromBundle(bundle, runtimeEnv);
 const totalMembers = chapters.reduce((sum, c) => sum + c.members.length, 0);
 
 // ---- Presentation only: flags, slugs and optional member details ----
