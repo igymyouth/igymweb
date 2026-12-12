@@ -97,7 +97,7 @@ jobs:
             echo "- Preview URL: $PREVIEW_URL" >> "$GITHUB_STEP_SUMMARY"
             # Update the existing bot preview comment instead of duplicating per push.
             PREVIEW_BODY="Cloudflare Workers preview for commit \`${{ github.event.pull_request.head.sha }}\`: $PREVIEW_URL"
-            EXISTING_ID=$(gh api "repos/${{ github.repository }}/issues/${PR_NUMBER}/comments" \
+            EXISTING_ID=$(gh api "repos/${{ github.repository }}/issues/${PR_NUMBER}/comments?per_page=100" \
               --jq '[.[] | select(.user.login == "github-actions[bot]") | select(.body | contains("Cloudflare Workers preview for commit"))] | last | .id // empty')
             if [ -n "$EXISTING_ID" ]; then
               jq -n --arg body "$PREVIEW_BODY" '{body: $body}' \
