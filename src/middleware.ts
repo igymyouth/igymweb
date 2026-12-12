@@ -5,7 +5,9 @@ import { verifyPreviewToken } from "./lib/preview";
 
 const CSP_POLICY = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' blob: https://www.google.com https://www.gstatic.com https://static.cloudflareinsights.com",
+  // 'unsafe-inline' removed 2026-12-12: all scripts are external bundles
+  // except the Layout pre-paint scroll script, pinned by hash below.
+  "script-src 'self' 'sha256-/6Kj6RMydhQddl/xgPCAnO5Lj467WmsxxPJDMnWvzl0=' blob: https://www.google.com https://www.gstatic.com https://static.cloudflareinsights.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: blob: https://cdn.jsdelivr.net https://www.gstatic.com https://geohive.i-gymyouth.org",

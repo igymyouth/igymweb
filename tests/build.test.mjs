@@ -887,6 +887,17 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
     assert.match(homeHtml, /<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="primary-nav"/);
     assert.match(homeHtml, /href="\/privacy"/);
     assert.match(homeHtml, /Mock banner announcement/);
+    // CSP: no 'unsafe-inline' for scripts; every remaining inline executable
+    // script hash must be pinned in the header policy.
+    const homeCsp = homeRes.headers.get("content-security-policy") || "";
+    assert.doesNotMatch(homeCsp, /script-src[^;]*'unsafe-inline'/);
+    const inlineBodies = [
+      ...homeHtml.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*application\/json)[^>]*>([\s\S]*?)<\/script>/g),
+    ].map((m) => m[1]);
+    for (const body of inlineBodies) {
+      const hash = createHash("sha256").update(body).digest("base64");
+      assert.ok(homeCsp.includes(`'sha256-${hash}'`), `unpinned inline script hash sha256-${hash}`);
+    }
     assert.match(homeHtml, /https:\/\/links\.i-gymyouth\.org/);
     assert.doesNotMatch(homeHtml, /maplibre-gl\.css/);
     assert.doesNotMatch(homeHtml, /alt="IGYM gallery photo"/);

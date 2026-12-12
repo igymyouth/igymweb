@@ -68,62 +68,7 @@ const bannerText =
       <slot />
     </main>
     <Footer />
-    <script>
-      // Scroll-reveal: each block inside a page container fades up as it enters the
-      // viewport; rows of cards (grid/flex children) arrive one after another.
-      const root = document.documentElement;
-      if (root.classList.contains("motion-pending")) {
-        const SKIP = "canvas, iframe, .swiper, .map-frame, .chapter-map, [data-no-reveal]";
-        const items: HTMLElement[] = [];
-        const mark = (el: HTMLElement, delay: number) => {
-          el.dataset.reveal = "";
-          el.style.setProperty("--reveal-delay", `${delay}ms`);
-          items.push(el);
-        };
-
-        document.querySelectorAll<HTMLElement>("main .container > *").forEach((el) => {
-          if (el.matches(SKIP) || el.querySelector(SKIP)) return;
-          const display = getComputedStyle(el).display;
-          // wrappers with display:contents draw no box of their own, so animate their children
-          const kids = [...el.children]
-            .flatMap((k) => (getComputedStyle(k).display === "contents" ? [...k.children] : [k]))
-            .filter((k): k is HTMLElement => k instanceof HTMLElement);
-          if ((display === "grid" || display === "flex") && kids.length >= 2 && kids.length <= 40) {
-            kids.forEach((k, i) => mark(k, Math.min(i % 6, 5) * 80));
-          } else {
-            mark(el, 0);
-          }
-        });
-
-        const show = (el: HTMLElement) => {
-          el.classList.add("is-revealed");
-          // once settled, drop the reveal styles so the element's own transitions return
-          const delay = parseFloat(el.style.getPropertyValue("--reveal-delay")) || 0;
-          setTimeout(() => {
-            delete el.dataset.reveal;
-            el.classList.remove("is-revealed");
-            el.style.removeProperty("--reveal-delay");
-          }, 900 + delay);
-        };
-
-        const io = new IntersectionObserver(
-          (entries) => {
-            for (const e of entries) {
-              if (!e.isIntersecting) continue;
-              io.unobserve(e.target);
-              show(e.target as HTMLElement);
-            }
-          },
-          { rootMargin: "0px 0px -8% 0px" },
-        );
-
-        root.classList.add("motion");
-        root.classList.remove("motion-pending");
-        // let the hidden state paint first, then start observing (content already
-        // on screen animates in as the page loads)
-        requestAnimationFrame(() => requestAnimationFrame(() => items.forEach((el) => io.observe(el))));
-      }
-    </script>
+    <script src="/scripts/layout-motion.js" defer></script>
     <style>
       .site-banner {
         background: var(--rust);
