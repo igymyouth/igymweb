@@ -73,7 +73,9 @@ Website for the **International Geoscience Youth Movement (I-GYM)**, built with 
 │   │   └── 404.astro                      # Prerendered custom not-found page (dist/client/404.html)
 │   ├── scripts/
 │   │   ├── chapter-globe.ts               # MapLibre 3D globe (/) and chapter locator map (/<iso2>)
-│   │   ├── geo-map.ts                     # Common GeoMap engine (chapter embeds + homepage global map, from GeoHive public geo-map feeds)
+│   │   ├── geo-map-app.js                 # Common GeoMap engine (Canadian chapter's atlas app adapted to GeoHive data; used by GeoMap.astro)
+│   │   ├── geo-map.css                    # Atlas styles scoped under .geo-map-app
+│   │   ├── d3.v7.min.js                   # Vendored D3 7.9.0 (exact build the Canada atlas page loads)
 │   │   ├── country-names.ts               # Chapter-to-Natural Earth name normalization
 │   │   ├── country-outlines.ts            # Build-time SVG path generator for Youth Leaders tiles
 │   │   └── topo-map.ts                    # Interactive hero topographic canvas & milestone counters
