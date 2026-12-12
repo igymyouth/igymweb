@@ -41,10 +41,6 @@ const outlinePics: Record<string, string> = Object.fromEntries(
   Object.entries(outlinesMedia).map(([code, m]) => [code, resolveGeoHiveUrl(m.src)]),
 );
 
-// Country photos shown inside the map shape: none hosted yet (the former
-// src/media/country-photos drop-in folder was retired in the B2 migration).
-const countryPhotos: Record<string, string> = {};
-
 // A photo of each chapter's geological feature (hosted in GeoHive B2, listed
 // in src/data/feature-media.json): a small round callout on the card, larger
 // in the chapter dialog. One served derivative is cropped by CSS at both sizes.
@@ -82,7 +78,7 @@ const chapterCards = chapters.map((c) => {
   const code = c.code?.toLowerCase() ?? "";
   const context = countryContext(c.name, CONTEXT_MARGIN[code] ?? DEFAULT_MARGIN);
   // a context map is drawn from the map data, so it doesn't use a supplied outline picture
-  const outlinePic = code && !context && !countryPhotos[code] ? outlinePics[code] ?? null : null;
+  const outlinePic = code && !context ? outlinePics[code] ?? null : null;
   const feature = geoFeatures[code] ?? null;
   // where the feature sits on the outline or on the supplied picture
   const pin = !feature
@@ -99,8 +95,6 @@ const chapterCards = chapters.map((c) => {
   callout: pin && featurePhoto ? callout(pin) : null,
   id: `chapter-${slugify(c.name)}`,
   href: c.code ? `/${c.code}` : null, // the chapter's own page
-  // SVG path of the country's shape, drawn at build time (a supplied drawing where one exists)
-  photo: c.code ? countryPhotos[c.code.toLowerCase()] ?? null : null,
   outlinePic,
   context,
   outline: countryLineArt(c.name) ?? countryOutline(c.name),
@@ -130,13 +124,7 @@ const chapterCards = chapters.map((c) => {
         {chapterCards.map((c) => (
           <li id={slugify(c.name)}>
             <button type="button" class="chapter-tile" data-open={c.id} aria-haspopup="dialog">
-              {c.photo && c.outline ? (
-                <svg class="tile-map tile-photo" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
-                  <defs><clipPath id={`shape-${c.code}`}><path d={c.outline} /></clipPath></defs>
-                  <image href={c.photo} x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid slice" clip-path={`url(#shape-${c.code})`} />
-                  <path d={c.outline} vector-effect="non-scaling-stroke" />
-                </svg>
-              ) : c.context ? (
+              {c.context ? (
                 <svg class="tile-map tile-context" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
                   <path class="ctx-land" d={c.context.land} vector-effect="non-scaling-stroke" />
                   <path d={c.context.country} vector-effect="non-scaling-stroke" />

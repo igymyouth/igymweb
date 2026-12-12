@@ -53,8 +53,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
   // Canonical-case country paths (/CA -> /ca) redirect before any cache
   // lookup, preserving the query string. Only fires for GET/HEAD.
   if (isGetOrHead) {
-    const upperCountry = /^\/([A-Z]{2})$/.exec(cleanPath);
-    if (upperCountry) {
+    const upperCountry = /^\/([A-Za-z]{2})$/.exec(cleanPath);
+    if (upperCountry && upperCountry[1] !== upperCountry[1].toLowerCase()) {
       return new Response(null, {
         status: 301,
         headers: {
@@ -142,7 +142,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
     if (typeof target === "string" && target.startsWith("/")) {
       const dest = new URL(target, url.origin);
       if (dest.origin === url.origin) {
-        dest.search = url.search;
+        // Merge: configured target query params are preserved; incoming
+        // params override on conflict (instead of being overwritten).
+        const merged = new URLSearchParams(dest.search);
+        for (const [k, v] of url.searchParams) merged.set(k, v);
+        dest.search = merged.toString();
         return new Response(null, {
           status: 301,
           headers: {

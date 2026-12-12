@@ -145,7 +145,8 @@ test("Cloudflare _headers, middleware CSP, and firestore.rules stay aligned with
   assert.match(headersRaw, /Referrer-Policy:\s*strict-origin-when-cross-origin/);
   assert.match(headersRaw, /Permissions-Policy:\s*camera=\(\), microphone=\(\), geolocation=\(\)/);
   assert.match(headersRaw, /Content-Security-Policy:.*https:\/\/geohive\.i-gymyouth\.org/);
-  assert.match(headersRaw, /\/ca\/photos\/\*/);
+  assert.doesNotMatch(headersRaw, /\/ca\/photos\//);
+  assert.match(headersRaw, /\/_astro\/\*[\s\S]*?immutable/);
 
   const middlewareSrc = fs.readFileSync(path.join(root, "src/middleware.ts"), "utf8");
   // The SSR middleware CSP and the static _headers CSP must be exactly equal.

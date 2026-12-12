@@ -13,10 +13,10 @@
   ! Content-Security-Policy
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' blob: https://cdnjs.cloudflare.com https://www.google.com https://www.gstatic.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://cdn.jsdelivr.net https://www.gstatic.com https://geohive.i-gymyouth.org; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://appcheck.googleapis.com https://www.google.com https://cloudflareinsights.com https://geohive.i-gymyouth.org; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' https://www.google.com https://geohive.i-gymyouth.org; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self';
 
-/ca/photos/*
-  ! Cache-Control
-  Cache-Control: public, max-age=86400
-
 /*.svg
   ! Cache-Control
   Cache-Control: public, max-age=86400
+
+/_astro/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable

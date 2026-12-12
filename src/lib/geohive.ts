@@ -400,7 +400,16 @@ export async function fetchGeoHiveEvents(
   // null = fetch failure (callers must not edge-cache an outage empty state);
   // [] = GeoHive answered and there legitimately are no events.
   if (!data) return null;
-  return Array.isArray(data.events) ? data.events : [];
+  if (!Array.isArray(data.events)) return [];
+  // Drop malformed rows (missing identity fields) instead of rendering
+  // "undefined registered" fragments downstream.
+  return data.events.filter(
+    (e) =>
+      !!e &&
+      typeof e.slug === "string" &&
+      typeof e.title === "string" &&
+      typeof e.starts_at === "string",
+  );
 }
 
 /**
