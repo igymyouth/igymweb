@@ -39,6 +39,7 @@
 ## Recently Completed (2026-12-12 remediation — merged via PR #23)
 
 - [x] **CI fail-loud configuration step (branch `fix/ci-fail-loud-config`, commit `07e63d7`; PR #23 merged 2026-12-12 as `7dceb89`, CI `48929042962` success):** `ci.yml` now asserts required configuration before building — on deploy-capable events (push to `master` / `workflow_dispatch`) a missing `CLOUDFLARE_API_TOKEN`, missing `PUBLIC_FIREBASE_APP_CHECK_SITE_KEY` variable, or (for GeoHive dispatches) missing `GEOHIVE_DEPLOY_TOKEN` fails the job instead of reporting a green `verify_and_deploy` that silently never deployed / ships a dead `/get-involved` form. PR events warn only (fork PRs have no secret access). Verified locally: `cf-typegen`, lint/style + `astro check` 0 errors + `tsc`, build, test `10/10`. Audit: `../AUDIT_2026-12-12.md` igymweb H-2/H-3.
+- [x] **Residual polish (2026-12-12):** prod custom-domain route declared in `wrangler.jsonc` (IaC); stale merged branches deleted locally and on origin (`Event`, `chore/dual-license`, `newsletter-stories`, `style/nav-footer-cosmetics` — all verified ancestors of `master`); `.dev.vars` gitignored.
 
 ## Recently Completed (2026-12-11)
 
