@@ -242,6 +242,7 @@ function formatEventStart(startsAt: string, tz: string): string {
           <GeoMap
             mode="chapter"
             code={chapter.code ?? undefined}
+            chapterName={chapter.name}
             geohiveBase={geohiveBase}
             eyebrow="Chapter Geo Map"
             title={chapter.geoMap.title || `Field sites of the ${chapter.name} chapter`}
