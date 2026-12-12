@@ -619,6 +619,15 @@
 }
 
 /* Embed overrides: Canada stage is a full-viewport app; in-page embeds get a
-   fixed-height stage so the map sits inside the surrounding page flow. */
-.geo-map-app .stage { height: 640px; max-height: 82vh; overflow: hidden; }
-.geo-map-app .map-pane { height: 100%; }
+   fixed-height stage so the map sits inside the surrounding page flow.
+   Desktop (>=900px) keeps the slide-over panel clipped to the stage; the
+   mobile layout (<900px) flows the panel below the map in normal page
+   scroll, so the stage must stay auto-height and overflow-visible there. */
+.geo-map-app .stage { overflow: hidden; }
+@media (min-width: 900px) {
+  .geo-map-app .stage { height: 640px; max-height: 82vh; }
+}
+@media (max-width: 899.98px) {
+  .geo-map-app .stage { height: auto; max-height: none; overflow: visible; }
+  .geo-map-app .map-pane { height: clamp(400px, 68svh, 640px); }
+}
