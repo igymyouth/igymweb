@@ -134,6 +134,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   if (isGetOrHead && !isStaticAsset && !previewToken) {
     const cfg = await fetchGeoHiveConfig(runtimeEnv);
+    const banner = cfg.featureFlags?.publicBannerText;
+    if (typeof banner === "string" && banner.trim()) {
+      (context.locals as unknown as Record<string, unknown>).publicBannerText = banner.trim().slice(0, 200);
+    }
     const target = cfg.redirects[cleanPath] ?? cfg.redirects[url.pathname];
     if (typeof target === "string" && target.startsWith("/")) {
       const dest = new URL(target, url.origin);

@@ -18,6 +18,11 @@ if (/^[A-Za-z]{2}$/.test(firstSegment) && canonicalPath.split("/").filter(Boolea
   canonicalPath = `/${firstSegment.toLowerCase()}`;
 }
 const canonicalUrl = is404Page ? "" : new URL(canonicalPath, Astro.url.origin).toString();
+// Site banner from GeoHive igymweb.feature_flags.publicBannerText, threaded
+// through middleware locals on SSR cache misses (see src/middleware.ts).
+const bannerRaw = (Astro.locals as unknown as { publicBannerText?: unknown }).publicBannerText;
+const bannerText =
+  typeof bannerRaw === "string" && bannerRaw.trim() ? bannerRaw.trim().slice(0, 200) : "";
 ---
 <!doctype html>
 <html lang="en">
@@ -58,6 +63,7 @@ const canonicalUrl = is404Page ? "" : new URL(canonicalPath, Astro.url.origin).t
   <body>
     <a href="#main" class="skip-link">Skip to content</a>
     <Nav />
+    {bannerText && <div class="site-banner" role="note">{bannerText}</div>}
     <main id="main">
       <slot />
     </main>
@@ -118,5 +124,15 @@ const canonicalUrl = is404Page ? "" : new URL(canonicalPath, Astro.url.origin).t
         requestAnimationFrame(() => requestAnimationFrame(() => items.forEach((el) => io.observe(el))));
       }
     </script>
+    <style>
+      .site-banner {
+        background: var(--rust);
+        color: var(--paper);
+        text-align: center;
+        font-size: 0.92rem;
+        font-weight: 600;
+        padding: 0.55rem 1rem;
+      }
+    </style>
   </body>
 </html>

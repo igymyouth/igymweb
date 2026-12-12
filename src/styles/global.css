@@ -309,4 +309,16 @@ section { position: relative; }
 
 /* Dividers between sections are plain hairlines */
 .sheet-rule { height: 1px; background: var(--line); border: 0; margin: 0; }
+
+/* Draft-preview notice (signed preview links only) */
+.preview-banner {
+  display: inline-block;
+  margin-top: 1rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px dashed var(--rust);
+  border-radius: var(--radius);
+  color: var(--rust-dark);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+}
 .dark + .sheet-rule, .sheet-rule:has(+ .dark) { display: none; }

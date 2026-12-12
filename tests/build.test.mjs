@@ -387,7 +387,7 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
     if (reqUrl.pathname === "/api/public/config") {
       res.end(
         JSON.stringify({
-          featureFlags: { eventsApiShimEnabled: true, applicationsInboxEnabled: true, publicBannerText: "" },
+          featureFlags: { eventsApiShimEnabled: true, applicationsInboxEnabled: true, publicBannerText: "Mock banner announcement" },
           redirects: { "/uk": "/gb", "/usa": "/us", "/korea": "/kr" },
         }),
       );
@@ -875,6 +875,7 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
     assert.match(homeHtml, /name="twitter:card"/);
     assert.match(homeHtml, /<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="primary-nav"/);
     assert.match(homeHtml, /href="\/privacy"/);
+    assert.match(homeHtml, /Mock banner announcement/);
     assert.doesNotMatch(homeHtml, /maplibre-gl\.css/);
     assert.doesNotMatch(homeHtml, /alt="IGYM gallery photo"/);
     // Mock fixture totals 2 members: the <10 counter branch must render the

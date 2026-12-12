@@ -46,17 +46,6 @@ const CANADA_SHOWCASE_FALLBACK_HTML = `<div class="custom-header">
   <iframe src="/ca/geological-sites-of-canada.html" title="Geological Sites of Canada — I-GYM Canadian Chapter" class="custom-frame" loading="lazy"></iframe>
 </div>`;
 
-const CANADA_FALLBACK: Chapter = {
-  id: "canada",
-  name: "Canada",
-  flag: "🇨🇦",
-  code: "ca",
-  lat: 56.1304,
-  lng: -106.3468,
-  members: [],
-  customHtml: CANADA_SHOWCASE_FALLBACK_HTML,
-};
-
 /** Convert a two-character regional indicator flag emoji to a lowercase ISO 3166-1 alpha-2 code. */
 export function flagToIsoCode(flag?: string): string | null {
   if (!flag) return null;
@@ -114,17 +103,6 @@ export function initials(name: string): string {
     .toUpperCase();
 }
 
-function normalizeFirestoreMember(entry: unknown): ChapterMember | null {
-  if (typeof entry === "string" && entry.trim()) {
-    return { name: entry.trim() };
-  }
-  if (entry && typeof entry === "object" && "name" in entry && typeof entry.name === "string") {
-    const bio = "bio" in entry && typeof entry.bio === "string" ? entry.bio : undefined;
-    return { name: entry.name, bio };
-  }
-  return null;
-}
-
 function fromGeoHiveChapter(c: GeoHiveChapter, runtimeEnv?: Record<string, unknown>): Chapter {
   const rawCode = String(c.code ?? "");
   const code =
@@ -162,33 +140,6 @@ function fromGeoHiveChapter(c: GeoHiveChapter, runtimeEnv?: Record<string, unkno
   };
 }
 
-function fromFirestoreChapter(id: string, data: Record<string, unknown>): Chapter {
-  const flag = typeof data.flag === "string" ? data.flag : "";
-  const explicitCode =
-    typeof data.code === "string" && /^[a-z]{2}$/i.test(data.code.trim())
-      ? data.code.trim().toLowerCase()
-      : null;
-  const code = explicitCode ?? flagToIsoCode(flag);
-  const rawMembers = Array.isArray(data.memberList) ? data.memberList : [];
-
-  return {
-    id,
-    name: typeof data.name === "string" ? data.name : id,
-    flag,
-    code,
-    lat: typeof data.lat === "number" ? data.lat : null,
-    lng: typeof data.lng === "number" ? data.lng : null,
-    members: rawMembers
-      .map(normalizeFirestoreMember)
-      .filter((m): m is ChapterMember => m !== null),
-    customHtml: code === "ca" ? CANADA_SHOWCASE_FALLBACK_HTML : undefined,
-  };
-}
-
-/**
- * Fetch all I-GYM chapters from GeoHive's edge-cached /api/public/chapters feed.
- * Falls back to Firestore Service Account during offline/local static builds if configured.
- */
 /** Map an already-fetched public bundle to chapters (no re-fetch, so SSR
  * pages that check bundle freshness for outage handling cannot diverge
  * into the Firestore/CANADA fallback between two fetches). */
@@ -202,36 +153,13 @@ export function chaptersFromBundle(
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
+/**
+ * GeoHive is the only chapter source (the legacy Firestore build fallback
+ * was retired 2026-12-12 with the SSR migration): a successful bundle —
+ * even legitimately empty — is authoritative, and an outage yields [] so
+ * SSR callers can answer 503/no-store instead of rendering phantom data.
+ */
 export async function getChapters(runtimeEnv?: Record<string, unknown>): Promise<Chapter[]> {
   const bundle = await fetchGeoHiveChaptersBundle(runtimeEnv);
-  let chapters: Chapter[] = [];
-
-  if (bundle) {
-    // A successful GeoHive answer (even legitimately empty) is authoritative:
-    // never fall through to the legacy Firestore replica.
-    chapters = chaptersFromBundle(bundle, runtimeEnv);
-  } else {
-    const saInput =
-      typeof process !== "undefined"
-        ? process.env?.FIREBASE_SERVICE_ACCOUNT?.trim() ||
-          process.env?.GOOGLE_APPLICATION_CREDENTIALS?.trim()
-        : undefined;
-    if (saInput) {
-      try {
-        const { fetchCollectionWithServiceAccount } = await import("./firestore-rest.js");
-        const rawDocs = await fetchCollectionWithServiceAccount(saInput, "Chapters");
-        chapters = rawDocs.map((doc) => fromFirestoreChapter(doc.id, doc.data));
-      } catch {
-        // Fall through to CANADA_FALLBACK
-      }
-    }
-  }
-
-  // Only synthesize Canada during a GeoHive outage (null bundle). A
-  // successful bundle that simply has no `ca` chapter must not gain a phantom.
-  if (!bundle && !chapters.some((c) => c.code === "ca")) {
-    chapters.push({ ...CANADA_FALLBACK });
-  }
-
-  return chapters.sort((a, b) => a.name.localeCompare(b.name));
+  return chaptersFromBundle(bundle, runtimeEnv);
 }
