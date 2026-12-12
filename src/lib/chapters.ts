@@ -46,6 +46,28 @@ const CANADA_SHOWCASE_FALLBACK_HTML = `<div class="custom-header">
   <iframe src="/ca/geological-sites-of-canada.html" title="Geological Sites of Canada — I-GYM Canadian Chapter" class="custom-frame" loading="lazy"></iframe>
 </div>`;
 
+const SRI_LANKA_SHOWCASE_FALLBACK_HTML = `<div class="custom-header">
+  <div>
+    <p class="eyebrow">Chapter showcase</p>
+    <h2>Geological Sites of Sri Lanka</h2>
+    <p class="custom-copy">An interactive atlas from the I-GYM Sri Lankan Chapter featuring 42 fossil sites, rock and mineral localities, landforms, and museums across all 9 provinces.</p>
+  </div>
+  <div class="custom-actions">
+    <a href="/lk/geological-sites-of-sri-lanka.html" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Open full-screen <span aria-hidden="true">&#8599;</span></a>
+    <a href="/lk/geological-sites-of-sri-lanka.csv" download="geological-sites-of-sri-lanka.csv" class="btn btn-ghost">Download CSV</a>
+    <a href="/lk/photo-credits.txt" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Photo credits <span aria-hidden="true">&#8599;</span></a>
+  </div>
+</div>
+<div class="card custom-shell">
+  <iframe src="/lk/geological-sites-of-sri-lanka.html" title="Geological Sites of Sri Lanka — I-GYM Sri Lankan Chapter" class="custom-frame" loading="lazy"></iframe>
+</div>`;
+
+/** Built-in chapter showcases, used when GeoHive has no custom_html for the chapter. */
+const SHOWCASE_FALLBACK_HTML: Record<string, string> = {
+  ca: CANADA_SHOWCASE_FALLBACK_HTML,
+  lk: SRI_LANKA_SHOWCASE_FALLBACK_HTML,
+};
+
 const CANADA_FALLBACK: Chapter = {
   id: "canada",
   name: "Canada",
@@ -137,7 +159,7 @@ function fromGeoHiveChapter(c: GeoHiveChapter, runtimeEnv?: Record<string, unkno
     chapterCode: code ?? undefined,
   });
   const customHtml =
-    sanitizedCustomHtml || (code === "ca" ? CANADA_SHOWCASE_FALLBACK_HTML : undefined);
+    sanitizedCustomHtml || (code ? SHOWCASE_FALLBACK_HTML[code] : undefined);
 
   const chapterName = String(c.name ?? "");
   const memberList = Array.isArray(c.memberList) ? c.memberList : [];
@@ -181,7 +203,7 @@ function fromFirestoreChapter(id: string, data: Record<string, unknown>): Chapte
     members: rawMembers
       .map(normalizeFirestoreMember)
       .filter((m): m is ChapterMember => m !== null),
-    customHtml: code === "ca" ? CANADA_SHOWCASE_FALLBACK_HTML : undefined,
+    customHtml: code ? SHOWCASE_FALLBACK_HTML[code] : undefined,
   };
 }
 
