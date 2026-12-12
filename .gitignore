@@ -8,3 +8,5 @@ firebase-debug.log
 .firebase/
 
 worker-configuration.d.ts
+
+.dev.vars
