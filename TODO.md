@@ -44,7 +44,7 @@
 
 - [x] **PR #22 (`newsletter-stories`) merge conflicts resolved (merge commit `b946515`):** merged `origin/master` (`c48326a`, 13 commits since fork point `8daada18`) into the PR branch. Only 2 files conflicted: `src/pages/about.astro` (union of master's GeoHive CMS overlay — `renderSafeMarkdown`/`cmsSections`/`hasCmsOverlay` — with PR's Traverse/FieldGallery/live chapter figures; kept PR's `id="mission"` + stone background; CSS keeps both `.cms-overlay*` and `.intro-actions`, dropping PR-removed `.coming-soon` rules) and `src/pages/youth-leaders.astro` (dropped master-removed `enrichChapterMembers` in favour of `c.members`; unioned imports keeping master's `isCspAllowedPhotoUrl` + PR's `countryPin`/`countryContext`/photo data). `src/layouts/Layout.astro` + `src/pages/index.astro` auto-merged cleanly. Verified: `cf-typegen`, `lint` (style + `astro check` 0 errors + `tsc`), `build`, `test` 10/10.
 - [x] **Hardening pass (committed `922008f`): CI/CSP/cache/SEO/a11y fixes.** `ci.yml` manual-dispatch deploy pinned to `master` (`workflow_dispatch` arm now also requires `github.ref == 'refs/heads/master'`, deploy step `id: deploy`, GeoHive callback reports `succeeded` only on `steps.deploy.outcome == 'success'`); CSP removes cdnjs from the main policy (middleware + `public/_headers` `/*`, still exactly equal) with a scoped `/ca/*` `_headers` block allowing cdnjs for the Canada atlas document, GeoHive added to `frame-src`, HSTS added everywhere; cold-cache outage responses are `private, no-store` (`fetchGeoHiveEvents` returns `null` on failure vs `[]` on legit-empty; `/events`, `/[country]`, `/events/outreach`); privacy page corrected (Cloudflare Workers hosting, GeoHive + cdnjs providers, softened analytics claim, App Check storage disclosure, Firestore retention-until-triaged/archived wording); App Check fails closed when the site key is unset; `/CA` → `/ca` 301 before cache lookup with `cleanPath` cache keys; canonical/OpenGraph/Twitter tags, `public/robots.txt`, SSR `/sitemap.xml`; a11y (map `role="img"`, reduced-motion Swiper gating, described get-involved field errors, `method="post"`); member-photo CSP host gate; known-extension static heuristic; 200-entry `memCache` cap; sanitizer `id` attr removed (mirror of geohive fix); dead code removed (`fetchGeoHiveMembersByChapter`, `enrichChapterMembers`, `MemberExtra`, `measurementId`) + `encodeURIComponent` on dynamic href slugs/codes; client bundle budgets in the worker-bundle test (countries.geojson asset < 1.8 MB, `dist/client` JS < 3 MB). Suite 10/10.
-- [ ] **Blocker for retiring static past-event pages:** live `GET https://geohive.i-gymyouth.org/api/public/chapters` returns `pastEvents: []` — `igym-2025`/`igym-2026` are not published in GeoHive with sections/facts, so `src/pages/events/past/igym-2025.astro` & `igym-2026.astro` and the hardcoded fallbacks in `past/index.astro` are retained. Delete them only once both slugs exist in prod with substantive sections/facts. (`/about` overlay now renders `cms_pages` `body_md`/`sections_json` when present, hardcoded copy otherwise.)
+- [x] **Static past-event pages retired (2026-12-12):** igym-2025/2026 seeded into GeoHive `past_events` (`pst_40e27c7ad62a4e75`, `pst_cefc0df2c737464d`), past-event renderer extended for block types, static pages + index fallbacks deleted. (Original blocker note:) live `GET https://geohive.i-gymyouth.org/api/public/chapters` returns `pastEvents: []` — `igym-2025`/`igym-2026` are not published in GeoHive with sections/facts, so `src/pages/events/past/igym-2025.astro` & `igym-2026.astro` and the hardcoded fallbacks in `past/index.astro` are retained. Delete them only once both slugs exist in prod with substantive sections/facts. (`/about` overlay now renders `cms_pages` `body_md`/`sections_json` when present, hardcoded copy otherwise.)
 - [x] **Audit Critical C-1 fixed (committed `6bd4ca8`):** GeoHive `custom_html` is sanitized at the igymweb render sink with a dependency-free allowlist sanitizer ([html-sanitize.ts](src/lib/html-sanitize.ts), mirrored from `geohive/src/lib/html-sanitize.ts` — keep in sync) applied in [chapters.ts](src/lib/chapters.ts) `fromGeoHiveChapter()` before `set:html` on `/[country]`. Defense in depth alongside GeoHive write-time/feed sanitization, so pre-fix DB rows cannot reach the page raw; the Canada fallback/showcase markup is preserved. The Workerd suite now seeds a hostile chapter (`hx`: script, `onerror`, `javascript:` href, off-origin iframe, svg `onload`) and asserts payloads are stripped while benign links/iframe/text survive. A **case-by-case JS allowlist** (chapter-scoped entries in [html-sanitize.ts](src/lib/html-sanitize.ts), seeded with `ca` → D3 7.9.0 cdnjs exact URL) is honored at this render sink: the Workerd suite asserts the D3 script renders on `/ca` and is stripped on `/hx`. Suite now 10/10 after the coverage expansion below.
 - [x] **Audit Highs H-2/H-3 fixed (committed `4b0b68d`): attested-patch deploy workflow retired.** `.github/workflows/geohive-deploy.yml` (which applied GeoHive-supplied patches with `contents: write` and held a publish lock) had zero runs ever — `ci.yml` already deploys on every push to `master`. Deleted it; [ci.yml](.github/workflows/ci.yml) now also triggers on `workflow_dispatch` (GeoHive sends `job_id`/author inputs when an operator clicks Dispatch Build; only `ci.yml` on `master` is dispatchable from GeoHive) and reports completion back to GeoHive's `/api/deploy/callback` (secret-gated, `jq`-built JSON) so job tracking/coalescing still work. Permissions stay `contents: read`. No patch path remains.
 - [x] **Audit Highs H-4/H-6 fixed (committed `80abe45`): URL resolver hardening + cache-busting closed.** [geohive.ts](src/lib/geohive.ts) `resolveGeoHiveUrl()` now rejects backslash/control relative forms (`/\evil.example`, `/<TAB>/evil.example`), pins `/api/…` to the GeoHive origin, and returns only path+query+fragment for same-origin relatives; member profile links ([members/[slug].astro](src/pages/members/%5Bslug%5D.astro)) go through the same resolver (M-1 defense in depth). [middleware.ts](src/middleware.ts) cache keys are pathname-only (no SSR page reads query params; signed previews must be verified explicitly before any bypass), the edge cache is consulted before the GeoHive config fetch, and 301s carry security headers + origin-checked targets.
@@ -71,33 +71,33 @@
   - *Touches:* `igymweb/src/middleware.ts`, `igymweb/tests/build.test.mjs`
   - Move `caches.default.match(cacheKey)` **before** `fetchGeoHiveConfig(runtimeEnv)` so edge-cached `HIT`s never block on a cold-isolate round-trip to `https://geohive.i-gymyouth.org/api/public/config`.
   - Evaluate `igymweb.redirects` on cache-miss (and rely on cache purge when adding a new redirect over an existing `200` path).
-- [ ] **Optional Cloudflare Service Binding (`GEOHIVE`):**
+- [x] **Cloudflare Service Binding (`GEOHIVE`) — done 2026-12-12:**
   - *Touches:* `igymweb/wrangler.jsonc`, `igymweb/src/lib/geohive.ts`, `igymweb/src/lib/cf-env.ts`
   - Bind the `geohive` Worker in `wrangler.jsonc` (and `src/lib/geohive.ts`) so production SSR Worker-to-Worker calls bypass external DNS/TLS overhead, keeping `GEOHIVE_API_BASE` HTTP fallback for local dev, `wrangler dev`, and `tests/build.test.mjs`.
-- [ ] **Signed SSR Draft Preview Mode (Rate-Limit Safe):**
+- [x] **Signed SSR Draft Preview Mode (Rate-Limit Safe) — done 2026-12-12:**
   - *Touches:* `igymweb/src/middleware.ts`, `igymweb/src/lib/geohive.ts`, `igymweb/tests/build.test.mjs`
   - Add HMAC verification (`PREVIEW_SIGNING_SECRET` shared with GeoHive) for `?preview=<token>` in `src/middleware.ts` / `src/lib/geohive.ts`.
   - Strip/ignore unsigned or expired `?preview=` tokens so unauthenticated traffic or bots cannot bypass `caches.default` or exhaust the shared `100k req/day` Worker quota.
   - On valid signed preview requests, bypass `caches.default`, return `Cache-Control: private, no-store`, and forward the signed preview context to GeoHive's draft feed (`?draft=1`).
-- [ ] **Coordinated Cache Purge (Replacing Unnecessary CI Rebuilds):**
+- [x] **Coordinated Cache Purge (Replacing Unnecessary CI Rebuilds) — done 2026-12-12 (debounced Zone purge from GeoHive mutations; `CF_PURGE_API_TOKEN` provisioning is the remaining operator step, purge no-ops until set):**
   - *Touches:* `geohive/src/pages/api/cms/*`, `geohive/src/components/ChaptersPanel.tsx`, `geohive/wrangler.jsonc`
   - Add a debounced/explicit Cloudflare Zone Cache Purge call from GeoHive ("Publish Changes" button or 10–15s batched URL purge, staying well under Free plan's `5 req/min`, `100 URLs/call` cap) so CMS edits clear `i-gymyouth.org` edge caches immediately without a rebuild/redeploy.
 
 ---
 
 ## Phase 2 — Eliminate Split-Brain Prerendering on GeoHive-Backed Pages
-- [ ] **Precompute Country Outlines at Build Time (`src/scripts/country-outlines.ts`):**
+- [x] **Country outlines without bundling GeoJSON — done 2026-12-12 via runtime ASSETS loading** (supersedes the generated-JSON plan; Worker bundle stays GeoJSON-free):
   - *Touches:* `igymweb/src/scripts/country-outlines.ts`, `igymweb/package.json`, `igymweb/src/data/country-outlines.generated.json`
   - Generate a lightweight static SVG path lookup module (e.g., `src/data/country-outlines.generated.json`) during build/prebuild from `countries.geojson`, `countries-detail.geojson`, and `outline-art.js` so `1.68 MB` of raw GeoJSON stays out of the Cloudflare Worker bundle when `/youth-leaders` becomes SSR.
-- [ ] **Convert `/youth-leaders` (`src/pages/youth-leaders.astro`) to `prerender = false`:**
+- [x] **Convert `/youth-leaders` (`src/pages/youth-leaders.astro`) to `prerender = false` — done 2026-12-12:**
   - *Touches:* `igymweb/src/pages/youth-leaders.astro`, `igymweb/src/lib/chapters.ts`
   - Pass `runtimeEnv` into `getChapters(runtimeEnv)` so chapter counts, tiles, flags, and `<dialog>` member rosters stay live with GeoHive D1 (`s-maxage=300`).
   - Read precomputed SVG outlines instead of importing raw GeoJSON at runtime.
-- [ ] **Convert `/` (`src/pages/index.astro`) to `prerender = false`:**
+- [x] **Convert `/` (`src/pages/index.astro`) to `prerender = false` — done 2026-12-12:**
   - *Touches:* `igymweb/src/pages/index.astro`, `igymweb/src/lib/chapters.ts`, `igymweb/src/lib/geohive.ts`
   - Pass `runtimeEnv` into `getChapters(runtimeEnv)` so the `Members` (`100+`), `Chapters` counter, and 3D globe markers reflect live GeoHive changes (`s-maxage=300`).
   - Wire optional GeoHive overrides for hero/announcement banner (`igymweb.feature_flags.publicBannerText`), reflections, or home CMS copy (`cms_pages("home")`).
-- [ ] **Convert `/about` (`src/pages/about.astro`) to `prerender = false`:**
+- [x] **Convert `/about` (`src/pages/about.astro`) to `prerender = false` — done 2026-12-12 (CMS overlay + signed-preview support):**
   - *Touches:* `igymweb/src/pages/about.astro`, `igymweb/src/lib/geohive.ts`
   - Pass `runtimeEnv` into `fetchGeoHivePage("about", runtimeEnv)` (`s-maxage=300`).
   - Render GeoHive `cms_pages("about")` `body_md` / `sections_json` (Mission, Newsletter & Stories, Values, B2 media URLs) with current hardcoded copy as fallback.
@@ -105,23 +105,23 @@
 ---
 
 ## Phase 3 — Make Remaining Hardcoded Pages & Data GeoHive-Native
-- [ ] **Migrate `I-GYM'25` & `I-GYM'26` into GeoHive `past_events`:**
+- [x] **Migrate `I-GYM'25` & `I-GYM'26` into GeoHive `past_events` — done 2026-12-12 (seeded from static pages; renderer supports p/list/note/questions/topics blocks):**
   - *Touches:* `igymweb/src/pages/events/past/[slug].astro`, `igymweb/src/pages/events/past/index.astro`, `igymweb/src/pages/events/past/igym-2025.astro`, `igymweb/src/pages/events/past/igym-2026.astro`
   - Seed full structured records (`facts_json`, `sections_json` for day-by-day blocks and learning tracks, `aims_json`, `vision`) for `igym-2025` and `igym-2026` in GeoHive D1.
   - Extend `src/pages/events/past/[slug].astro` to render all `sections_json` block types cleanly (`p`, `list`, `note`, `questions`, `topics`).
   - Remove hardcoded `igym-2025`/`igym-2026` fallback entries in `src/pages/events/past/index.astro` and retire static `src/pages/events/past/igym-2025.astro` & `igym-2026.astro`.
-- [ ] **Retire `src/data/outreach-local.ts` & Bundled Event Photos:**
+- [x] **Retire `src/data/outreach-local.ts` — done 2026-12-12 (both stories seeded into GeoHive `outreach_items`; local data + merge removed):**
   - *Touches:* `igymweb/src/data/outreach-local.ts`, `igymweb/src/pages/events/outreach.astro`, `igymweb/src/media/events/*`
   - Upload `src/media/events/outreach-1/*` and `src/media/events/outreach-2/*` to GeoHive Backblaze B2 (`/api/media/public/...`).
   - Verify both stories (`apurva-patil-jalgaon` and Chitradurga) are published identically in GeoHive `outreach_items`, then remove `src/data/outreach-local.ts` and `src/media/events/*` from `igymweb`.
-- [ ] **Migrate `/i-gym-committee` (`src/pages/i-gym-committee.astro`) to GeoHive:**
+- [x] **Migrate `/i-gym-committee` (`src/pages/i-gym-committee.astro`) to GeoHive — done 2026-12-12 (cms_pages seed + SSR render with hardcoded fallback):**
   - *Touches:* `igymweb/src/pages/i-gym-committee.astro`, `igymweb/src/lib/geohive.ts`
   - Store Coordinator & Mentors profiles + B2 portraits in GeoHive (`cms_pages("i-gym-committee")` or a committee feed) and flip `i-gym-committee.astro` to `prerender = false` (`s-maxage=300`).
-- [ ] **Surface GeoHive Feature Flags & Site Meta in `Layout.astro` / `Nav.astro` / `Footer.astro`:**
+- [x] **Surface GeoHive Feature Flags in `Layout.astro` — done 2026-12-12** (publicBannerText banner via middleware locals; footer/social site-meta evaluation deferred):
   - *Touches:* `igymweb/src/layouts/Layout.astro`, `igymweb/src/components/Nav.astro`, `igymweb/src/components/Footer.astro`
   - Render `igymweb.feature_flags.publicBannerText` (already typed in `src/lib/geohive.ts`) on SSR pages when set in GeoHive Configs.
   - Evaluate moving editable footer/social links or partner text into `igymweb.site_meta` config if non-code updates are desired.
-- [ ] **Optional Dynamic CMS Pages Route (`/p/[slug]` or controlled slug list):**
+- [x] **Dynamic CMS Pages Route (`/p/[slug]`) — done 2026-12-12 (ships with signed previews):**
   - *Touches:* `igymweb/src/pages/p/[slug].astro`, `igymweb/src/lib/geohive.ts`
   - Allow new `cms_pages` created in GeoHive's Normal Pages CMS panel to render on `i-gymyouth.org` without adding new `.astro` files (strictly guarding against collisions with `/[country]`, `/events`, `/about`, etc.).
 - [ ] **Chapter Geo Maps Integration (Future, Paired with GeoHive Geo Maps Panel):**
@@ -131,15 +131,15 @@
 ---
 
 ## Phase 4 — Retire Legacy Firestore & Static-Build Coupling
-- [ ] **Remove Build-Time Firestore Fallback (`src/lib/chapters.ts` & CI):**
+- [x] **Remove Build-Time Firestore Fallback (`src/lib/chapters.ts` & CI) — done 2026-12-12** (GeoHive sole source; `firestore-rest.js` retained for tests only):
   - *Touches:* `igymweb/src/lib/chapters.ts`, `igymweb/src/lib/firestore-rest.js`, `igymweb/.github/workflows/ci.yml`
   - Remove `src/lib/firestore-rest.js` fallback and `FIREBASE_SERVICE_ACCOUNT` / `GOOGLE_APPLICATION_CREDENTIALS` reads from `getChapters()`, keeping `CANADA_FALLBACK` only if desired for catastrophic offline resilience.
   - Remove `FIREBASE_SERVICE_ACCOUNT_IGYMWEB` secret usage from `.github/workflows/ci.yml` (the retired `geohive-deploy.yml` was deleted 2026-12-11).
-- [ ] **Decide Fate of `/get-involved` (`Applications` Drop-Box):**
+- [x] **Decide Fate of `/get-involved` — DECIDED 2026-12-12: Option A (keep isolated Firestore drop-box)**; GeoHive-native move revisited only if triage tooling migrates off Firestore. Decision record:
   - *Touches:* `igymweb/src/pages/get-involved.astro`, `igymweb/src/lib/firebase.js`, `igymweb/firestore.rules`, `igymweb/src/pages/privacy.astro`
   - **Option A (Keep Current Isolation):** Keep `/get-involved` writing to `igymweb` Firestore `Applications` (with App Check `ReCaptchaEnterpriseProvider`) and only wire page copy to GeoHive `cms_pages("get-involved")` via SSR.
   - **Option B (100% GeoHive-Native):** Move `/get-involved` submissions to a Turnstile-protected GeoHive API (`POST /api/public/applications` -> D1 + email notifications), then remove `firebase` client dependency, `src/lib/firebase.js`, `firestore.rules`, `firebase.json`, and `.firebaserc` from `igymweb`, and update `/privacy` on both sites.
-- [ ] **Keep Intentionally Static (`prerender = true`) Where Appropriate:**
+- [x] **Keep Intentionally Static (`prerender = true`) Where Appropriate — decided 2026-12-12:** 404 + privacy + get-involved remain prerendered (versioned in git); all GeoHive-backed pages are SSR.
   - *Touches:* `igymweb/src/pages/404.astro`, `igymweb/src/pages/privacy.astro`
   - Keep `src/pages/404.astro` (`dist/client/404.html`) prerendered as the static asset fallback.
   - Decide whether `src/pages/privacy.astro` stays prerendered (versioned in Git) or loads `cms_pages("privacy")` via SSR (alongside `geohive/src/pages/privacy.astro`).
@@ -147,11 +147,11 @@
 ---
 
 ## Phase 5 — Tests, CI & Docs Cleanup
-- [ ] **Update `tests/build.test.mjs` for Full SSR Coverage:**
+- [x] **Update `tests/build.test.mjs` for Full SSR Coverage — done 2026-12-12** (home/about/youth-leaders/committee/past/preview SSR assertions in Workerd suite; expectedPrerendered updated):
   - *Touches:* `igymweb/tests/build.test.mjs`
   - Update `expectedPrerendered` once `/`, `/about`, `/youth-leaders`, `/i-gym-committee`, and `/events/past/igym-2025`+`2026` move off `dist/client/` static HTML.
   - Expand the `unstable_startWorker` + mock GeoHive server integration test to verify `/`, `/youth-leaders`, `/about`, `/i-gym-committee`, `/events/past/igym-2025`, `/events/past/igym-2026`, `caches.default` `HIT`/`MISS` order, and signed vs. unsigned `?preview=` enforcement.
-- [ ] **Update CI & Documentation:**
+- [x] **Update CI & Documentation — done 2026-12-12** (CI fail-loud step + timeout/concurrency; this sync):
   - *Touches:* `igymweb/README.md`, `geohive/TODO.md`, `PROJECT_CONTEXT.md`, `EXPANSION_CONTEXT.md`
   - Sync `igymweb/README.md`, `geohive/TODO.md`, `PROJECT_CONTEXT.md`, and `EXPANSION_CONTEXT.md` as each phase lands.
   - Keep manual GeoHive dispatch (`ci.yml` `workflow_dispatch` on `master`) scoped strictly to rebuilds (not CMS content updates, which are live via SSR).
