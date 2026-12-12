@@ -79,15 +79,26 @@ export const onRequest = defineMiddleware(async (context, next) => {
   if (isGetOrHead) {
     const rawPreview = url.searchParams.get("preview")?.trim() || "";
     if (rawPreview) {
+      // Path-scoped: a token only ever takes effect on its own slug's
+      // preview surface (/p/<slug>, or /about for the about page), never as
+      // a generic cache-bypass on arbitrary paths.
       const pMatch = /^\/p\/([^/]+)$/.exec(cleanPath);
-      const claims = await verifyPreviewToken(
-        runtimeEnv,
-        rawPreview,
-        pMatch ? decodeURIComponent(pMatch[1]) : undefined,
-      );
-      if (claims) {
-        previewToken = rawPreview;
-        (context.locals as unknown as Record<string, unknown>).previewToken = rawPreview;
+      let scopedSlug: string | null = null;
+      if (pMatch) {
+        try {
+          scopedSlug = decodeURIComponent(pMatch[1]);
+        } catch {
+          scopedSlug = null;
+        }
+      } else if (cleanPath === "/about") {
+        scopedSlug = "about";
+      }
+      if (scopedSlug) {
+        const claims = await verifyPreviewToken(runtimeEnv, rawPreview, scopedSlug);
+        if (claims) {
+          previewToken = rawPreview;
+          (context.locals as unknown as Record<string, unknown>).previewToken = rawPreview;
+        }
       }
     }
   }

@@ -38,9 +38,15 @@ if (page?.sections_json) {
   try {
     const parsed: unknown = JSON.parse(page.sections_json);
     if (Array.isArray(parsed)) {
-      sections = parsed.filter(
-        (s): s is CmsSection => !!s && typeof s === "object",
-      );
+      const str = (v: unknown) => (typeof v === "string" ? v : "");
+      sections = parsed
+        .filter((s): s is Record<string, unknown> => !!s && typeof s === "object")
+        .map((s) => ({
+          eyebrow: str(s.eyebrow),
+          heading: str(s.heading),
+          body: str(s.body),
+          imageUrl: str(s.imageUrl),
+        }));
     }
   } catch {
     sections = [];
@@ -64,7 +70,7 @@ const bodyHtml = page?.body_md ? renderSafeMarkdown(page.body_md) : "";
         {page.summary && <p class="lede">{page.summary}</p>}
         {previewToken && (
           <p class="preview-banner" role="note">
-            Draft preview — you are viewing unpublished content via a signed preview link.
+            Preview mode — signed preview link (content may be published or draft).
           </p>
         )}
       </div>
