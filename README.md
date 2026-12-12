@@ -26,8 +26,7 @@ Website for the **International Geoscience Youth Movement (I-GYM)**, built with 
 │   │   ├── geological-sites-of-canada.html
 │   │   ├── geological-sites-of-canada.csv
 │   │   ├── photo-credits.txt
-│   │   ├── README.txt
-│   │   └── photos/
+│   │   └── README.txt
 │   ├── topo-lines.svg                     # Contour-line background for page intro headers
 │   └── favicon.svg
 ├── src/
@@ -48,9 +47,9 @@ Website for the **International Geoscience Youth Movement (I-GYM)**, built with 
 │   │   ├── chapters.ts                    # GeoHive /api/public/chapters loader (with optional Firestore REST fallback)
 │   │   ├── firestore-rest.js              # Service Account OAuth2/REST helper & unit-tested decoder
 │   │   ├── firebase.js                    # Firebase app, Firestore client & fail-closed App Check initialization (site key required for submissions)
-│   │   └── geohive.ts                     # GeoHive public API client, media URL resolver & safe Markdown renderer
-  │   │   └── html-sanitize.ts               # Allowlist sanitizer for GeoHive chapter custom_html (mirrored in geohive/src/lib/html-sanitize.ts — keep in sync)
-│   ├── media/                             # Local logos, workshop/outreach photos, and committee portraits
+│   │   ├── geohive.ts                     # GeoHive public API client, media URL resolver & safe Markdown renderer
+│   │   └── html-sanitize.ts               # Allowlist sanitizer for GeoHive chapter custom_html (mirrored in geohive/src/lib/html-sanitize.ts — keep in sync)
+│   ├── media/                             # Text-only since the 2026-12-11 B2 migration (projections.json + folder READMEs); raster media lives in GeoHive B2 via src/data/*-media manifests
 │   ├── middleware.ts                      # Security headers, CSP, GeoHive dynamic 301 redirects & caches.default SSR cache
 │   ├── pages/
 │   │   ├── index.astro                    # Prerendered landing page (hero topo canvas, 3D globe, milestones, reflections)
@@ -99,7 +98,7 @@ Website for the **International Geoscience Youth Movement (I-GYM)**, built with 
 
 - **Prerendered Static `ASSETS` (`0` Worker invocations):**
   - `/` — Interactive topographic hero canvas, lazy-loaded 3D MapLibre globe, live chapter/member milestone counters from `getChapters()`, photo carousel, participant reflections, and `GeoHive ↗` CTA.
-  - `/about` — Mission, Earth Systems Approach values, and newsletter/stories teaser (overlays `cms_pages` `about` from GeoHive if published).
+  - `/about` — Mission, Earth Systems Approach values, and newsletter/stories teaser (overlays `cms_pages` `about` from GeoHive if published — fetched at build time because the page is prerendered, so CMS edits need a rebuild until the SSR migration in TODO Phases 1–3 lands).
   - `/i-gym-committee` — Coordinator and mentor profiles (`/mentors` permanently redirects here).
   - `/youth-leaders` — Directory of active chapters rendered as grid-paper tiles with build-time SVG country outlines and modal rosters linking to `/members/<slug>` and `/<iso2>`.
   - `/events/past/igym-2025` & `/events/past/igym-2026` — Flagship workshop write-up pages.
@@ -118,7 +117,7 @@ Website for the **International Geoscience Youth Movement (I-GYM)**, built with 
   - `Chapters`: client reads/writes denied (`false`); member/chapter updates are managed in GeoHive D1.
   - `Applications`: strict write-only drop-box (`allow read, update, delete: if false`) with strict field allowlist, email/phone regex validation, `interest` allowlist, and `timestamp == request.time`. Deploy rule changes via `firebase deploy --only firestore:rules`.
 - **Firebase App Check & API Key Restrictions (`src/lib/firebase.js`):** Lazy-loads `ReCaptchaEnterpriseProvider` on `/get-involved` submit and **fails closed** (generic error, nothing written) when `PUBLIC_FIREBASE_APP_CHECK_SITE_KEY` is unset; browser key is referrer-restricted in GCP Console to `i-gymyouth.org`.
-- **Security Headers & Caching (`public/_headers`, `src/middleware.ts`):** Enforces `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, `Permissions-Policy`, `Strict-Transport-Security`, and strict `Content-Security-Policy` (including `https://geohive.i-gymyouth.org` for live media/API access and `frame-src`) across both static `ASSETS` and SSR HTML responses; cdnjs (D3) is allowed only under the more-specific `/ca/*` block in `_headers` for the Canada atlas document. Uppercase country paths (`/CA`) 301 to lowercase before any cache lookup.
+- **Security Headers & Caching (`public/_headers`, `src/middleware.ts`):** Enforces `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, `Permissions-Policy`, `Strict-Transport-Security`, and strict `Content-Security-Policy` (including `https://geohive.i-gymyouth.org` for live media/API access and `frame-src`) across both static `ASSETS` and SSR HTML responses; cdnjs (D3) is allowed only under the more-specific `/ca/*` block in `_headers` for the Canada atlas document and the path-scoped SSR `/ca` CSP variant in `src/middleware.ts`. Uppercase country paths (`/CA`) 301 to lowercase before any cache lookup.
 
 ## Local Development, Checks & Deployment
 
@@ -137,7 +136,7 @@ npm run preview     # Runs local Wrangler dev server
 ```
 
 - **Automatic CI/CD (`.github/workflows/ci.yml`):**
-  - Runs `npm run lint:style` (zero-dependency style/hygiene lint) before `cf-typegen`, `check`, `typecheck`, `build`, and `test`, with `contents: read` permissions.
+  - Runs `npm run lint:style` (zero-dependency style/hygiene lint) before `cf-typegen`, `check`, `typecheck`, `build`, and `test`, with `contents: read` + `pull-requests: write` (preview comments) permissions. Deploy-capable events (push to `master` / `workflow_dispatch`) fail loudly if `CLOUDFLARE_API_TOKEN`, the `PUBLIC_FIREBASE_APP_CHECK_SITE_KEY` variable, or (on GeoHive dispatch) `GEOHIVE_DEPLOY_TOKEN` is missing; PR events warn only.
   - Same-repo pull requests run verification + upload an isolated Worker preview (`wrangler versions upload --preview-alias pr-<N>`) and comment the preview URL on the PR.
   - Pushes to `master` verify, build, test, and deploy to Cloudflare Workers (`igymweb` → `https://i-gymyouth.org`).
   - GeoHive's dashboard **Dispatch Build** button dispatches this same workflow manually (`workflow_dispatch` on `master` with the deploy `job_id`); GeoHive allowlists dispatch to `ci.yml`@default-branch only and the workflow reports completion back to GeoHive's `/api/deploy/callback`. (The former attested-patch `geohive-deploy.yml` was retired 2026-12-11: it had never run, and patch-based deploys are no longer supported — deploy code changes via git push.)
