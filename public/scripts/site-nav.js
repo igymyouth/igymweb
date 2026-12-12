@@ -1,4 +1,5 @@
 // Extracted from src/components/Nav.astro for CSP (no inline scripts).
+(() => {
 const navHeader = document.querySelector(".site-nav");
 const navToggle = navHeader?.querySelector(".nav-toggle");
 const items = document.querySelectorAll(".site-nav .has-sub");
@@ -52,3 +53,5 @@ document.addEventListener("click", (e) => {
   if (!target.closest(".has-sub")) closeAll();
   if (!target.closest(".site-nav")) setMenuOpen(false);
 });
+
+})();

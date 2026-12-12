@@ -1,4 +1,5 @@
 // Extracted from src/components/FieldGallery.astro for CSP (no inline scripts).
+(() => {
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 document.querySelectorAll("[data-field-gallery]").forEach((root) => {
   const slides = [...root.querySelectorAll("[data-fg-slide]")];
@@ -122,3 +123,5 @@ document.querySelectorAll("[data-field-gallery]").forEach((root) => {
   root.classList.add("is-held");
   setPlaying(playing);
 });
+
+})();

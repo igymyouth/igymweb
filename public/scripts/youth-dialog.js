@@ -1,4 +1,5 @@
 // Extracted from src/pages/youth-leaders.astro for CSP (no inline scripts).
+(() => {
 const dialogs = document.querySelectorAll(".chapter-dialog");
 const openChapter = (id) => {
   const dialog = document.getElementById(id);
@@ -24,3 +25,5 @@ if (location.hash) {
   } catch {
   }
 }
+
+})();

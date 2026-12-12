@@ -1,4 +1,5 @@
 // Extracted from src/components/Traverse.astro for CSP (no inline scripts).
+(() => {
 const surf = (x) => 62 + 9 * Math.sin(x / 110) + 6 * Math.sin(x / 37);
 const LINE_Y = 140;
 const SEC_H = 250;
@@ -93,3 +94,5 @@ document.querySelectorAll("[data-traverse]").forEach((root) => {
     if (e.key === "ArrowLeft") show(cur - 1);
   });
 });
+
+})();

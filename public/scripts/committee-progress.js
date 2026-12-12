@@ -1,4 +1,5 @@
 // Extracted from src/pages/i-gym-committee.astro for CSP (no inline scripts).
+(() => {
 const profiles = [...document.querySelectorAll(".profile")];
 let ticking = false;
 const update = () => {
@@ -22,3 +23,5 @@ const onScroll = () => {
 update();
 window.addEventListener("scroll", onScroll, { passive: true });
 window.addEventListener("resize", onScroll);
+
+})();

@@ -1,4 +1,5 @@
 // Extracted from src/layouts/Layout.astro for CSP (no inline scripts).
+(() => {
 const root = document.documentElement;
 if (root.classList.contains("motion-pending")) {
   const SKIP = "canvas, iframe, .swiper, .map-frame, .chapter-map, [data-no-reveal]";
@@ -41,3 +42,5 @@ if (root.classList.contains("motion-pending")) {
   root.classList.remove("motion-pending");
   requestAnimationFrame(() => requestAnimationFrame(() => items.forEach((el) => io.observe(el))));
 }
+
+})();
