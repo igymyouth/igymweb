@@ -1,6 +1,7 @@
 ---
 export const prerender = false;
 import Layout from "../layouts/Layout.astro";
+import FaultLine from "../components/FaultLine.astro";
 import GeoMap from "../components/GeoMap.astro";
 import { fetchGeoHiveGlobalGeoMap, getGeoHiveBaseUrl, globalGeoMapSites } from "../lib/geohive";
 import { getRuntimeEnv } from "../lib/cf-env";
@@ -28,7 +29,7 @@ const sites = globalGeoMapSites(globalGeoMap);
   title="Global Geo Map"
   description="Published chapter geo maps from across the I-GYM network — fossil sites, landforms, rock and mineral localities, and museums plotted by chapter, region, and kind."
 >
-  <section class="intro" style="padding-bottom: 3rem">
+  <section class="intro">
     <div class="container">
       <p class="eyebrow">Global Geo Map</p>
       <h1>Field sites around the world</h1>
@@ -38,6 +39,8 @@ const sites = globalGeoMapSites(globalGeoMap);
       </p>
     </div>
   </section>
+
+  <FaultLine from="var(--stone)" to="var(--paper)" />
 
   {/* The map sits BELOW the .intro header section so the shared sheet-frame
       border (#main > .intro::after) wraps only the header text above. */}
@@ -68,7 +71,9 @@ const sites = globalGeoMapSites(globalGeoMap);
 </Layout>
 
 <style>
+  /* Standard page-header pattern (same as youth-leaders/about/privacy):
+     the .intro padding keeps the sheet-frame clear of the lede text. */
+  .intro { padding-block: clamp(3rem, 7vw, 5rem); }
+  .intro .lede { font-size: var(--step-1); max-width: 58ch; }
   .geo-map-page { padding-bottom: 3rem; }
-  /* Keep the lede clear of the intro sheet-frame's bottom border. */
-  .lede { margin-bottom: 1.75rem; }
 </style>
