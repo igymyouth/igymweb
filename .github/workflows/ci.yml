@@ -102,7 +102,8 @@ jobs:
           echo "- Preview URL: $PREVIEW_URL" >> "$GITHUB_STEP_SUMMARY"
           echo "- Version ID: $VERSION_ID" >> "$GITHUB_STEP_SUMMARY"
           # Update the existing bot preview comment instead of duplicating per push.
-          PREVIEW_BODY="Cloudflare Workers preview for commit \`${{ github.event.pull_request.head.sha }}\` (version \`${VERSION_ID}\`): $PREVIEW_URL"
+          PREVIEW_BODY="Cloudflare Workers preview for commit \`${{ github.event.pull_request.head.sha }}\` (version \`${VERSION_ID}\`): $PREVIEW_URL
+_This URL resolves only while the igymweb worker's workers.dev preview subdomain is enabled (Cloudflare dashboard → igymweb → Settings → Domains & Routes)._"
           EXISTING_ID=$(gh api "repos/${{ github.repository }}/issues/${PR_NUMBER}/comments?per_page=100" \
             --jq '[.[] | select(.user.login == "github-actions[bot]") | select(.body | contains("Cloudflare Workers preview for commit"))] | last | .id // empty')
           if [ -n "$EXISTING_ID" ]; then
