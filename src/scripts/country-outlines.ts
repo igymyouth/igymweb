@@ -22,28 +22,38 @@ let uniqueFeatures: Feature[] = [];
 let loadPromise: Promise<void> | null = null;
 
 async function fetchAssetJson(urlPath: string, runtimeEnv?: Record<string, unknown>): Promise<{ features?: Feature[] }> {
-  const init: RequestInit = { signal: AbortSignal.timeout(5000) };
+  // Fresh timeout signal per attempt: reusing one signal would leave the
+  // HTTPS fallback born-aborted if the ASSETS attempt consumed it.
+  const makeInit = (): RequestInit => ({ signal: AbortSignal.timeout(5000) });
   const assets = runtimeEnv?.ASSETS as
     | { fetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response> }
     | undefined;
   if (assets && typeof assets.fetch === "function") {
     try {
-      const res = await assets.fetch(new Request(new URL(urlPath, "https://i-gymyouth.org"), init));
+      const res = await assets.fetch(new Request(new URL(urlPath, "https://i-gymyouth.org"), makeInit()));
       if (res.ok) return (await res.json()) as { features?: Feature[] };
     } catch {
       // Fall through to plain HTTPS fetch below.
     }
   }
-  const res = await fetch(new URL(urlPath, "https://i-gymyouth.org"), init);
+  const res = await fetch(new URL(urlPath, "https://i-gymyouth.org"), makeInit());
+  if (!res.ok) throw new Error(`GeoJSON asset ${urlPath} failed: HTTP ${res.status}`);
   return (await res.json()) as { features?: Feature[] };
 }
 
 export async function loadCountryOutlines(runtimeEnv?: Record<string, unknown>): Promise<void> {
   if (!loadPromise) {
     loadPromise = (async () => {
+      let failed = false;
       const [detail, countries] = await Promise.all([
-        fetchAssetJson(detailUrl, runtimeEnv).catch(() => ({ features: [] })),
-        fetchAssetJson(countriesUrl, runtimeEnv).catch(() => ({ features: [] })),
+        fetchAssetJson(detailUrl, runtimeEnv).catch(() => {
+          failed = true;
+          return { features: [] };
+        }),
+        fetchAssetJson(countriesUrl, runtimeEnv).catch(() => {
+          failed = true;
+          return { features: [] };
+        }),
       ]);
       const features: Feature[] = [...(detail.features ?? []), ...(countries.features ?? [])];
       const next = new Map<string, Feature>();
@@ -54,6 +64,9 @@ export async function loadCountryOutlines(runtimeEnv?: Record<string, unknown>):
       }
       lookup = next;
       uniqueFeatures = [...lookup.values()].filter((f, i, all) => all.indexOf(f) === i);
+      // Never poison the isolate with a transient empty/partial load: the
+      // next request retries (current request keeps whatever loaded).
+      if (failed || lookup.size === 0) loadPromise = null;
     })();
   }
   return loadPromise;

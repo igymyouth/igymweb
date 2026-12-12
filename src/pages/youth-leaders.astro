@@ -28,7 +28,7 @@ if (!bundle) {
     "public, max-age=60, s-maxage=300, stale-while-revalidate=600",
   );
 }
-await loadCountryOutlines(runtimeEnv);
+if (bundle) await loadCountryOutlines(runtimeEnv);
 const chapters = bundle ? await getChapters(runtimeEnv) : [];
 const totalMembers = chapters.reduce((sum, c) => sum + c.members.length, 0);
 
