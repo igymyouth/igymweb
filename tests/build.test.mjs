@@ -876,6 +876,7 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
     assert.match(homeHtml, /<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="primary-nav"/);
     assert.match(homeHtml, /href="\/privacy"/);
     assert.match(homeHtml, /Mock banner announcement/);
+    assert.match(homeHtml, /https:\/\/links\.i-gymyouth\.org/);
     assert.doesNotMatch(homeHtml, /maplibre-gl\.css/);
     assert.doesNotMatch(homeHtml, /alt="IGYM gallery photo"/);
     // Mock fixture totals 2 members: the <10 counter branch must render the
