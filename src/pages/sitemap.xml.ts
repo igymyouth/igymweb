@@ -14,6 +14,7 @@ const STATIC_PATHS = [
   "/events/outreach",
   "/events/past",
   "/get-involved",
+  "/geo-map",
   "/privacy",
 ];
 

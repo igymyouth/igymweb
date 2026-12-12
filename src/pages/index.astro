@@ -5,7 +5,8 @@ import 'swiper/css';
 import 'swiper/css/pagination';
 import 'swiper/css/navigation';
 import { SITE_MEDIA } from "../data/site-media";
-import { resolveGeoHiveUrl, fetchGeoHiveChaptersBundle } from "../lib/geohive";
+import { resolveGeoHiveUrl, fetchGeoHiveChaptersBundle, fetchGeoHiveGlobalGeoMap, getGeoHiveBaseUrl, globalGeoMapSites } from "../lib/geohive";
+import GeoMap from "../components/GeoMap.astro";
 import { getRuntimeEnv } from "../lib/cf-env";
 
 // Member and chapter totals come from the same live chapter data as the
@@ -24,6 +25,8 @@ if (!bundle) {
   );
 }
 const allChapters = chaptersFromBundle(bundle, runtimeEnv);
+const globalGeoMap = bundle ? await fetchGeoHiveGlobalGeoMap(runtimeEnv) : null;
+const globalGeoMapSitesList = globalGeoMapSites(globalGeoMap);
 const chapterCount = allChapters.length;
 const memberCount = allChapters.reduce((sum, c) => sum + c.members.length, 0);
 // shown rounded down, e.g. 112 -> "100+" (and 205 -> "200+", 87 -> "80+");
@@ -223,6 +226,20 @@ const chapterMarkers = allChapters
         </div>
       </div>
     </section>
+
+    {globalGeoMap && globalGeoMap.chapters.length > 0 && (
+      <div class="container">
+        <GeoMap
+          mode="global"
+          geohiveBase={getGeoHiveBaseUrl(runtimeEnv)}
+          eyebrow="Global Geo Map"
+          title="Field sites around the world"
+          summary="Published chapter geo maps from across the I-GYM network — filter by chapter, region, or kind, then open any site for its story."
+          sites={globalGeoMapSitesList}
+          chapters={globalGeoMap.chapters}
+        />
+      </div>
+    )}
 
     <section class="sec log">
       <div class="container">

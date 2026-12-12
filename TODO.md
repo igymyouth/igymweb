@@ -125,9 +125,9 @@
 - [x] **Dynamic CMS Pages Route (`/p/[slug]`) — done 2026-12-12 (ships with signed previews):**
   - *Touches:* `igymweb/src/pages/p/[slug].astro`, `igymweb/src/lib/geohive.ts`
   - Allow new `cms_pages` created in GeoHive's Normal Pages CMS panel to render on `i-gymyouth.org` without adding new `.astro` files (strictly guarding against collisions with `/[country]`, `/events`, `/about`, etc.).
-- [ ] **Chapter Geo Maps Integration (Future, Paired with GeoHive Geo Maps Panel):**
-  - *Touches:* `igymweb/src/pages/[country].astro`, `igymweb/src/scripts/chapter-locator.ts`
-  - Keep `/ca` `custom_html` served from GeoHive D1; as multi-chapter geological atlases are built in GeoHive, render structured GeoJSON/B2 layers directly inside `/[country].astro` via MapLibre GL instead of static `public/<iso2>/` bundles.
+- [ ] **Chapter Geo Maps Integration — implemented in PR #28 (`feat/chapter-geo-maps`, GeoHive side deployed 2026-12-12; this item closes when the operator merges the PR):**
+  - *Touches:* `igymweb/src/pages/[country].astro`, `igymweb/src/pages/index.astro`, `igymweb/src/components/GeoMap.astro`, `igymweb/src/scripts/geo-map.ts`, `igymweb/src/lib/geohive.ts`, `igymweb/src/lib/chapters.ts`
+  - Common GeoMap engine reusing the Canadian chapter's atlas app (`public/scripts/geo-map-app.js`, adapted from `ca-atlas-app.js` + vendored `d3.v7.min.js` — the exact D3 build the Canada page loads; CSS prefixed under `.geo-map-app`): glyph markers by kind, legend toggles, search, chapter + region filters, grouped index/detail pane with photo+credits/deep-time/visiting/designations, CSV download, suggest-a-site (localStorage, outlined marker). Rendered per chapter at `#geo-map`, globally on the homepage, and on the standalone `/geo-map` page (`?chapter=` preselect; linked from navbar/embeds/footer) from GeoHive `/api/public/geo-map`. **Canada exception (operator-directed):** `/ca` keeps its bespoke atlas via `custom_html`; Canada's 73 sites are seeded in GeoHive (full atlas fields incl. numeric age + photo credits) and appear in the global map. No CSP changes (same-origin scripts, GeoHive origin already allowed for data).
 
 ---
 
