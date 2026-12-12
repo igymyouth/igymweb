@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { generateKeyPairSync, createVerify, createHmac } from "node:crypto";
+import { generateKeyPairSync, createVerify, createHmac, createHash } from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
@@ -43,6 +43,16 @@ test("data modules, GeoJSON assets, and wrangler.jsonc are valid", async () => {
     assert.equal(geo.type, "FeatureCollection", `${geoFile} should be a FeatureCollection`);
     assert.ok(Array.isArray(geo.features) && geo.features.length > 0, `${geoFile} should contain features`);
   }
+
+  // Sanitizer mirror pin: normalized (LF) SHA-256 must match geohive's copy
+  // exactly (see geohive/tests/core.test.mjs for the twin assertion).
+  const sanitizerRaw = fs
+    .readFileSync(path.join(root, "src/lib/html-sanitize.ts"), "utf8")
+    .replace(/\r\n/g, "\n");
+  assert.equal(
+    createHash("sha256").update(sanitizerRaw).digest("hex"),
+    "d94792a95ea57213ada01152eb763ea3b094925bba0b88544cd69d7a7118f535",
+  );
 
   const wranglerCfg = JSON.parse(fs.readFileSync(path.join(root, "wrangler.jsonc"), "utf8"));
   assert.equal(wranglerCfg.name, "igymweb");
