@@ -23,6 +23,7 @@ Website for the **International Geoscience Youth Movement (I-GYM)**, built with 
 │   ├── _headers                           # Cloudflare Workers Static Assets security headers, CSP (incl. scoped /ca/* cdnjs allowance) & tiered cache rules
 │   ├── robots.txt                         # Allow: / + sitemap pointer
 │   ├── ca/                                # Canadian Chapter's Geological Sites of Canada atlas & assets
+│   ├── lk/                                # Sri Lankan Chapter's Geological Sites of Sri Lanka atlas (app: scripts/lk-atlas-app.js; photos in GeoHive B2)
 │   │   ├── geological-sites-of-canada.html
 │   │   ├── geological-sites-of-canada.csv
 │   │   ├── photo-credits.txt
@@ -146,8 +147,8 @@ npm run preview     # Runs local Wrangler dev server
 
 This repository uses **split (dual) licensing** depending on the type of material:
 
-- **Source code** — All application source code, scripts, components, templates, stylesheets, configuration, and tests (including `src/components/`, `src/layouts/`, `src/lib/`, `src/pages/`, `src/scripts/`, `src/styles/`, `tests/`, `.github/workflows/`, `astro.config.mjs`, `wrangler.jsonc`, `firebase.json`, `firestore.rules`, `package.json`, `tsconfig.json`, and interactive HTML/JS/CSS code in `public/ca/geological-sites-of-canada.html`):
+- **Source code** — All application source code, scripts, components, templates, stylesheets, configuration, and tests (including `src/components/`, `src/layouts/`, `src/lib/`, `src/pages/`, `src/scripts/`, `src/styles/`, `tests/`, `.github/workflows/`, `astro.config.mjs`, `wrangler.jsonc`, `firebase.json`, `firestore.rules`, `package.json`, `tsconfig.json`, and interactive HTML/JS/CSS code in `public/ca/geological-sites-of-canada.html` and `public/lk/geological-sites-of-sri-lanka.html`):
   Licensed under the **GNU General Public License v3.0 (`GPL-3.0-only`)** — see [LICENSE-CODE](./LICENSE-CODE).
-- **Content, documentation & media** — Editorial text, educational write-ups, `README.md`, `src/data/` content and datasets, and static text/data assets under `public/` (including `public/ca/` datasets and text files). Raster media itself is hosted in GeoHive B2 public media (served via `geohive.i-gymyouth.org/api/media/public/...`) and referenced from `src/data/*-media` manifests — binaries under `src/media/` are rejected by `scripts/lint.mjs`:
+- **Content, documentation & media** — Editorial text, educational write-ups, `README.md`, `src/data/` content and datasets, and static text/data assets under `public/` (including `public/ca/` and `public/lk/` datasets and text files). Raster media itself is hosted in GeoHive B2 public media (served via `geohive.i-gymyouth.org/api/media/public/...`) and referenced from `src/data/*-media` manifests — binaries under `src/media/` are rejected by `scripts/lint.mjs`:
   Licensed under **Creative Commons Attribution-ShareAlike 4.0 International (`CC BY-SA 4.0`)** — see [LICENSE-CONTENT](./LICENSE-CONTENT) or https://creativecommons.org/licenses/by-sa/4.0/.
 - **Third-party assets & trademarks** — Bundled third-party assets retain their respective upstream licenses and attributions (for example, Wikimedia Commons photographs documented in [public/ca/photo-credits.txt](./public/ca/photo-credits.txt) and Natural Earth public domain boundaries in `src/data/*.geojson`). Organization and partner logos (hosted in GeoHive B2, listed in `src/data/site-media.ts`) remain subject to their respective trademark and brand usage rights.
