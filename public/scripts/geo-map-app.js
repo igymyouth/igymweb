@@ -1169,10 +1169,17 @@
     });
   }
   function fitObjectFor(countriesFc, sitesList) {
-    if (MODE === 'chapter' && ROOT && ROOT.dataset.chapterName && countriesFc) {
-      var want = norm(ROOT.dataset.chapterName);
+    // Fit to the matched country outlines (chapter country, or every chapter
+    // country's outline in global mode) — far better than a padded bbox
+    // polygon, whose extreme-north point blows up Mercator scale.
+    if (countriesFc) {
+      var wants = MODE === 'chapter'
+        ? [ROOT && ROOT.dataset.chapterName ? norm(ROOT.dataset.chapterName) : '']
+        : CHAPTERS_META.map(function (c) { return norm(c.name || ''); });
+      var wantSet = {};
+      wants.forEach(function (w) { if (w) wantSet[w] = true; });
       var matched = countriesFc.features.filter(function (f) {
-        return norm((f.properties && (f.properties.name || f.properties.admin)) || '') === want;
+        return wantSet[norm((f.properties && (f.properties.name || f.properties.admin)) || '')];
       });
       if (matched.length) return { type: 'FeatureCollection', features: matched };
     }

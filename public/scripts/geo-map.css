@@ -620,5 +620,5 @@
 
 /* Embed overrides: Canada stage is a full-viewport app; in-page embeds get a
    fixed-height stage so the map sits inside the surrounding page flow. */
-.geo-map-app .stage { height: 640px; max-height: 82vh; }
+.geo-map-app .stage { height: 640px; max-height: 82vh; overflow: hidden; }
 .geo-map-app .map-pane { height: 100%; }
