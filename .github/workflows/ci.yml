@@ -93,10 +93,10 @@ jobs:
           if [ -z "$PREVIEW_URL" ]; then
             # Wrangler 4 no longer prints the preview URL in versions upload
             # output, so construct the alias host deterministically:
-            # <alias>.<worker>.<account-subdomain>.workers.dev. This resolves
+            # <alias>-<worker>.<account-subdomain>.workers.dev. This resolves
             # only while the igymweb worker's workers.dev preview subdomain
             # is enabled in Cloudflare; the Version ID below is authoritative.
-            PREVIEW_URL="https://pr-${PR_NUMBER}.igymweb.geohive.workers.dev"
+            PREVIEW_URL="https://pr-${PR_NUMBER}-igymweb.geohive.workers.dev"
           fi
           echo "### Cloudflare Workers PR Preview" >> "$GITHUB_STEP_SUMMARY"
           echo "- Preview URL: $PREVIEW_URL" >> "$GITHUB_STEP_SUMMARY"
