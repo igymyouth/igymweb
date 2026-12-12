@@ -125,7 +125,7 @@
 - [x] **Dynamic CMS Pages Route (`/p/[slug]`) — done 2026-12-12 (ships with signed previews):**
   - *Touches:* `igymweb/src/pages/p/[slug].astro`, `igymweb/src/lib/geohive.ts`
   - Allow new `cms_pages` created in GeoHive's Normal Pages CMS panel to render on `i-gymyouth.org` without adding new `.astro` files (strictly guarding against collisions with `/[country]`, `/events`, `/about`, etc.).
-- [ ] **Chapter Geo Maps Integration — implemented on `feat/chapter-geo-maps` (GeoHive side deployed 2026-12-12; this item closes when the operator merges the PR):**
+- [ ] **Chapter Geo Maps Integration — implemented in PR #28 (`feat/chapter-geo-maps`, GeoHive side deployed 2026-12-12; this item closes when the operator merges the PR):**
   - *Touches:* `igymweb/src/pages/[country].astro`, `igymweb/src/pages/index.astro`, `igymweb/src/components/GeoMap.astro`, `igymweb/src/scripts/geo-map.ts`, `igymweb/src/lib/geohive.ts`, `igymweb/src/lib/chapters.ts`
   - Common MapLibre GeoMap engine (feature superset of the Canada atlas: category legend toggles, search, chapter + region filters, synced grouped index/detail pane with photo/period/age/visiting/designations, CSV + GeoJSON downloads, suggest-a-site mailto) rendered per chapter at `#geo-map` and globally on the homepage from GeoHive `/api/public/geo-map`. **Canada exception (operator-directed):** `/ca` keeps its bespoke atlas via `custom_html`; Canada's 73 sites are seeded in GeoHive and appear in the global map. No CSP changes (same-origin bundle/blob worker, GeoHive origin already allowed).
 
