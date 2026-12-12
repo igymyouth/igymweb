@@ -1,26 +1,42 @@
 ---
-export const prerender = true;
+export const prerender = false;
 import Layout from "../layouts/Layout.astro";
 import 'swiper/css';
 import 'swiper/css/pagination';
 import 'swiper/css/navigation';
 import { SITE_MEDIA } from "../data/site-media";
-import { resolveGeoHiveUrl } from "../lib/geohive";
+import { resolveGeoHiveUrl, fetchGeoHiveChaptersBundle } from "../lib/geohive";
+import { getRuntimeEnv } from "../lib/cf-env";
 
-// Member and chapter totals come from the same chapter data as the Youth Leaders
-// page, so both pages always show the same numbers after each build.
+// Member and chapter totals come from the same live chapter data as the
+// Youth Leaders page, so both pages always show the same numbers.
 import { getChapters } from "../lib/chapters";
-const allChapters = await getChapters();
+const runtimeEnv = await getRuntimeEnv();
+const bundle = await fetchGeoHiveChaptersBundle(runtimeEnv);
+if (!bundle) {
+  Astro.response.status = 503;
+  Astro.response.headers.set("Cache-Control", "no-store");
+  Astro.response.headers.set("Retry-After", "60");
+} else {
+  Astro.response.headers.set(
+    "Cache-Control",
+    "public, max-age=60, s-maxage=300, stale-while-revalidate=600",
+  );
+}
+const allChapters = bundle ? await getChapters(runtimeEnv) : [];
 const chapterCount = allChapters.length;
 const memberCount = allChapters.reduce((sum, c) => sum + c.members.length, 0);
-// shown rounded down, e.g. 112 -> "100+" (and 205 -> "200+", 87 -> "80+")
+// shown rounded down, e.g. 112 -> "100+" (and 205 -> "200+", 87 -> "80+");
+// under 10 members show the exact count instead of a misleading "0+".
 const memberStep = memberCount >= 100 ? 100 : 10;
 const memberRounded = Math.floor(memberCount / memberStep) * memberStep;
+const memberDisplay = memberCount < 10 ? String(memberCount) : String(memberRounded);
+const memberSuffix = memberCount < 10 ? "" : "+";
 
 const log = [
   { k: "Founded", n: "2023" },
   { k: "Launched", n: "2024", d: "August 2024" },
-  { k: "Members", n: String(memberRounded), suffix: "+", d: `from ${chapterCount} different countries worldwide` },
+  { k: "Members", n: memberDisplay, suffix: memberSuffix, d: `from ${chapterCount} different countries worldwide` },
   { k: "Chapters", n: String(chapterCount) },
 ];
 

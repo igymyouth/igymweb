@@ -1,21 +1,39 @@
 ---
-export const prerender = true;
+export const prerender = false;
 import Layout from "../layouts/Layout.astro";
 import FaultLine from "../components/FaultLine.astro";
 import { SITE_MEDIA } from "../data/site-media";
-import { fetchGeoHivePage, renderSafeMarkdown, resolveGeoHiveUrl } from "../lib/geohive";
+import { fetchGeoHiveChaptersBundle, fetchGeoHivePage, renderSafeMarkdown, resolveGeoHiveUrl } from "../lib/geohive";
+import { getRuntimeEnv } from "../lib/cf-env";
 import Traverse from "../components/Traverse.astro";
 import FieldGallery from "../components/FieldGallery.astro";
 import { getChapters } from "../lib/chapters";
 
-const cmsAbout = await fetchGeoHivePage("about");
+const runtimeEnv = await getRuntimeEnv();
+const previewRaw = (Astro.locals as unknown as { previewToken?: unknown }).previewToken;
+const previewToken = typeof previewRaw === "string" ? previewRaw : null;
+const bundle = await fetchGeoHiveChaptersBundle(runtimeEnv);
+if (!bundle) {
+  Astro.response.status = 503;
+  Astro.response.headers.set("Cache-Control", "no-store");
+  Astro.response.headers.set("Retry-After", "60");
+} else if (previewToken) {
+  Astro.response.headers.set("Cache-Control", "private, no-store");
+} else {
+  Astro.response.headers.set(
+    "Cache-Control",
+    "public, max-age=60, s-maxage=300, stale-while-revalidate=600",
+  );
+}
+const cmsAbout = await fetchGeoHivePage("about", runtimeEnv, { previewToken });
 
 // Live figures, rounded the same way as on the home page (e.g. 112 -> "100+")
-const allChapters = await getChapters();
+const allChapters = bundle ? await getChapters(runtimeEnv) : [];
 const chapterCount = allChapters.length;
 const memberCount = allChapters.reduce((sum, c) => sum + c.members.length, 0);
 const memberStep = memberCount >= 100 ? 100 : 10;
 const memberRounded = Math.floor(memberCount / memberStep) * memberStep;
+const memberDisplay = memberCount < 10 ? String(memberCount) : `${memberRounded}+`;
 const year = new Date().getFullYear();
 
 // "Our story" traverse: walking east goes down-section, from today back to the core.
@@ -31,7 +49,7 @@ const storyStations = [
     x: 100,
     meta: `Station 1 · Unit 1 · Today, ${year}`,
     title: "A student-run movement",
-    html: `<p>I-GYM is run by students, region by region. Youth Leaders coordinate chapters and bring hands-on workshops and outreach to their own communities.</p><p><strong>${memberRounded}+</strong> members from <strong>${chapterCount}</strong> countries, in <strong>${chapterCount}</strong> chapters.</p>`,
+    html: `<p>I-GYM is run by students, region by region. Youth Leaders coordinate chapters and bring hands-on workshops and outreach to their own communities.</p><p><strong>${memberDisplay}</strong> members from <strong>${chapterCount}</strong> countries, in <strong>${chapterCount}</strong> chapters.</p>`,
     link: { href: "/youth-leaders", label: "Meet the Youth Leaders →" },
   },
   {

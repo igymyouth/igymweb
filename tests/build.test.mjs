@@ -63,9 +63,7 @@ test("built hybrid dist contains prerendered static routes, worker entrypoint, a
   assert.ok(fs.existsSync(builtWranglerConfig), "dist/server/wrangler.json must exist");
 
   const expectedPrerendered = [
-    "index.html",
     "404.html",
-    "about/index.html",
     "i-gym-committee/index.html",
     "events/past/igym-2025/index.html",
     "events/past/igym-2026/index.html",
@@ -77,39 +75,19 @@ test("built hybrid dist contains prerendered static routes, worker entrypoint, a
     assert.ok(fs.existsSync(path.join(clientDir, rel)), `Expected prerendered page dist/client/${rel}`);
   }
 
-  const indexHtml = readClient("index.html");
   const notFoundHtml = readClient("404.html");
-  assert.doesNotMatch(indexHtml, /Welcome to Firebase Hosting/);
   assert.doesNotMatch(notFoundHtml, /Welcome to Firebase Hosting/);
   assert.match(notFoundHtml, /404 — Off the Map/);
-  assert.match(indexHtml, /https:\/\/geohive\.i-gymyouth\.org/);
-  assert.match(indexHtml, /<link rel="canonical" href="[^"]+"/);
-  assert.match(indexHtml, /property="og:title"/);
-  assert.match(indexHtml, /property="og:description"/);
-  assert.match(indexHtml, /property="og:url"/);
-  assert.match(indexHtml, /property="og:type" content="website"/);
-  assert.match(indexHtml, /name="twitter:card"/);
 });
 
 test("prerendered HTML uses optimized images, descriptive alt text, accessible controls, and valid local assets", () => {
   const pagesToCheck = [
-    "index.html",
     "404.html",
-    "about/index.html",
     "i-gym-committee/index.html",
     "events/past/igym-2025/index.html",
     "get-involved/index.html",
     "privacy/index.html",
   ];
-
-  const indexHtml = readClient("index.html");
-  assert.doesNotMatch(indexHtml, /alt="IGYM gallery photo"/);
-  assert.match(indexHtml, /<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="primary-nav"/);
-  assert.match(indexHtml, /href="\/privacy"/);
-  assert.doesNotMatch(indexHtml, /maplibre-gl\.css/);
-
-  const aboutHtml = readClient("about/index.html");
-  assert.doesNotMatch(aboutHtml, /timeline-year/);
 
   const getInvolvedHtml = readClient("get-involved/index.html");
   assert.doesNotMatch(getInvolvedHtml, /path-id|Welcome to/);
@@ -138,23 +116,21 @@ test("prerendered HTML uses optimized images, descriptive alt text, accessible c
   }
 });
 
-test("heavy globe bundle is dynamically imported rather than statically linked in index.html entry", () => {
-  const indexHtml = readClient("index.html");
-  const entryScripts = [...new Set(indexHtml.match(/\/_astro\/[^"'\s)>]+\.js/g) ?? [])];
-  assert.ok(entryScripts.length >= 1, "Expected module script entry on index.html");
-
-  const contents = entryScripts.map((src) => fs.readFileSync(path.join(clientDir, src.replace(/^\//, "")), "utf8"));
-  const globeChunks = fs
-    .readdirSync(path.join(clientDir, "_astro"))
-    .filter((file) => /^chapter-globe[.-][^/\\]+\.js$/.test(file));
+test("heavy globe bundle is dynamically imported rather than statically linked in entry chunks", () => {
+  const astroFiles = fs.readdirSync(path.join(clientDir, "_astro")).filter((f) => f.endsWith(".js"));
+  const globeChunks = astroFiles.filter((file) => /^chapter-globe[.-][^/\\]+\.js$/.test(file));
   assert.ok(globeChunks.length >= 1, "Expected split chapter-globe chunk inside dist/client/_astro/");
+
+  const contents = astroFiles.map((f) => fs.readFileSync(path.join(clientDir, "_astro", f), "utf8"));
   assert.ok(
     contents.some((c) => globeChunks.some((chunk) => c.includes(chunk))),
-    "Expected index.html entry script to dynamically reference split chapter-globe chunk",
+    "Expected an entry chunk to dynamically reference the split chapter-globe chunk",
   );
-  for (const content of contents) {
-    assert.doesNotMatch(content, /Natural Earth/, "chapter-globe should not be statically inlined in entry chunk");
-  }
+  astroFiles.forEach((file, i) => {
+    if (!/^chapter-globe[.-]/.test(file)) {
+      assert.doesNotMatch(contents[i], /Natural Earth/, "chapter-globe should not be statically inlined in entry chunk");
+    }
+  });
 });
 
 test("Cloudflare _headers, middleware CSP, and firestore.rules stay aligned with app routes and forms", () => {
@@ -633,6 +609,26 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
     if (reqUrl.pathname === "/api/public/pages") {
       const slug = reqUrl.searchParams.get("slug") || "";
       const previewHeader = req.headers["x-geohive-preview"];
+      if (slug === "about" && typeof previewHeader === "string" && previewHeader.length > 0) {
+        res.end(
+          JSON.stringify({
+            page: {
+              slug: "about",
+              title: "About Draft Probe",
+              eyebrow: "Preview",
+              summary: "Draft about summary.",
+              body_md: "Draft about body.",
+              hero_image_url: "",
+              seo_title: "",
+              seo_description: "",
+              sections_json: "[]",
+              updated_at: "2026-12-12T00:00:00Z",
+            },
+            draft: true,
+          }),
+        );
+        return;
+      }
       if (slug === "draft-page" && typeof previewHeader === "string" && previewHeader.length > 0) {
         res.end(
           JSON.stringify({
@@ -809,6 +805,40 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
     assert.match(sitemapBody, /<loc>https:\/\/i-gymyouth\.org\/members\/in-aarav-sharma<\/loc>/);
     assert.match(sitemapBody, /<loc>https:\/\/i-gymyouth\.org\/events\/past\/igym-2026<\/loc>/);
 
+    // 8a. SSR home + about render live data (moved from prerendered-file
+    // assertions when both pages converted to SSR).
+    const homeRes = await worker.fetch("http://igymweb.local/");
+    assert.equal(homeRes.status, 200);
+    assert.match(homeRes.headers.get("cache-control") || "", /s-maxage=300/);
+    const homeHtml = await homeRes.text();
+    assert.doesNotMatch(homeHtml, /Welcome to Firebase Hosting/);
+    assert.match(homeHtml, /https:\/\/geohive\.i-gymyouth\.org/);
+    assert.match(homeHtml, /<link rel="canonical" href="[^"]+"/);
+    assert.match(homeHtml, /property="og:title"/);
+    assert.match(homeHtml, /property="og:description"/);
+    assert.match(homeHtml, /property="og:url"/);
+    assert.match(homeHtml, /property="og:type" content="website"/);
+    assert.match(homeHtml, /name="twitter:card"/);
+    assert.match(homeHtml, /<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="primary-nav"/);
+    assert.match(homeHtml, /href="\/privacy"/);
+    assert.doesNotMatch(homeHtml, /maplibre-gl\.css/);
+    assert.doesNotMatch(homeHtml, /alt="IGYM gallery photo"/);
+
+    const aboutRes = await worker.fetch("http://igymweb.local/about/");
+    assert.equal(aboutRes.status, 200);
+    assert.match(aboutRes.headers.get("cache-control") || "", /s-maxage=300/);
+    const aboutHtml = await aboutRes.text();
+    assert.doesNotMatch(aboutHtml, /timeline-year/);
+    assert.match(aboutHtml, /About IGYM|Grounded in Science/);
+
+    const aboutPreviewToken = mintPreviewToken("about");
+    const aboutPreviewRes = await worker.fetch(
+      `http://igymweb.local/about/?preview=${encodeURIComponent(aboutPreviewToken)}`,
+    );
+    assert.equal(aboutPreviewRes.status, 200);
+    assert.match(aboutPreviewRes.headers.get("cache-control") || "", /private, no-store/);
+    assert.match(await aboutPreviewRes.text(), /About Draft Probe/);
+
     // 8aa. SSR /youth-leaders renders live GeoHive chapters (dialog roster,
     // country outline tiles) with s-maxage caching.
     const youthRes = await worker.fetch("http://igymweb.local/youth-leaders/");
@@ -817,7 +847,8 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
     const youthHtml = await youthRes.text();
     assert.match(youthHtml, /<dialog class="chapter-dialog"/);
     assert.match(youthHtml, /Maya Lin/);
-    assert.match(youthHtml, /tile-map/);
+    assert.match(youthHtml, /tile-map tile-context/);
+    assert.match(youthHtml, /class="ctx-land" d="M[0-9]/);
 
     // 8c. Signed draft preview: a valid token for the slug renders the
     // draft privately (no edge-cache HIT, noindex); invalid or slug-mismatched
