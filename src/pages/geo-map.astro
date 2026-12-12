@@ -36,7 +36,13 @@ const sites = globalGeoMapSites(globalGeoMap);
         Every published chapter geo map in one place. Filter by chapter, region, or kind, search the index,
         and open any site for its story — the data comes live from GeoHive chapter editors.
       </p>
+    </div>
+  </section>
 
+  {/* The map sits BELOW the .intro header section so the shared sheet-frame
+      border (#main > .intro::after) wraps only the header text above. */}
+  <section class="geo-map-page">
+    <div class="container">
       {globalGeoMap && globalGeoMap.chapters.length > 0 ? (
         <GeoMap
           mode="global"
@@ -60,3 +66,7 @@ const sites = globalGeoMapSites(globalGeoMap);
     </div>
   </section>
 </Layout>
+
+<style>
+  .geo-map-page { padding-bottom: 3rem; }
+</style>
