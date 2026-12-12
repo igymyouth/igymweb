@@ -267,38 +267,7 @@ const chapterCards = chapters.map((c) => {
     <a href="/get-involved" class="btn btn-primary">Get Started</a>
   </div>
 </section>
-<script>
-  const dialogs = document.querySelectorAll<HTMLDialogElement>(".chapter-dialog");
-
-  const openChapter = (id: string) => {
-    const dialog = document.getElementById(id) as HTMLDialogElement | null;
-    if (!dialog || dialog.open) return;
-    dialog.showModal();
-    history.replaceState(null, "", `#${id.replace(/^chapter-/, "")}`);
-  };
-
-  document.querySelectorAll<HTMLButtonElement>(".chapter-tile").forEach((tile) => {
-    tile.addEventListener("click", () => openChapter(tile.dataset.open!));
-  });
-
-  dialogs.forEach((dialog) => {
-    dialog.querySelector(".dialog-close")?.addEventListener("click", () => dialog.close());
-    // click on the dimmed backdrop (outside the panel) closes it
-    dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
-    dialog.addEventListener("close", () => {
-      history.replaceState(null, "", location.pathname + location.search);
-    });
-  });
-
-  // Shareable links: /youth-leaders#india opens the India chapter
-  if (location.hash) {
-    try {
-      openChapter(`chapter-${decodeURIComponent(location.hash.slice(1))}`);
-    } catch {
-      // Ignore malformed percent-encoding in URL hash
-    }
-  }
-</script>
+<script src="/scripts/youth-dialog.js" defer></script>
 </Layout>
 
 <style>
