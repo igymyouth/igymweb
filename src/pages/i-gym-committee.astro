@@ -5,6 +5,7 @@ import FaultLine from "../components/FaultLine.astro";
 import Traverse from "../components/Traverse.astro";
 import mentorsMedia from "../data/mentors-media.json";
 import { fetchGeoHiveChaptersBundle, fetchGeoHivePage, resolveGeoHiveUrl } from "../lib/geohive";
+import { isCspAllowedPhotoUrl } from "../lib/chapters";
 import { getRuntimeEnv } from "../lib/cf-env";
 import { sanitizeCustomHtml } from "../lib/html-sanitize";
 
@@ -143,27 +144,38 @@ function parseCmsPeople(): CommitteePerson[] | null {
     const strList = (v: unknown) =>
       Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
     const people: CommitteePerson[] = [];
+    const clampDim = (v: unknown, fallback: number) =>
+      typeof v === "number" && Number.isFinite(v) && v >= 1 && v <= 10000
+        ? Math.round(v)
+        : fallback;
     for (const item of parsed) {
       if (!item || typeof item !== "object") continue;
       const s = item as Record<string, unknown>;
       const photo = (s.photo ?? {}) as Record<string, unknown>;
-      if (!str(s.id) || !str(s.name) || !str(photo.src)) continue;
+      const id = str(s.id).trim();
+      const name = str(s.name).trim();
+      const src = str(photo.src).trim();
+      if (!id || !name || !src) continue;
       const trav = (s.traverse ?? null) as Record<string, unknown> | null;
+      const focusRaw = str(s.focus).trim();
       people.push({
-        id: str(s.id),
+        id,
         kind: str(s.kind),
-        name: str(s.name),
+        name,
         roles: strList(s.roles),
-        focus: str(s.focus) || "50% 50%",
+        focus: /^\d+(\.\d+)?%\s+\d+(\.\d+)?%$/.test(focusRaw) ? focusRaw : "50% 50%",
         alt: str(s.alt),
         photo: {
-          src: str(photo.src),
-          width: typeof photo.width === "number" ? photo.width : 800,
-          height: typeof photo.height === "number" ? photo.height : 1000,
+          src,
+          width: clampDim(photo.width, 800),
+          height: clampDim(photo.height, 1000),
         },
         traverse: trav
           ? {
-              x: typeof trav.x === "number" ? trav.x : 100,
+              x:
+                typeof trav.x === "number" && Number.isFinite(trav.x)
+                  ? Math.min(900, Math.max(0, Math.round(trav.x)))
+                  : 100,
               meta: str(trav.meta),
               html: str(trav.html),
             }
@@ -184,7 +196,15 @@ function parseCmsPeople(): CommitteePerson[] | null {
 
 const cmsPeople = parseCmsPeople();
 const people: CommitteePerson[] = cmsPeople ?? fallbackPeople;
-const traverseStationsActive = cmsPeople
+
+function photoSrcFor(p: CommitteePerson): string {
+  const resolved = resolveGeoHiveUrl(p.photo.src, runtimeEnv);
+  if (isCspAllowedPhotoUrl(resolved)) return resolved;
+  const fallback = fallbackPeople.find((fb) => fb.id === p.id);
+  return fallback ? resolveGeoHiveUrl(fallback.photo.src, runtimeEnv) : "";
+}
+
+const cmsStations = cmsPeople
   ? people.flatMap((p) =>
       p.traverse
         ? [
@@ -193,7 +213,7 @@ const traverseStationsActive = cmsPeople
               meta: p.traverse.meta,
               title: p.name,
               photo: {
-                src: resolveGeoHiveUrl(p.photo.src, runtimeEnv),
+                src: photoSrcFor(p),
                 width: p.photo.width,
                 height: p.photo.height,
               },
@@ -204,7 +224,10 @@ const traverseStationsActive = cmsPeople
           ]
         : [],
     )
-  : traverseStations;
+  : [];
+// Traverse dereferences stations[0] unguarded: never hand it an empty list.
+const traverseStationsActive =
+  cmsPeople && cmsStations.length > 0 ? cmsStations : traverseStations;
 ---
 
 <Layout
@@ -223,7 +246,7 @@ const traverseStationsActive = cmsPeople
       <p class="lede">
         {cmsPage?.summary || "Behind every young scientist is someone who helps them ask better questions, explore new ideas, and see possibilities beyond the classroom. Our coordinator and mentors bring together years of experience in geoscience, education, research, and scientific outreach to support the next generation of Earth scientists."}
       </p>
-      {previewToken && (
+      {previewToken && bundle && (
         <p class="preview-banner" role="note">
           Preview mode — signed preview link (content may be published or draft).
         </p>
@@ -254,7 +277,7 @@ const traverseStationsActive = cmsPeople
       <div class="container profile-grid">
         <aside class="profile-card">
           <img
-            src={resolveGeoHiveUrl(m.photo.src)}
+            src={photoSrcFor(m)}
             alt={m.alt}
             class="profile-photo"
             style={`object-position: ${m.focus}`}
@@ -290,9 +313,9 @@ const traverseStationsActive = cmsPeople
         </aside>
 
         <div class="profile-bio">
-          {m.bioParagraphs?.length ? (
+          {m.bioParagraphs?.length || m.lists?.length ? (
             <Fragment>
-              {m.bioParagraphs.map((p) => <p>{p}</p>)}
+              {(m.bioParagraphs ?? []).map((p) => <p>{p}</p>)}
               {m.lists && m.lists.length > 0 && (
                 <div class="profile-lists">
                   {m.lists.map((list) => (
@@ -305,7 +328,7 @@ const traverseStationsActive = cmsPeople
               )}
             </Fragment>
           ) : null}
-          {!m.bioParagraphs?.length && m.id === "aswatha-biju" && (<Fragment>
+          {!(m.bioParagraphs?.length || m.lists?.length) && m.id === "aswatha-biju" && (<Fragment>
           <p>
             Aswatha Biju is a 19-year-old Young Palaeontologist from India, the Founder of Fossil Forever Club and Museum, Coordinator of the International Geoscience Youth Movement (I-GYM) and the Social Media Manager of the International Geoscience Education Organisation (IGEO). She is currently pursuing her second year of B.Sc. Geology at Fergusson College, Pune, India.
           </p>
@@ -338,7 +361,7 @@ const traverseStationsActive = cmsPeople
             Through her continued journey in Earth Sciences, she aspires to expand her scientific knowledge, develop diverse research and field skills, and create meaningful learning opportunities for students and young enthusiasts across the globe. Firmly believing that science is meant to be shared, she remains committed to promoting the wonders of Earth's history and inspiring the next generation of Earth scientists, one fossil at a time.
           </p>
           </Fragment>)}
-          {!m.bioParagraphs?.length && m.id === "nir-orion" && (<Fragment>
+          {!(m.bioParagraphs?.length || m.lists?.length) && m.id === "nir-orion" && (<Fragment>
           <p>
             Prof. Nir Orion is a Full Professor in the Department of Science Teaching at the Weizmann Institute of Science and founder and head of its Earth and Environmental Sciences Education Group. He holds a BSc in Earth Sciences (Geology) from the Hebrew University of Jerusalem, and MSc and PhD degrees from the Weizmann Institute of Science.
           </p>
@@ -359,7 +382,7 @@ const traverseStationsActive = cmsPeople
             His contributions have been recognized internationally, including the IUGS Science Excellence Award in Geological Education and the Israeli Geological Society Medal for contribution to society through Earth science education.
           </p>
           </Fragment>)}
-          {!m.bioParagraphs?.length && m.id === "r-shankar" && (<Fragment>
+          {!(m.bioParagraphs?.length || m.lists?.length) && m.id === "r-shankar" && (<Fragment>
           <p>
             Prof. R. Shankar hails from a small place called Chitradurga in southern India, where he had his early education (up to B.Sc.). He completed his higher education, an M.Sc. (Applied Geology) and a Ph.D., at the Indian Institute of Technology, Bombay, and was awarded the Institute Medal and the Institute Notional Prize for securing First Rank in M.Sc. He was a Commonwealth Academic Staff Fellow at the University of Edinburgh, Scotland, in 1991–92.
           </p>
