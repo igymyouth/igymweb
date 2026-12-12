@@ -13,8 +13,6 @@ const STATIC_PATHS = [
   "/events",
   "/events/outreach",
   "/events/past",
-  "/events/past/igym-2025",
-  "/events/past/igym-2026",
   "/get-involved",
   "/privacy",
 ];

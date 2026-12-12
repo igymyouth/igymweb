@@ -1,6 +1,7 @@
 import { defineMiddleware } from "astro:middleware";
 import { getRuntimeEnv } from "./lib/cf-env";
 import { fetchGeoHiveConfig } from "./lib/geohive";
+import { verifyPreviewToken } from "./lib/preview";
 
 const CSP_POLICY = [
   "default-src 'self'",
@@ -52,8 +53,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
   // Canonical-case country paths (/CA -> /ca) redirect before any cache
   // lookup, preserving the query string. Only fires for GET/HEAD.
   if (isGetOrHead) {
-    const upperCountry = /^\/([A-Z]{2})$/.exec(cleanPath);
-    if (upperCountry) {
+    const upperCountry = /^\/([A-Za-z]{2})$/.exec(cleanPath);
+    if (upperCountry && upperCountry[1] !== upperCountry[1].toLowerCase()) {
       return new Response(null, {
         status: 301,
         headers: {
@@ -69,6 +70,41 @@ export const onRequest = defineMiddleware(async (context, next) => {
     }
   }
 
+  // Signed draft preview: only a cryptographically valid, unexpired preview
+  // token (verified against PREVIEW_SIGNING_SECRET, slug-bound on /p/<slug>)
+  // may bypass caches.default. Invalid/expired tokens are ignored and the
+  // request takes the normal cached path — unauthenticated callers cannot
+  // bust the edge cache with arbitrary ?preview= values.
+  let previewToken: string | null = null;
+  if (isGetOrHead) {
+    const rawPreview = url.searchParams.get("preview")?.trim() || "";
+    if (rawPreview) {
+      // Path-scoped: a token only ever takes effect on its own slug's
+      // preview surface (/p/<slug>, or /about for the about page), never as
+      // a generic cache-bypass on arbitrary paths.
+      const pMatch = /^\/p\/([^/]+)$/.exec(cleanPath);
+      let scopedSlug: string | null = null;
+      if (pMatch) {
+        try {
+          scopedSlug = decodeURIComponent(pMatch[1]);
+        } catch {
+          scopedSlug = null;
+        }
+      } else if (cleanPath === "/about") {
+        scopedSlug = "about";
+      } else if (cleanPath === "/i-gym-committee") {
+        scopedSlug = "i-gym-committee";
+      }
+      if (scopedSlug) {
+        const claims = await verifyPreviewToken(runtimeEnv, rawPreview, scopedSlug);
+        if (claims) {
+          previewToken = rawPreview;
+          (context.locals as unknown as Record<string, unknown>).previewToken = rawPreview;
+        }
+      }
+    }
+  }
+
   const cache = request.method === "GET" && !isStaticAsset ? getWorkersDefaultCache() : undefined;
   // Cache keys are pathname-only: no SSR page reads query params, and letting
   // arbitrary query strings into the key would let any unauthenticated caller
@@ -79,7 +115,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   // redirect over an existing cached 200 takes effect on cache expiry/purge).
   const cacheKey = cache ? new Request(`${url.origin}${cleanPath}`, { method: "GET" }) : null;
 
-  if (cache && cacheKey) {
+  if (cache && cacheKey && !previewToken) {
     try {
       const cached = await cache.match(cacheKey);
       if (cached) {
@@ -96,13 +132,21 @@ export const onRequest = defineMiddleware(async (context, next) => {
     }
   }
 
-  if (isGetOrHead && !isStaticAsset) {
+  if (isGetOrHead && !isStaticAsset && !previewToken) {
     const cfg = await fetchGeoHiveConfig(runtimeEnv);
+    const banner = cfg.featureFlags?.publicBannerText;
+    if (typeof banner === "string" && banner.trim()) {
+      (context.locals as unknown as Record<string, unknown>).publicBannerText = banner.trim().slice(0, 200);
+    }
     const target = cfg.redirects[cleanPath] ?? cfg.redirects[url.pathname];
     if (typeof target === "string" && target.startsWith("/")) {
       const dest = new URL(target, url.origin);
       if (dest.origin === url.origin) {
-        dest.search = url.search;
+        // Merge: configured target query params are preserved; incoming
+        // params override on conflict (instead of being overwritten).
+        const merged = new URLSearchParams(dest.search);
+        for (const [k, v] of url.searchParams) merged.set(k, v);
+        dest.search = merged.toString();
         return new Response(null, {
           status: 301,
           headers: {
@@ -139,6 +183,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
     if (!headers.has("Cache-Control")) {
       headers.set("Cache-Control", "no-cache");
     }
+  }
+
+  if (previewToken) {
+    // Drafts are private: never edge-cached, never indexed.
+    headers.set("Cache-Control", "private, no-store");
+    headers.set("X-Robots-Tag", "noindex");
   }
 
   const cacheControl = headers.get("cache-control") || "";

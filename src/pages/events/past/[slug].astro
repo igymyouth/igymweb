@@ -36,6 +36,47 @@ const facts = event
   : [];
 
 const bodyHtml = event?.body_md ? renderSafeMarkdown(event.body_md) : "";
+
+type PastBlock =
+  | { type: "p" | "note"; text: string }
+  | { type: "list" | "questions"; intro: string; items: string[] }
+  | { type: "topics"; intro: string; items: { term: string; text: string }[] };
+
+function normalizeBlocks(raw: unknown): PastBlock[] {
+  if (!Array.isArray(raw)) return [];
+  const str = (v: unknown) => (typeof v === "string" ? v : "");
+  const strList = (v: unknown) =>
+    Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
+  const out: PastBlock[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue;
+    const b = item as Record<string, unknown>;
+    if (b.type === "p" || b.type === "note") {
+      if (str(b.text)) out.push({ type: b.type, text: str(b.text) });
+    } else if (b.type === "list" || b.type === "questions") {
+      out.push({ type: b.type, intro: str(b.intro), items: strList(b.items) });
+    } else if (b.type === "topics") {
+      const items = Array.isArray(b.items)
+        ? b.items
+            .filter((t): t is Record<string, unknown> => !!t && typeof t === "object")
+            .map((t) => ({ term: str(t.term), text: str(t.text) }))
+            .filter((t) => t.term || t.text)
+        : [];
+      out.push({ type: "topics", intro: str(b.intro), items });
+    }
+  }
+  return out;
+}
+
+const renderedSections = (event?.sections ?? []).map((sec) => ({
+  eyebrow: typeof sec.eyebrow === "string" ? sec.eyebrow : "",
+  title: typeof sec.title === "string" ? sec.title : "",
+  text: typeof sec.text === "string" ? sec.text : "",
+  paragraphs: Array.isArray(sec.paragraphs)
+    ? sec.paragraphs.filter((p): p is string => typeof p === "string")
+    : [],
+  blocks: normalizeBlocks(sec.blocks),
+}));
 ---
 
 {event ? (
@@ -78,17 +119,49 @@ const bodyHtml = event?.body_md ? renderSafeMarkdown(event.body_md) : "";
       </div>
     </section>
 
-    {event.sections && event.sections.length > 0 && (
+    {renderedSections.length > 0 && (
       <section class="sections-band">
         <div class="container">
           <div class="sections-grid">
-            {event.sections.map((sec) => (
+            {renderedSections.map((sec) => (
               <article class="card sec-card">
-                {typeof sec.eyebrow === "string" && <p class="eyebrow">{sec.eyebrow}</p>}
-                {typeof sec.title === "string" && <h2>{sec.title}</h2>}
-                {typeof sec.text === "string" && <p>{sec.text}</p>}
-                {Array.isArray(sec.paragraphs) &&
-                  sec.paragraphs.map((p) => (typeof p === "string" ? <p>{p}</p> : null))}
+                {sec.eyebrow && <p class="eyebrow">{sec.eyebrow}</p>}
+                {sec.title && <h2>{sec.title}</h2>}
+                {sec.text && <p>{sec.text}</p>}
+                {sec.paragraphs.map((p) => <p>{p}</p>)}
+                {sec.blocks.map((block) => {
+                  if (block.type === "p") return <p>{block.text}</p>;
+                  if (block.type === "note") return <p class="note">{block.text}</p>;
+                  if (block.type === "list")
+                    return (
+                      <div class="activities">
+                        {block.intro && <p>{block.intro}</p>}
+                        <ul>{block.items.map((i) => <li>{i}</li>)}</ul>
+                      </div>
+                    );
+                  if (block.type === "questions")
+                    return (
+                      <div class="reflection">
+                        {block.intro && <p>{block.intro}</p>}
+                        <ol>{block.items.map((q) => <li>{q}</li>)}</ol>
+                      </div>
+                    );
+                  if (block.type === "topics")
+                    return (
+                      <div class="topics">
+                        {block.intro && <p>{block.intro}</p>}
+                        <dl>
+                          {block.items.map((t) => (
+                            <div class="topic">
+                              <dt>{t.term}</dt>
+                              <dd>{t.text}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      </div>
+                    );
+                  return null;
+                })}
               </article>
             ))}
           </div>
@@ -187,6 +260,12 @@ const bodyHtml = event?.body_md ? renderSafeMarkdown(event.body_md) : "";
 
   .sections-band { padding-block: clamp(2.5rem, 6vw, 4rem); }
   .sections-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; }
+  .sec-card .note { font-style: italic; color: var(--ink-soft); }
+  .sec-card ul, .sec-card ol { margin: 0.5rem 0 1rem; padding-left: 1.25rem; color: var(--ink-soft); }
+  .sec-card li { margin: 0.3rem 0; }
+  .sec-card .topics dl { margin: 0.5rem 0 1rem; }
+  .sec-card .topic dt { font-weight: 600; color: var(--ink); }
+  .sec-card .topic dd { margin: 0 0 0.6rem; color: var(--ink-soft); }
 
   .closing { padding-block: clamp(3rem, 7vw, 5rem); text-align: center; }
   .aims { list-style: none; max-width: 60ch; margin: 0 auto 2rem; padding: 0; text-align: left; }

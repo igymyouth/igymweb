@@ -1,7 +1,7 @@
 // Zero-dependency style/hygiene lint (runs in CI and locally).
 // Checks src/ and tests/ for merge-conflict markers, tab indentation,
 // stray `debugger` statements, and `@ts-ignore` escapes. Also rejects
-// raster binaries under src/media/ and public/ca/photos/ — photos live
+// raster binaries under src/media/ and public/ - photos live
 // in GeoHive B2 public media (see src/data/*-media manifests).
 import fs from "node:fs";
 import path from "node:path";
@@ -49,7 +49,7 @@ function walk(dir) {
   }
 }
 
-const MEDIA_GUARD_DIRS = ["src/media", "public/ca/photos"];
+const MEDIA_GUARD_DIRS = ["src/media", "public"];
 const RASTER_EXTS = new Set([".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif", ".bmp", ".tiff"]);
 
 function walkMedia(dir) {

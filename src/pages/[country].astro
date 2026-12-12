@@ -3,9 +3,9 @@ export const prerender = false;
 import Layout from "../layouts/Layout.astro";
 import FaultLine from "../components/FaultLine.astro";
 import {
+  chaptersFromBundle,
   flagSrc,
   formatCoordinates,
-  getChapters,
   initials,
   isCspAllowedPhotoUrl,
   type Chapter,
@@ -21,7 +21,8 @@ import {
 const rawCode = (Astro.params.country || "").trim().toLowerCase();
 const runtimeEnv = await getRuntimeEnv();
 
-const allChapters = (await getChapters(runtimeEnv)).filter(
+const bundle = await fetchGeoHiveChaptersBundle(runtimeEnv);
+const allChapters = chaptersFromBundle(bundle, runtimeEnv).filter(
   (c): c is Chapter & { code: string } => Boolean(c.code),
 );
 const idx = /^[a-z]{2}$/.test(rawCode) ? allChapters.findIndex((c) => c.code === rawCode) : -1;
@@ -29,20 +30,21 @@ const chapter = idx >= 0 ? allChapters[idx] : null;
 const prevChapter = idx > 0 ? allChapters[idx - 1] : null;
 const nextChapter = idx >= 0 && idx < allChapters.length - 1 ? allChapters[idx + 1] : null;
 
-const [upcomingChapterEventsResult, bundle] = chapter
-  ? await Promise.all([
-      fetchGeoHiveEvents({ chapter: chapter.code, upcoming: true }, runtimeEnv),
-      fetchGeoHiveChaptersBundle(runtimeEnv),
-    ])
-  : [null, null];
+const upcomingChapterEventsResult = chapter
+  ? await fetchGeoHiveEvents({ chapter: chapter.code, upcoming: true }, runtimeEnv)
+  : null;
 const upcomingChapterEvents = upcomingChapterEventsResult ?? [];
 
-if (!chapter) {
+if (!bundle) {
+  // GeoHive outage: 503 (never a misleading 404 or phantom chapter).
+  Astro.response.status = 503;
+  Astro.response.headers.set("Cache-Control", "no-store");
+  Astro.response.headers.set("Retry-After", "60");
+} else if (!chapter) {
   Astro.response.status = 404;
   Astro.response.headers.set("Cache-Control", "no-store");
-} else if (!bundle || upcomingChapterEventsResult === null) {
-  // GeoHive bundle or chapter-events fetch unavailable (incl. the
-  // Canada-fallback case): never edge-cache degraded/outage data.
+} else if (upcomingChapterEventsResult === null) {
+  // Chapter-events fetch unavailable: never edge-cache degraded data.
   Astro.response.headers.set("Cache-Control", "private, no-store");
 } else {
   Astro.response.headers.set("Cache-Control", "public, max-age=60, s-maxage=300, stale-while-revalidate=600");
@@ -271,13 +273,18 @@ function formatEventStart(startsAt: string, tz: string): string {
     </section>
   </Layout>
 ) : (
-  <Layout title="Page not found" description="The requested I-GYM page could not be found.">
+  <Layout
+    title={bundle ? "Page not found" : "Temporarily unavailable"}
+    description={bundle ? "The requested I-GYM page could not be found." : "Chapter data is temporarily unavailable."}
+  >
     <section class="intro">
       <div class="container">
-        <p class="eyebrow">404 — Off the Map</p>
-        <h1>This page isn't on the survey sheet.</h1>
+        <p class="eyebrow">{bundle ? "404 — Off the Map" : "503 — Temporarily unavailable"}</p>
+        <h1>{bundle ? "This page isn't on the survey sheet." : "Chapter data is temporarily unavailable."}</h1>
         <p class="lede">
-          The link may have moved or the URL may be mistyped. Head back to explore our chapters, upcoming programs, or join I-GYM.
+          {bundle
+            ? "The link may have moved or the URL may be mistyped. Head back to explore our chapters, upcoming programs, or join I-GYM."
+            : "Our chapter data service is briefly unreachable. Please try again in a minute."}
         </p>
         <div class="meta-tags">
           <a href="/" class="btn btn-primary">Back to Home</a>

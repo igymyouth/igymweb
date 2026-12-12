@@ -29,9 +29,14 @@ permissions:
   contents: read
   pull-requests: write
 
+concurrency:
+  group: verify-and-deploy-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   verify_and_deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     env:
       HAS_CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
     steps:
@@ -71,7 +76,6 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
         env:
-          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_IGYMWEB }}
           PUBLIC_FIREBASE_APP_CHECK_SITE_KEY: ${{ vars.PUBLIC_FIREBASE_APP_CHECK_SITE_KEY }}
       - run: npm test
 
@@ -91,7 +95,16 @@ jobs:
           if [ -n "$PREVIEW_URL" ]; then
             echo "### Cloudflare Workers PR Preview" >> "$GITHUB_STEP_SUMMARY"
             echo "- Preview URL: $PREVIEW_URL" >> "$GITHUB_STEP_SUMMARY"
-            gh pr comment "$PR_NUMBER" --repo "${{ github.repository }}" --body "Cloudflare Workers preview for commit \`${{ github.event.pull_request.head.sha }}\`: $PREVIEW_URL"
+            # Update the existing bot preview comment instead of duplicating per push.
+            PREVIEW_BODY="Cloudflare Workers preview for commit \`${{ github.event.pull_request.head.sha }}\`: $PREVIEW_URL"
+            EXISTING_ID=$(gh api "repos/${{ github.repository }}/issues/${PR_NUMBER}/comments?per_page=100" \
+              --jq '[.[] | select(.user.login == "github-actions[bot]") | select(.body | contains("Cloudflare Workers preview for commit"))] | last | .id // empty')
+            if [ -n "$EXISTING_ID" ]; then
+              jq -n --arg body "$PREVIEW_BODY" '{body: $body}' \
+                | gh api -X PATCH "repos/${{ github.repository }}/issues/comments/${EXISTING_ID}" --input -
+            else
+              gh pr comment "$PR_NUMBER" --repo "${{ github.repository }}" --body "$PREVIEW_BODY"
+            fi
           fi
 
       - name: Deploy to Cloudflare Workers

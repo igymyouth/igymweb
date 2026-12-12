@@ -44,8 +44,8 @@ Website for the **International Geoscience Youth Movement (I-GYM)**, built with 
 │   ├── lib/
 │   │   ├── application-validation.js      # Client-side /get-involved form & contact number validation
 │   │   ├── cf-env.ts                      # Safe cloudflare:workers env accessor (Node prerender + Workerd SSR)
-│   │   ├── chapters.ts                    # GeoHive /api/public/chapters loader (with optional Firestore REST fallback)
-│   │   ├── firestore-rest.js              # Service Account OAuth2/REST helper & unit-tested decoder
+│   │   ├── chapters.ts                    # GeoHive /api/public/chapters loader (sole chapter source since 2026-12-12)
+│   │   ├── firestore-rest.js              # Legacy Service Account OAuth2/REST helper (retained for tests only; not used by site build/runtime)
 │   │   ├── firebase.js                    # Firebase app, Firestore client & fail-closed App Check initialization (site key required for submissions)
 │   │   ├── geohive.ts                     # GeoHive public API client, media URL resolver & safe Markdown renderer
 │   │   └── html-sanitize.ts               # Allowlist sanitizer for GeoHive chapter custom_html (mirrored in geohive/src/lib/html-sanitize.ts — keep in sync)

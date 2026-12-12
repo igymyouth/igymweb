@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { generateKeyPairSync, createVerify } from "node:crypto";
+import { generateKeyPairSync, createVerify, createHmac, createHash } from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
@@ -16,6 +16,24 @@ function readClient(relPath) {
   return fs.readFileSync(path.join(clientDir, relPath), "utf8");
 }
 
+const TEST_PREVIEW_SECRET = "test-preview-signing-secret-32ch";
+
+function mintPreviewToken(slug) {
+  const payload = { kind: "preview", slug, exp: Math.floor(Date.now() / 1000) + 900 };
+  const body = Buffer.from(JSON.stringify(payload), "utf8")
+    .toString("base64")
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+  const sig = createHmac("sha256", TEST_PREVIEW_SECRET)
+    .update(body)
+    .digest("base64")
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+  return `${body}.${sig}`;
+}
+
 test("data modules, GeoJSON assets, and wrangler.jsonc are valid", async () => {
   const outlineMod = await import(pathToFileURL(path.join(root, "src/data/outline-art.js")).href);
   assert.ok(typeof outlineMod.outlineArt.singapore === "string" && outlineMod.outlineArt.singapore.length > 20);
@@ -25,6 +43,16 @@ test("data modules, GeoJSON assets, and wrangler.jsonc are valid", async () => {
     assert.equal(geo.type, "FeatureCollection", `${geoFile} should be a FeatureCollection`);
     assert.ok(Array.isArray(geo.features) && geo.features.length > 0, `${geoFile} should contain features`);
   }
+
+  // Sanitizer mirror pin: normalized (LF) SHA-256 must match geohive's copy
+  // exactly (see geohive/tests/core.test.mjs for the twin assertion).
+  const sanitizerRaw = fs
+    .readFileSync(path.join(root, "src/lib/html-sanitize.ts"), "utf8")
+    .replace(/\r\n/g, "\n");
+  assert.equal(
+    createHash("sha256").update(sanitizerRaw).digest("hex"),
+    "d94792a95ea57213ada01152eb763ea3b094925bba0b88544cd69d7a7118f535",
+  );
 
   const wranglerCfg = JSON.parse(fs.readFileSync(path.join(root, "wrangler.jsonc"), "utf8"));
   assert.equal(wranglerCfg.name, "igymweb");
@@ -45,13 +73,7 @@ test("built hybrid dist contains prerendered static routes, worker entrypoint, a
   assert.ok(fs.existsSync(builtWranglerConfig), "dist/server/wrangler.json must exist");
 
   const expectedPrerendered = [
-    "index.html",
     "404.html",
-    "about/index.html",
-    "i-gym-committee/index.html",
-    "youth-leaders/index.html",
-    "events/past/igym-2025/index.html",
-    "events/past/igym-2026/index.html",
     "get-involved/index.html",
     "privacy/index.html",
   ];
@@ -60,43 +82,17 @@ test("built hybrid dist contains prerendered static routes, worker entrypoint, a
     assert.ok(fs.existsSync(path.join(clientDir, rel)), `Expected prerendered page dist/client/${rel}`);
   }
 
-  const indexHtml = readClient("index.html");
   const notFoundHtml = readClient("404.html");
-  assert.doesNotMatch(indexHtml, /Welcome to Firebase Hosting/);
   assert.doesNotMatch(notFoundHtml, /Welcome to Firebase Hosting/);
   assert.match(notFoundHtml, /404 — Off the Map/);
-  assert.match(indexHtml, /https:\/\/geohive\.i-gymyouth\.org/);
-  assert.match(indexHtml, /<link rel="canonical" href="[^"]+"/);
-  assert.match(indexHtml, /property="og:title"/);
-  assert.match(indexHtml, /property="og:description"/);
-  assert.match(indexHtml, /property="og:url"/);
-  assert.match(indexHtml, /property="og:type" content="website"/);
-  assert.match(indexHtml, /name="twitter:card"/);
 });
 
 test("prerendered HTML uses optimized images, descriptive alt text, accessible controls, and valid local assets", () => {
   const pagesToCheck = [
-    "index.html",
     "404.html",
-    "about/index.html",
-    "i-gym-committee/index.html",
-    "youth-leaders/index.html",
-    "events/past/igym-2025/index.html",
     "get-involved/index.html",
     "privacy/index.html",
   ];
-
-  const indexHtml = readClient("index.html");
-  assert.doesNotMatch(indexHtml, /alt="IGYM gallery photo"/);
-  assert.match(indexHtml, /<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="primary-nav"/);
-  assert.match(indexHtml, /href="\/privacy"/);
-  assert.doesNotMatch(indexHtml, /maplibre-gl\.css/);
-
-  const youthHtml = readClient("youth-leaders/index.html");
-  assert.match(youthHtml, /<dialog class="chapter-dialog"/);
-
-  const aboutHtml = readClient("about/index.html");
-  assert.doesNotMatch(aboutHtml, /timeline-year/);
 
   const getInvolvedHtml = readClient("get-involved/index.html");
   assert.doesNotMatch(getInvolvedHtml, /path-id|Welcome to/);
@@ -125,23 +121,21 @@ test("prerendered HTML uses optimized images, descriptive alt text, accessible c
   }
 });
 
-test("heavy globe bundle is dynamically imported rather than statically linked in index.html entry", () => {
-  const indexHtml = readClient("index.html");
-  const entryScripts = [...new Set(indexHtml.match(/\/_astro\/[^"'\s)>]+\.js/g) ?? [])];
-  assert.ok(entryScripts.length >= 1, "Expected module script entry on index.html");
-
-  const contents = entryScripts.map((src) => fs.readFileSync(path.join(clientDir, src.replace(/^\//, "")), "utf8"));
-  const globeChunks = fs
-    .readdirSync(path.join(clientDir, "_astro"))
-    .filter((file) => /^chapter-globe[.-][^/\\]+\.js$/.test(file));
+test("heavy globe bundle is dynamically imported rather than statically linked in entry chunks", () => {
+  const astroFiles = fs.readdirSync(path.join(clientDir, "_astro")).filter((f) => f.endsWith(".js"));
+  const globeChunks = astroFiles.filter((file) => /^chapter-globe[.-][^/\\]+\.js$/.test(file));
   assert.ok(globeChunks.length >= 1, "Expected split chapter-globe chunk inside dist/client/_astro/");
+
+  const contents = astroFiles.map((f) => fs.readFileSync(path.join(clientDir, "_astro", f), "utf8"));
   assert.ok(
     contents.some((c) => globeChunks.some((chunk) => c.includes(chunk))),
-    "Expected index.html entry script to dynamically reference split chapter-globe chunk",
+    "Expected an entry chunk to dynamically reference the split chapter-globe chunk",
   );
-  for (const content of contents) {
-    assert.doesNotMatch(content, /Natural Earth/, "chapter-globe should not be statically inlined in entry chunk");
-  }
+  astroFiles.forEach((file, i) => {
+    if (!/^chapter-globe[.-]/.test(file)) {
+      assert.doesNotMatch(contents[i], /Natural Earth/, "chapter-globe should not be statically inlined in entry chunk");
+    }
+  });
 });
 
 test("Cloudflare _headers, middleware CSP, and firestore.rules stay aligned with app routes and forms", () => {
@@ -151,7 +145,8 @@ test("Cloudflare _headers, middleware CSP, and firestore.rules stay aligned with
   assert.match(headersRaw, /Referrer-Policy:\s*strict-origin-when-cross-origin/);
   assert.match(headersRaw, /Permissions-Policy:\s*camera=\(\), microphone=\(\), geolocation=\(\)/);
   assert.match(headersRaw, /Content-Security-Policy:.*https:\/\/geohive\.i-gymyouth\.org/);
-  assert.match(headersRaw, /\/ca\/photos\/\*/);
+  assert.doesNotMatch(headersRaw, /\/ca\/photos\//);
+  assert.match(headersRaw, /\/_astro\/\*[\s\S]*?immutable/);
 
   const middlewareSrc = fs.readFileSync(path.join(root, "src/middleware.ts"), "utf8");
   // The SSR middleware CSP and the static _headers CSP must be exactly equal.
@@ -403,7 +398,7 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
     if (reqUrl.pathname === "/api/public/config") {
       res.end(
         JSON.stringify({
-          featureFlags: { eventsApiShimEnabled: true, applicationsInboxEnabled: true, publicBannerText: "" },
+          featureFlags: { eventsApiShimEnabled: true, applicationsInboxEnabled: true, publicBannerText: "Mock banner announcement" },
           redirects: { "/uk": "/gb", "/usa": "/us", "/korea": "/kr" },
         }),
       );
@@ -485,9 +480,33 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
               summary: "Second annual international workshop.",
               body_md: "Foundational and advanced tracks.",
               facts: [{ label: "Format", value: "Two tracks" }],
-              sections: [{ eyebrow: "Track 01", title: "Foundational Geoscience", text: "Hands-on geology." }],
+              sections: [
+                {
+                  eyebrow: "Track 01",
+                  title: "Foundational Geoscience",
+                  text: "Hands-on geology.",
+                  blocks: [
+                    { type: "list", intro: "Activities included:", items: ["Mineral identification lab"] },
+                    { type: "note", text: "Facilitated by mentors." },
+                  ],
+                },
+              ],
               aims: ["Empower Youth Leaders"],
               vision: "Inspire young minds.",
+            },
+            {
+              id: "pst_2025",
+              slug: "igym-2025",
+              title: "I-GYM'25",
+              year_label: "July 2025",
+              dates_label: "25–29 July 2025",
+              location: "Bangalore, India",
+              summary: "Inaugural international workshop.",
+              body_md: "",
+              facts: [],
+              sections: [],
+              aims: [],
+              vision: "",
             },
           ],
         }),
@@ -618,6 +637,80 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
       return;
     }
     if (reqUrl.pathname === "/api/public/pages") {
+      const slug = reqUrl.searchParams.get("slug") || "";
+      const previewHeader = req.headers["x-geohive-preview"];
+      if (slug === "i-gym-committee") {
+        res.end(
+          JSON.stringify({
+            page: {
+              slug: "i-gym-committee",
+              title: "I-GYM Committee",
+              eyebrow: "I-GYM Committee",
+              summary: "Mock committee summary.",
+              body_md: "",
+              hero_image_url: "",
+              seo_title: "",
+              seo_description: "",
+              sections_json: JSON.stringify([
+                {
+                  id: "mock-mentor",
+                  kind: "Mentor",
+                  name: "Mock Mentor Person",
+                  roles: ["Tester"],
+                  focus: "50% 50%",
+                  alt: "Mock mentor portrait",
+                  photo: { src: "/api/media/public/public/global/mock-mentor.webp", width: 800, height: 1000 },
+                  traverse: { x: 100, meta: "Station 1 · Mentor", html: "<p>Mock traverse bio.</p><script>alert(1)</script>" },
+                  bioParagraphs: ["Mock mentor biography paragraph."],
+                  lists: [{ heading: "Presently", items: ["Mock role one"] }],
+                },
+              ]),
+              updated_at: "2026-12-12T00:00:00Z",
+            },
+          }),
+        );
+        return;
+      }
+      if (slug === "about" && typeof previewHeader === "string" && previewHeader.length > 0) {
+        res.end(
+          JSON.stringify({
+            page: {
+              slug: "about",
+              title: "About Draft Probe",
+              eyebrow: "Preview",
+              summary: "Draft about summary.",
+              body_md: "Draft about body.",
+              hero_image_url: "",
+              seo_title: "",
+              seo_description: "",
+              sections_json: "[]",
+              updated_at: "2026-12-12T00:00:00Z",
+            },
+            draft: true,
+          }),
+        );
+        return;
+      }
+      if (slug === "draft-page" && typeof previewHeader === "string" && previewHeader.length > 0) {
+        res.end(
+          JSON.stringify({
+            page: {
+              slug: "draft-page",
+              title: "Draft Probe Page",
+              eyebrow: "Preview",
+              summary: "Unpublished summary.",
+              body_md: "## Draft heading\nDraft secret body.",
+              hero_image_url: "",
+              seo_title: "",
+              seo_description: "",
+              sections_json: "[]",
+              updated_at: "2026-12-12T00:00:00Z",
+            },
+            draft: true,
+          }),
+        );
+        return;
+      }
       res.statusCode = 404;
       res.end(JSON.stringify({ error: "Not found" }));
       return;
@@ -642,6 +735,7 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
       envFiles: [],
       bindings: {
         GEOHIVE_API_BASE: { type: "plain_text", value: mockBase },
+        PREVIEW_SIGNING_SECRET: { type: "plain_text", value: TEST_PREVIEW_SECRET },
       },
       dev: { logLevel: "error", persist: persistDir },
     });
@@ -730,7 +824,10 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
 
     const past26Res = await worker.fetch("http://igymweb.local/events/past/igym-2026");
     assert.equal(past26Res.status, 200);
-    assert.match(await past26Res.text(), /Foundational Geoscience/);
+    const past26Html = await past26Res.text();
+    assert.match(past26Html, /Foundational Geoscience/);
+    assert.match(past26Html, /Mineral identification lab/);
+    assert.match(past26Html, /Facilitated by mentors/);
 
     const memberRes = await worker.fetch("http://igymweb.local/members/in-aarav-sharma");
     assert.equal(memberRes.status, 200);
@@ -772,6 +869,103 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
     assert.match(sitemapBody, /<loc>https:\/\/i-gymyouth\.org\/ca<\/loc>/);
     assert.match(sitemapBody, /<loc>https:\/\/i-gymyouth\.org\/members\/in-aarav-sharma<\/loc>/);
     assert.match(sitemapBody, /<loc>https:\/\/i-gymyouth\.org\/events\/past\/igym-2026<\/loc>/);
+
+    // 8a. SSR home + about render live data (moved from prerendered-file
+    // assertions when both pages converted to SSR).
+    const homeRes = await worker.fetch("http://igymweb.local/");
+    assert.equal(homeRes.status, 200);
+    assert.match(homeRes.headers.get("cache-control") || "", /s-maxage=300/);
+    const homeHtml = await homeRes.text();
+    assert.doesNotMatch(homeHtml, /Welcome to Firebase Hosting/);
+    assert.match(homeHtml, /https:\/\/geohive\.i-gymyouth\.org/);
+    assert.match(homeHtml, /<link rel="canonical" href="[^"]+"/);
+    assert.match(homeHtml, /property="og:title"/);
+    assert.match(homeHtml, /property="og:description"/);
+    assert.match(homeHtml, /property="og:url"/);
+    assert.match(homeHtml, /property="og:type" content="website"/);
+    assert.match(homeHtml, /name="twitter:card"/);
+    assert.match(homeHtml, /<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="primary-nav"/);
+    assert.match(homeHtml, /href="\/privacy"/);
+    assert.match(homeHtml, /Mock banner announcement/);
+    assert.match(homeHtml, /https:\/\/links\.i-gymyouth\.org/);
+    assert.doesNotMatch(homeHtml, /maplibre-gl\.css/);
+    assert.doesNotMatch(homeHtml, /alt="IGYM gallery photo"/);
+    // Mock fixture totals 2 members: the <10 counter branch must render the
+    // exact count "2" (no suffix), never a misleading "0+".
+    assert.match(homeHtml, /data-count="2"[^>]*>2<\/strong>/);
+    // Home entry scripts must dynamically reference the split globe chunk.
+    const homeEntryScripts = [...new Set(homeHtml.match(/\/_astro\/[^"'\s)>]+\.js/g) ?? [])];
+    assert.ok(homeEntryScripts.length >= 1, "Expected module script entry on SSR home");
+    const homeContents = homeEntryScripts.map((src) =>
+      fs.readFileSync(path.join(clientDir, src.replace(/^\//, "")), "utf8"),
+    );
+    const homeGlobeChunks = fs
+      .readdirSync(path.join(clientDir, "_astro"))
+      .filter((file) => /^chapter-globe[.-][^/\\]+\.js$/.test(file));
+    assert.ok(
+      homeContents.some((c) => homeGlobeChunks.some((chunk) => c.includes(chunk))),
+      "Expected home entry script to dynamically reference split chapter-globe chunk",
+    );
+
+    const aboutRes = await worker.fetch("http://igymweb.local/about/");
+    assert.equal(aboutRes.status, 200);
+    assert.match(aboutRes.headers.get("cache-control") || "", /s-maxage=300/);
+    const aboutHtml = await aboutRes.text();
+    assert.doesNotMatch(aboutHtml, /timeline-year/);
+    assert.match(aboutHtml, /About IGYM|Grounded in Science/);
+    assert.match(aboutHtml, /<strong>2<\/strong> members/);
+
+    const aboutPreviewToken = mintPreviewToken("about");
+    const aboutPreviewRes = await worker.fetch(
+      `http://igymweb.local/about/?preview=${encodeURIComponent(aboutPreviewToken)}`,
+    );
+    assert.equal(aboutPreviewRes.status, 200);
+    assert.match(aboutPreviewRes.headers.get("cache-control") || "", /private, no-store/);
+    assert.match(await aboutPreviewRes.text(), /About Draft Probe/);
+
+    const committeeRes = await worker.fetch("http://igymweb.local/i-gym-committee/");
+    assert.equal(committeeRes.status, 200);
+    assert.match(committeeRes.headers.get("cache-control") || "", /s-maxage=300/);
+    const committeeHtml = await committeeRes.text();
+    assert.match(committeeHtml, /Mock Mentor Person/);
+    assert.match(committeeHtml, /Mock mentor biography paragraph/);
+    assert.match(committeeHtml, /Mock traverse bio/);
+    assert.doesNotMatch(committeeHtml, /alert\(1\)/);
+
+    // 8aa. SSR /youth-leaders renders live GeoHive chapters (dialog roster,
+    // country outline tiles) with s-maxage caching.
+    const youthRes = await worker.fetch("http://igymweb.local/youth-leaders/");
+    assert.equal(youthRes.status, 200);
+    assert.match(youthRes.headers.get("cache-control") || "", /s-maxage=300/);
+    const youthHtml = await youthRes.text();
+    assert.match(youthHtml, /<dialog class="chapter-dialog"/);
+    assert.match(youthHtml, /Maya Lin/);
+    assert.match(youthHtml, /tile-map tile-context/);
+    assert.match(youthHtml, /class="ctx-land" d="M[0-9]/);
+
+    // 8c. Signed draft preview: a valid token for the slug renders the
+    // draft privately (no edge-cache HIT, noindex); invalid or slug-mismatched
+    // tokens are ignored and the draft stays hidden (404).
+    const previewToken = mintPreviewToken("draft-page");
+    const previewRes = await worker.fetch(
+      `http://igymweb.local/p/draft-page?preview=${encodeURIComponent(previewToken)}`,
+    );
+    assert.equal(previewRes.status, 200);
+    assert.match(previewRes.headers.get("cache-control") || "", /private, no-store/);
+    assert.equal(previewRes.headers.get("x-robots-tag"), "noindex");
+    assert.notEqual(previewRes.headers.get("x-edge-cache"), "HIT");
+    const previewHtml = await previewRes.text();
+    assert.match(previewHtml, /Draft Probe Page/);
+    assert.match(previewHtml, /Draft secret body/);
+
+    const badPreviewRes = await worker.fetch("http://igymweb.local/p/draft-page?preview=garbage-token");
+    assert.equal(badPreviewRes.status, 404);
+
+    const wrongSlugToken = mintPreviewToken("about");
+    const wrongSlugRes = await worker.fetch(
+      `http://igymweb.local/p/draft-page?preview=${encodeURIComponent(wrongSlugToken)}`,
+    );
+    assert.equal(wrongSlugRes.status, 404);
 
     // 9. GeoHive outage: memCache failures are not sticky, member lookups 404,
     // and already-cached pages keep serving from the edge cache.

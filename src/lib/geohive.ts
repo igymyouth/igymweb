@@ -1,5 +1,3 @@
-import type { ImageMetadata } from "astro";
-
 export interface GeoHiveChapterMember {
   id?: string;
   slug?: string | null;
@@ -40,8 +38,6 @@ export interface GeoHiveOutreachImage {
   caption: string;
   width?: number;
   height?: number;
-  /** Build-time image metadata for locally bundled photos (Astro <Image>). */
-  localMeta?: ImageMetadata;
 }
 
 export interface GeoHiveOutreachItem {
@@ -167,6 +163,58 @@ export function getGeoHiveBaseUrl(runtimeEnv?: Record<string, unknown>): string 
   return raw.replace(/\/+$/, "");
 }
 
+export interface GeoHiveServiceBinding {
+  fetch: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+
+/**
+ * Worker-to-Worker service binding (`GEOHIVE` -> geohive Worker) when wired
+ * in wrangler.jsonc. Only used when the configured base is the production
+ * GeoHive origin, so local dev/tests against a mock GeoHive over HTTP are
+ * never hijacked by a stray binding.
+ */
+export function getGeoHiveBinding(
+  runtimeEnv?: Record<string, unknown>,
+): GeoHiveServiceBinding | null {
+  const binding = runtimeEnv?.GEOHIVE as GeoHiveServiceBinding | undefined;
+  if (!binding || typeof binding.fetch !== "function") return null;
+  try {
+    if (new URL(getGeoHiveBaseUrl(runtimeEnv)).origin !== DEFAULT_GEOHIVE_BASE) return null;
+  } catch {
+    return null;
+  }
+  return binding;
+}
+
+export async function fetchGeoHive(
+  url: string,
+  init: RequestInit,
+  runtimeEnv?: Record<string, unknown>,
+): Promise<Response> {
+  const binding = getGeoHiveBinding(runtimeEnv);
+  if (binding) {
+    let urlOriginOk = false;
+    try {
+      urlOriginOk = new URL(url).origin === new URL(DEFAULT_GEOHIVE_BASE).origin;
+    } catch {
+      urlOriginOk = false;
+    }
+    if (urlOriginOk) {
+      try {
+        return await binding.fetch(new Request(url, init));
+      } catch (err) {
+        const method = (init.method || "GET").toUpperCase();
+        const aborted = (init.signal as AbortSignal | undefined)?.aborted === true;
+        // Only idempotent reads fall back to HTTPS, and only on fast errors:
+        // an aborted signal would instantly reject the retry, and retrying
+        // a non-idempotent POST could double-apply it after a lost response.
+        if (aborted || (method !== "GET" && method !== "HEAD")) throw err;
+      }
+    }
+  }
+  return fetch(url, init);
+}
+
 export function resolveGeoHiveUrl(
   rawUrl: string | null | undefined,
   runtimeEnv?: Record<string, unknown>,
@@ -278,10 +326,14 @@ async function fetchGeoHiveJson<T>(
   }
 
   try {
-    const res = await fetch(url, {
-      headers: { accept: "application/json" },
-      signal: AbortSignal.timeout(5000),
-    });
+    const res = await fetchGeoHive(
+      url,
+      {
+        headers: { accept: "application/json" },
+        signal: AbortSignal.timeout(5000),
+      },
+      runtimeEnv,
+    );
     if (!res.ok) return null;
     const data = (await res.json()) as T;
     if (ttlMs > 0) {
@@ -348,7 +400,16 @@ export async function fetchGeoHiveEvents(
   // null = fetch failure (callers must not edge-cache an outage empty state);
   // [] = GeoHive answered and there legitimately are no events.
   if (!data) return null;
-  return Array.isArray(data.events) ? data.events : [];
+  if (!Array.isArray(data.events)) return [];
+  // Drop malformed rows (missing identity fields) instead of rendering
+  // "undefined registered" fragments downstream.
+  return data.events.filter(
+    (e) =>
+      !!e &&
+      typeof e.slug === "string" &&
+      typeof e.title === "string" &&
+      typeof e.starts_at === "string",
+  );
 }
 
 /**
@@ -362,10 +423,14 @@ export async function fetchGeoHiveMemberBySlug(
 ): Promise<GeoHivePublicMember | null | undefined> {
   const base = getGeoHiveBaseUrl(runtimeEnv);
   try {
-    const res = await fetch(`${base}/api/public/members?slug=${encodeURIComponent(slug)}`, {
-      headers: { accept: "application/json" },
-      signal: AbortSignal.timeout(5000),
-    });
+    const res = await fetchGeoHive(
+      `${base}/api/public/members?slug=${encodeURIComponent(slug)}`,
+      {
+        headers: { accept: "application/json" },
+        signal: AbortSignal.timeout(5000),
+      },
+      runtimeEnv,
+    );
     if (res.status === 404) return null;
     if (!res.ok) return undefined;
     const data = (await res.json().catch(() => null)) as { member?: GeoHivePublicMember } | null;
@@ -379,7 +444,29 @@ export async function fetchGeoHiveMemberBySlug(
 export async function fetchGeoHivePage(
   slug: string,
   runtimeEnv?: Record<string, unknown>,
+  options?: { previewToken?: string | null },
 ): Promise<GeoHiveCmsPage | null> {
+  const previewToken = options?.previewToken?.trim() || "";
+  if (previewToken) {
+    // Draft preview: bypass the in-isolate cache entirely and forward the
+    // middleware-verified token so GeoHive returns the unpublished row.
+    const base = getGeoHiveBaseUrl(runtimeEnv);
+    try {
+      const res = await fetchGeoHive(
+        `${base}/api/public/pages?slug=${encodeURIComponent(slug)}`,
+        {
+          headers: { accept: "application/json", "x-geohive-preview": previewToken },
+          signal: AbortSignal.timeout(5000),
+        },
+        runtimeEnv,
+      );
+      if (!res.ok) return null;
+      const data = (await res.json().catch(() => null)) as { page?: GeoHiveCmsPage } | null;
+      return data?.page ?? null;
+    } catch {
+      return null;
+    }
+  }
   const data = await fetchGeoHiveJson<{ page?: GeoHiveCmsPage }>(
     `/api/public/pages?slug=${encodeURIComponent(slug)}`,
     runtimeEnv,

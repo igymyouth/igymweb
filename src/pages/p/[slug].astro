@@ -1,0 +1,111 @@
+---
+export const prerender = false;
+import Layout from "../../layouts/Layout.astro";
+import FaultLine from "../../components/FaultLine.astro";
+import { isCspAllowedPhotoUrl } from "../../lib/chapters";
+import { getRuntimeEnv } from "../../lib/cf-env";
+import { fetchGeoHivePage, renderSafeMarkdown, resolveGeoHiveUrl } from "../../lib/geohive";
+
+const slug = (Astro.params.slug || "").trim().toLowerCase();
+const runtimeEnv = await getRuntimeEnv();
+const previewRaw = (Astro.locals as unknown as { previewToken?: unknown }).previewToken;
+const previewToken = typeof previewRaw === "string" ? previewRaw : null;
+const isValidSlug = /^[a-z0-9][a-z0-9_-]*$/.test(slug);
+const page = isValidSlug ? await fetchGeoHivePage(slug, runtimeEnv, { previewToken }) : null;
+
+if (!page) {
+  Astro.response.status = 404;
+  Astro.response.headers.set("Cache-Control", "no-store");
+} else if (previewToken) {
+  Astro.response.headers.set("Cache-Control", "private, no-store");
+  Astro.response.headers.set("X-Robots-Tag", "noindex");
+} else {
+  Astro.response.headers.set(
+    "Cache-Control",
+    "public, max-age=60, s-maxage=120, stale-while-revalidate=300",
+  );
+}
+
+interface CmsSection {
+  eyebrow?: string;
+  heading?: string;
+  body?: string;
+  imageUrl?: string;
+}
+
+let sections: CmsSection[] = [];
+if (page?.sections_json) {
+  try {
+    const parsed: unknown = JSON.parse(page.sections_json);
+    if (Array.isArray(parsed)) {
+      const str = (v: unknown) => (typeof v === "string" ? v : "");
+      sections = parsed
+        .filter((s): s is Record<string, unknown> => !!s && typeof s === "object")
+        .map((s) => ({
+          eyebrow: str(s.eyebrow),
+          heading: str(s.heading),
+          body: str(s.body),
+          imageUrl: str(s.imageUrl),
+        }));
+    }
+  } catch {
+    sections = [];
+  }
+}
+
+const heroUrlRaw = page?.hero_image_url ? resolveGeoHiveUrl(page.hero_image_url, runtimeEnv) : "";
+const heroUrl = isCspAllowedPhotoUrl(heroUrlRaw) ? heroUrlRaw : "";
+const bodyHtml = page?.body_md ? renderSafeMarkdown(page.body_md) : "";
+---
+
+{page ? (
+  <Layout
+    title={page.seo_title || page.title}
+    description={page.seo_description || page.summary || page.title}
+  >
+    <section class="intro">
+      <div class="container">
+        {page.eyebrow && <p class="eyebrow">{page.eyebrow}</p>}
+        <h1>{page.title}</h1>
+        {page.summary && <p class="lede">{page.summary}</p>}
+        {previewToken && (
+          <p class="preview-banner" role="note">
+            Preview mode — signed preview link (content may be published or draft).
+          </p>
+        )}
+      </div>
+    </section>
+
+    <FaultLine from="var(--stone)" to="var(--paper)" />
+
+    <section class="policy-section">
+      <div class="container">
+        {heroUrl && <img class="cms-hero" src={heroUrl} alt={page.title} loading="eager" />}
+        {bodyHtml && <div class="cms-body" set:html={bodyHtml} />}
+        {sections.map((section) => {
+          const sectionImgRaw = section.imageUrl ? resolveGeoHiveUrl(section.imageUrl, runtimeEnv) : "";
+          const sectionImg = isCspAllowedPhotoUrl(sectionImgRaw) ? sectionImgRaw : "";
+          return (
+            <div class="cms-section">
+              {section.eyebrow && <p class="eyebrow">{section.eyebrow}</p>}
+              {section.heading && <h2>{section.heading}</h2>}
+              {sectionImg && <img class="cms-hero" src={sectionImg} alt={section.heading || ""} loading="lazy" />}
+              {section.body && <div class="cms-body" set:html={renderSafeMarkdown(section.body)} />}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  </Layout>
+) : (
+  <Layout title="Page not found" description="This page could not be found.">
+    <section class="intro">
+      <div class="container">
+        <p class="eyebrow">404 · Page Missing</p>
+        <h1>Page not found</h1>
+        <p>No published page matches <code>{slug}</code>.</p>
+        <a href="/" class="btn btn-primary btn-sm">&larr; Back to home</a>
+      </div>
+    </section>
+  </Layout>
+)}

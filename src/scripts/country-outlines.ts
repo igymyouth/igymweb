@@ -1,10 +1,13 @@
-// Build-time helper for the Youth Leaders page: turns a country's Natural Earth
+// Helper for the Youth Leaders page: turns a country's Natural Earth
 // shape into a small SVG path (viewBox 0 0 100 100) for the chapter cards.
-// Runs in Astro's frontmatter only, so no map data is shipped to the browser.
-import countriesRaw from "../data/countries.geojson?raw";
+// The GeoJSON payloads are loaded lazily at SSR runtime as static assets
+// (via the ASSETS binding when available) instead of being inlined into
+// the Worker bundle with ?raw — call loadCountryOutlines(runtimeEnv) once
+// before using the outline/context/pin helpers.
+import countriesUrl from "../data/countries.geojson?url";
 // Higher-detail shapes (Natural Earth 1:10m, public domain) for countries too small
 // to read at the default scale, e.g. Singapore and Hong Kong. These take priority.
-import detailRaw from "../data/countries-detail.geojson?raw";
+import detailUrl from "../data/countries-detail.geojson?url";
 import { countryKey, normName } from "./country-names";
 import { outlineArt } from "../data/outline-art.js";
 
@@ -14,12 +17,70 @@ type Feature = {
   geometry: { type: "Polygon"; coordinates: Position[][] } | { type: "MultiPolygon"; coordinates: Position[][][] };
 };
 
-const features: Feature[] = [...JSON.parse(detailRaw).features, ...JSON.parse(countriesRaw).features];
-const lookup = new Map<string, Feature>();
-for (const f of features) {
-  for (const key of [f.properties.name, f.properties.admin]) {
-    if (key && !lookup.has(normName(key))) lookup.set(normName(key), f);
+let lookup = new Map<string, Feature>();
+let uniqueFeatures: Feature[] = [];
+let loadPromise: Promise<void> | null = null;
+
+async function fetchAssetJson(urlPath: string, runtimeEnv?: Record<string, unknown>): Promise<{ features?: Feature[] }> {
+  // Fresh timeout signal per attempt: reusing one signal would leave the
+  // HTTPS fallback born-aborted if the ASSETS attempt consumed it.
+  const makeInit = (): RequestInit => ({ signal: AbortSignal.timeout(5000) });
+  const assets = runtimeEnv?.ASSETS as
+    | { fetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response> }
+    | undefined;
+  if (assets && typeof assets.fetch === "function") {
+    try {
+      const res = await assets.fetch(new Request(new URL(urlPath, "https://i-gymyouth.org"), makeInit()));
+      if (res.ok) return (await res.json()) as { features?: Feature[] };
+    } catch {
+      // Fall through to plain HTTPS fetch below.
+    }
   }
+  const res = await fetch(new URL(urlPath, "https://i-gymyouth.org"), makeInit());
+  if (!res.ok) throw new Error(`GeoJSON asset ${urlPath} failed: HTTP ${res.status}`);
+  return (await res.json()) as { features?: Feature[] };
+}
+
+export async function loadCountryOutlines(runtimeEnv?: Record<string, unknown>): Promise<void> {
+  if (!loadPromise) {
+    loadPromise = (async () => {
+      let failed = false;
+      const [detail, countries] = await Promise.all([
+        fetchAssetJson(detailUrl, runtimeEnv).catch(() => {
+          failed = true;
+          return { features: [] };
+        }),
+        fetchAssetJson(countriesUrl, runtimeEnv).catch(() => {
+          failed = true;
+          return { features: [] };
+        }),
+      ]);
+      try {
+        const features: Feature[] = [
+          ...(Array.isArray(detail.features) ? detail.features : []),
+          ...(Array.isArray(countries.features) ? countries.features : []),
+        ];
+        const next = new Map<string, Feature>();
+        for (const f of features) {
+          if (!f || typeof f !== "object" || !f.properties) continue;
+          for (const key of [f.properties.name, f.properties.admin]) {
+            if (key && !next.has(normName(key))) next.set(normName(key), f);
+          }
+        }
+        // Never regress a good partial lookup with an empty retry result.
+        if (next.size > 0) {
+          lookup = next;
+          uniqueFeatures = [...lookup.values()].filter((f, i, all) => all.indexOf(f) === i);
+        }
+      } catch {
+        failed = true;
+      }
+      // Never poison the isolate with a transient empty/partial load: the
+      // next request retries (current request keeps whatever loaded).
+      if (failed || lookup.size === 0) loadPromise = null;
+    })();
+  }
+  return loadPromise;
 }
 
 const ringArea = (ring: Position[]) => {
@@ -158,8 +219,8 @@ export function countryPin(chapterName: string, lon: number, lat: number, pic?: 
 
 // ---- Context maps: the country plus the land around it ----------------------
 
-// every country once (the detailed shapes win where both files have one)
-const uniqueFeatures: Feature[] = [...lookup.values()].filter((f, i, all) => all.indexOf(f) === i);
+// every country once (the detailed shapes win where both files have one);
+// populated by loadCountryOutlines()
 
 // Sutherland–Hodgman: clip a ring to the box [lo, hi] on both axes
 const clipRing = (pts: Position[], lo: number, hi: number): Position[] => {
