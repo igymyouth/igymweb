@@ -201,7 +201,9 @@ function photoSrcFor(p: CommitteePerson): string {
   const resolved = resolveGeoHiveUrl(p.photo.src, runtimeEnv);
   if (isCspAllowedPhotoUrl(resolved)) return resolved;
   const fallback = fallbackPeople.find((fb) => fb.id === p.id);
-  return fallback ? resolveGeoHiveUrl(fallback.photo.src, runtimeEnv) : "";
+  // Repo-trusted fallback manifest photos (GeoHive B2) are always CSP-allowed.
+  if (fallback) return resolveGeoHiveUrl(fallback.photo.src, runtimeEnv);
+  return resolved;
 }
 
 const cmsStations = cmsPeople

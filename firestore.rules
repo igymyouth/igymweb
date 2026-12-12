@@ -3,8 +3,8 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Chapter directory: read at build time by CI (via Service Account REST in src/lib/firestore-rest.js);
-    // never readable or writable directly from browsers.
+    // Chapter directory (legacy replica): no longer read by the site
+    // (GeoHive D1 is authoritative); never readable/writable from browsers.
     match /Chapters/{chapterId} {
       allow read: if false;
       allow write: if false;
