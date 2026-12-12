@@ -80,7 +80,7 @@ const siteCount = sites.length;
       </header>
 
       <div class="map-pane" id="map-pane" aria-label="Map">
-        <svg id="map" role="img" aria-label={mode === "global" ? "Global map of I-GYM chapter geo sites. The index lists every site." : `Map of ${title}. The index lists every site.`}></svg>
+        <svg id="geo-map-svg" role="img" aria-label={mode === "global" ? "Global map of I-GYM chapter geo sites. The index lists every site." : `Map of ${title}. The index lists every site.`}></svg>
         <div class="legend" id="legend" role="group" aria-label="Legend. Choose which kinds of site to show"></div>
         <div class="zoom-ctl" role="group" aria-label="Map zoom">
           <button type="button" class="icon-btn" id="zoom-in" aria-label="Zoom in"><svg class="icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 4V16M4 10H16"/></svg></button>

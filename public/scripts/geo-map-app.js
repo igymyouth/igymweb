@@ -10,7 +10,7 @@
 
 (function () {
   'use strict';
-  var $ = function (s) { return document.querySelector(s); };
+  var $ = function (s) { return ROOT ? ROOT.querySelector(s) : document.querySelector(s); };
   var SITES = [];
   var BASEMAP = {
     provinces: { type: 'FeatureCollection', features: [] },
@@ -288,7 +288,7 @@
     });
     var _sp = $('#stat-provs'); if (_sp) _sp.textContent = String(provs.size);
     var _so = $('#stat-oldest'); if (_so) _so.textContent = (oldest / 1000).toFixed(1);
-    document.querySelectorAll('[data-credit]').forEach(function (p) {
+    ROOT.querySelectorAll('[data-credit]').forEach(function (p) {
       var s = findSite(p.getAttribute('data-credit'));
       if (s && s.photo) { p.replaceChildren(); add(p, creditNodes(s.photo)); }
     });
@@ -545,7 +545,7 @@
   function initMap() {
     var d3 = window.d3;
     if (!d3) { $('#map-error').hidden = false; return null; }
-    var svg = d3.select('#map');
+    var svg = d3.select(ROOT).select('#geo-map-svg');
     var gZoom = svg.append('g');
     var grat = gZoom.append('path').attr('class', 'graticule');
     var gW = gZoom.append('g').attr('class', 'wl');
@@ -1276,7 +1276,7 @@
   var _heroHl = $('#hero-highlights'); if (_heroHl) _heroHl.addEventListener('click', toHighlights);
   var _navHl = $('#nav-highlights'); if (_navHl) _navHl.addEventListener('click', toHighlights);
   var _toTop = $('#to-top'); if (_toTop) _toTop.addEventListener('click', function () { els.stage.scrollIntoView({ behavior: behavior(), block: 'start' }); });
-  document.querySelectorAll('[data-goto]').forEach(function (b) {
+  ROOT.querySelectorAll('[data-goto]').forEach(function (b) {
     b.addEventListener('click', function () {
       (mq.matches ? els.stage : els.mapPane).scrollIntoView({ behavior: behavior(), block: 'start' });
       select(b.getAttribute('data-goto'), { zoom: true });
