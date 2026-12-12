@@ -1,10 +1,12 @@
 ---
-export const prerender = true;
+export const prerender = false;
 import Layout from "../layouts/Layout.astro";
 import FaultLine from "../components/FaultLine.astro";
 import Traverse from "../components/Traverse.astro";
 import mentorsMedia from "../data/mentors-media.json";
-import { resolveGeoHiveUrl } from "../lib/geohive";
+import { fetchGeoHiveChaptersBundle, fetchGeoHivePage, resolveGeoHiveUrl } from "../lib/geohive";
+import { getRuntimeEnv } from "../lib/cf-env";
+import { sanitizeCustomHtml } from "../lib/html-sanitize";
 
 const aswathaBiju = mentorsMedia["aswatha-biju"];
 const nirOrion = mentorsMedia["nir-orion"];
@@ -25,9 +27,24 @@ const shankarBefore = [
   "Foreign Secretary and Council Member, Geological Society of India",
 ];
 
+interface CommitteePerson {
+  id: string;
+  kind: string;
+  name: string;
+  roles: string[];
+  focus: string;
+  alt: string;
+  photo: { src: string; width: number; height: number };
+  traverse?: { x: number; meta: string; html: string } | null;
+  bioParagraphs?: string[];
+  lists?: { heading: string; items: string[] }[];
+}
+
 // One entry per committee member; the biography text lives in the markup below.
 // `focus` is the object-position used when the photo is cropped to a portrait frame.
-const people = [
+// Fallback data only — when GeoHive has a published i-gym-committee CMS page,
+// its sections_json (same shape) takes over below.
+const fallbackPeople: CommitteePerson[] = [
   {
     id: "aswatha-biju",
     kind: "Coordinator",
@@ -96,11 +113,103 @@ const traverseStations = [
     link: { href: "#r-shankar", label: "Read full profile ↓" },
   },
 ];
+
+const runtimeEnv = await getRuntimeEnv();
+const previewRaw = (Astro.locals as unknown as { previewToken?: unknown }).previewToken;
+const previewToken = typeof previewRaw === "string" ? previewRaw : null;
+const bundle = await fetchGeoHiveChaptersBundle(runtimeEnv);
+if (!bundle) {
+  Astro.response.status = 503;
+  Astro.response.headers.set("Cache-Control", "private, no-store");
+  Astro.response.headers.set("Retry-After", "60");
+} else if (previewToken) {
+  Astro.response.headers.set("Cache-Control", "private, no-store");
+} else {
+  Astro.response.headers.set(
+    "Cache-Control",
+    "public, max-age=60, s-maxage=300, stale-while-revalidate=600",
+  );
+}
+const cmsPage = bundle
+  ? await fetchGeoHivePage("i-gym-committee", runtimeEnv, { previewToken })
+  : null;
+
+function parseCmsPeople(): CommitteePerson[] | null {
+  if (!cmsPage?.sections_json) return null;
+  try {
+    const parsed: unknown = JSON.parse(cmsPage.sections_json);
+    if (!Array.isArray(parsed)) return null;
+    const str = (v: unknown) => (typeof v === "string" ? v : "");
+    const strList = (v: unknown) =>
+      Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
+    const people: CommitteePerson[] = [];
+    for (const item of parsed) {
+      if (!item || typeof item !== "object") continue;
+      const s = item as Record<string, unknown>;
+      const photo = (s.photo ?? {}) as Record<string, unknown>;
+      if (!str(s.id) || !str(s.name) || !str(photo.src)) continue;
+      const trav = (s.traverse ?? null) as Record<string, unknown> | null;
+      people.push({
+        id: str(s.id),
+        kind: str(s.kind),
+        name: str(s.name),
+        roles: strList(s.roles),
+        focus: str(s.focus) || "50% 50%",
+        alt: str(s.alt),
+        photo: {
+          src: str(photo.src),
+          width: typeof photo.width === "number" ? photo.width : 800,
+          height: typeof photo.height === "number" ? photo.height : 1000,
+        },
+        traverse: trav
+          ? {
+              x: typeof trav.x === "number" ? trav.x : 100,
+              meta: str(trav.meta),
+              html: str(trav.html),
+            }
+          : null,
+        bioParagraphs: strList(s.bioParagraphs),
+        lists: Array.isArray(s.lists)
+          ? s.lists
+              .filter((l): l is Record<string, unknown> => !!l && typeof l === "object")
+              .map((l) => ({ heading: str(l.heading), items: strList(l.items) }))
+          : [],
+      });
+    }
+    return people.length > 0 ? people : null;
+  } catch {
+    return null;
+  }
+}
+
+const cmsPeople = parseCmsPeople();
+const people: CommitteePerson[] = cmsPeople ?? fallbackPeople;
+const traverseStationsActive = cmsPeople
+  ? people.flatMap((p) =>
+      p.traverse
+        ? [
+            {
+              x: p.traverse.x,
+              meta: p.traverse.meta,
+              title: p.name,
+              photo: {
+                src: resolveGeoHiveUrl(p.photo.src, runtimeEnv),
+                width: p.photo.width,
+                height: p.photo.height,
+              },
+              photoFocus: p.focus,
+              html: sanitizeCustomHtml(p.traverse.html),
+              link: { href: `#${p.id}`, label: "Read full profile ↓" },
+            },
+          ]
+        : [],
+    )
+  : traverseStations;
 ---
 
 <Layout
-  title="I-GYM Committee"
-  description="Meet the I-GYM Committee: the coordinator and mentors who support and guide I-GYM's young geoscience community."
+  title={cmsPage?.seo_title || "I-GYM Committee"}
+  description={cmsPage?.seo_description || "Meet the I-GYM Committee: the coordinator and mentors who support and guide I-GYM's young geoscience community."}
 >
 
   <!-- ========== HERO ========== -->
@@ -112,8 +221,13 @@ const traverseStations = [
         Driven by Curiosity.
       </h1>
       <p class="lede">
-        Behind every young scientist is someone who helps them ask better questions, explore new ideas, and see possibilities beyond the classroom. Our coordinator and mentors bring together years of experience in geoscience, education, research, and scientific outreach to support the next generation of Earth scientists.
+        {cmsPage?.summary || "Behind every young scientist is someone who helps them ask better questions, explore new ideas, and see possibilities beyond the classroom. Our coordinator and mentors bring together years of experience in geoscience, education, research, and scientific outreach to support the next generation of Earth scientists."}
       </p>
+      {previewToken && (
+        <p class="preview-banner" role="note">
+          Preview mode — signed preview link (content may be published or draft).
+        </p>
+      )}
 
     </div>
   </section>
@@ -130,7 +244,7 @@ const traverseStations = [
           today's surface; the two mentors are anchored in the IGEO unit that I-GYM grew from.
         </p>
       </div>
-      <Traverse id="people-traverse" caption="Traverse A–A′ · I-GYM Committee" units={traverseUnits} stations={traverseStations} />
+      <Traverse id="people-traverse" caption="Traverse A–A′ · I-GYM Committee" units={traverseUnits} stations={traverseStationsActive} />
     </div>
   </section>
 
@@ -176,7 +290,22 @@ const traverseStations = [
         </aside>
 
         <div class="profile-bio">
-          {m.id === "aswatha-biju" && (<Fragment>
+          {m.bioParagraphs?.length ? (
+            <Fragment>
+              {m.bioParagraphs.map((p) => <p>{p}</p>)}
+              {m.lists && m.lists.length > 0 && (
+                <div class="profile-lists">
+                  {m.lists.map((list) => (
+                    <div>
+                      <h3>{list.heading}</h3>
+                      <ul>{list.items.map((r) => <li>{r}</li>)}</ul>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </Fragment>
+          ) : null}
+          {!m.bioParagraphs?.length && m.id === "aswatha-biju" && (<Fragment>
           <p>
             Aswatha Biju is a 19-year-old Young Palaeontologist from India, the Founder of Fossil Forever Club and Museum, Coordinator of the International Geoscience Youth Movement (I-GYM) and the Social Media Manager of the International Geoscience Education Organisation (IGEO). She is currently pursuing her second year of B.Sc. Geology at Fergusson College, Pune, India.
           </p>
@@ -209,7 +338,7 @@ const traverseStations = [
             Through her continued journey in Earth Sciences, she aspires to expand her scientific knowledge, develop diverse research and field skills, and create meaningful learning opportunities for students and young enthusiasts across the globe. Firmly believing that science is meant to be shared, she remains committed to promoting the wonders of Earth's history and inspiring the next generation of Earth scientists, one fossil at a time.
           </p>
           </Fragment>)}
-          {m.id === "nir-orion" && (<Fragment>
+          {!m.bioParagraphs?.length && m.id === "nir-orion" && (<Fragment>
           <p>
             Prof. Nir Orion is a Full Professor in the Department of Science Teaching at the Weizmann Institute of Science and founder and head of its Earth and Environmental Sciences Education Group. He holds a BSc in Earth Sciences (Geology) from the Hebrew University of Jerusalem, and MSc and PhD degrees from the Weizmann Institute of Science.
           </p>
@@ -230,7 +359,7 @@ const traverseStations = [
             His contributions have been recognized internationally, including the IUGS Science Excellence Award in Geological Education and the Israeli Geological Society Medal for contribution to society through Earth science education.
           </p>
           </Fragment>)}
-          {m.id === "r-shankar" && (<Fragment>
+          {!m.bioParagraphs?.length && m.id === "r-shankar" && (<Fragment>
           <p>
             Prof. R. Shankar hails from a small place called Chitradurga in southern India, where he had his early education (up to B.Sc.). He completed his higher education, an M.Sc. (Applied Geology) and a Ph.D., at the Indian Institute of Technology, Bombay, and was awarded the Institute Medal and the Institute Notional Prize for securing First Rank in M.Sc. He was a Commonwealth Academic Staff Fellow at the University of Edinburgh, Scotland, in 1991–92.
           </p>

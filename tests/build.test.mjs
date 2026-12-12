@@ -64,7 +64,6 @@ test("built hybrid dist contains prerendered static routes, worker entrypoint, a
 
   const expectedPrerendered = [
     "404.html",
-    "i-gym-committee/index.html",
     "get-involved/index.html",
     "privacy/index.html",
   ];
@@ -81,7 +80,6 @@ test("built hybrid dist contains prerendered static routes, worker entrypoint, a
 test("prerendered HTML uses optimized images, descriptive alt text, accessible controls, and valid local assets", () => {
   const pagesToCheck = [
     "404.html",
-    "i-gym-committee/index.html",
     "get-involved/index.html",
     "privacy/index.html",
   ];
@@ -630,6 +628,38 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
     if (reqUrl.pathname === "/api/public/pages") {
       const slug = reqUrl.searchParams.get("slug") || "";
       const previewHeader = req.headers["x-geohive-preview"];
+      if (slug === "i-gym-committee") {
+        res.end(
+          JSON.stringify({
+            page: {
+              slug: "i-gym-committee",
+              title: "I-GYM Committee",
+              eyebrow: "I-GYM Committee",
+              summary: "Mock committee summary.",
+              body_md: "",
+              hero_image_url: "",
+              seo_title: "",
+              seo_description: "",
+              sections_json: JSON.stringify([
+                {
+                  id: "mock-mentor",
+                  kind: "Mentor",
+                  name: "Mock Mentor Person",
+                  roles: ["Tester"],
+                  focus: "50% 50%",
+                  alt: "Mock mentor portrait",
+                  photo: { src: "/api/media/public/public/global/mock-mentor.webp", width: 800, height: 1000 },
+                  traverse: { x: 100, meta: "Station 1 · Mentor", html: "<p>Mock traverse bio.</p><script>alert(1)</script>" },
+                  bioParagraphs: ["Mock mentor biography paragraph."],
+                  lists: [{ heading: "Presently", items: ["Mock role one"] }],
+                },
+              ]),
+              updated_at: "2026-12-12T00:00:00Z",
+            },
+          }),
+        );
+        return;
+      }
       if (slug === "about" && typeof previewHeader === "string" && previewHeader.length > 0) {
         res.end(
           JSON.stringify({
@@ -879,6 +909,15 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
     assert.equal(aboutPreviewRes.status, 200);
     assert.match(aboutPreviewRes.headers.get("cache-control") || "", /private, no-store/);
     assert.match(await aboutPreviewRes.text(), /About Draft Probe/);
+
+    const committeeRes = await worker.fetch("http://igymweb.local/i-gym-committee/");
+    assert.equal(committeeRes.status, 200);
+    assert.match(committeeRes.headers.get("cache-control") || "", /s-maxage=300/);
+    const committeeHtml = await committeeRes.text();
+    assert.match(committeeHtml, /Mock Mentor Person/);
+    assert.match(committeeHtml, /Mock mentor biography paragraph/);
+    assert.match(committeeHtml, /Mock traverse bio/);
+    assert.doesNotMatch(committeeHtml, /alert\(1\)/);
 
     // 8aa. SSR /youth-leaders renders live GeoHive chapters (dialog roster,
     // country outline tiles) with s-maxage caching.

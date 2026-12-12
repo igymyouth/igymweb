@@ -92,6 +92,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
         }
       } else if (cleanPath === "/about") {
         scopedSlug = "about";
+      } else if (cleanPath === "/i-gym-committee") {
+        scopedSlug = "i-gym-committee";
       }
       if (scopedSlug) {
         const claims = await verifyPreviewToken(runtimeEnv, rawPreview, scopedSlug);
