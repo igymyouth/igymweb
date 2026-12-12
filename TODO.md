@@ -36,6 +36,12 @@
   4. Precompute country outlines (`src/scripts/country-outlines.ts`) and convert `/youth-leaders`, `/`, `/about` to `prerender = false`.
   5. Migrate `igym-2025`/`2026`, `src/data/outreach-local.ts`, and `/i-gym-committee` to GeoHive D1/B2, then retire `src/lib/firestore-rest.js` build fallbacks.
 
+## Chapter Atlases (2026-12-13)
+
+- [x] **Sri Lanka atlas (`/lk`):** `public/lk/geological-sites-of-sri-lanka.html` (+ CSV, photo credits) and `public/scripts/lk-atlas-app.js`, generated from the Canada atlas page/app: 42 sites (5 fossil, 7 rocks & minerals, 28 landforms, 2 museums) in all 9 provinces, Natural Earth admin-1 districts dissolved to provinces, India context, Transverse Mercator. Shown on `/lk` via `SHOWCASE_FALLBACK_HTML.lk` in `src/lib/chapters.ts` (GeoHive `custom_html` still wins when set); `/lk/*` gets the same cdnjs-scoped CSP as `/ca/*` in `public/_headers`, asserted in `tests/build.test.mjs`. Build tooling and sources live outside the repo in `D:\igym\chapter-atlas\` (`_src/build_atlas.py`, `basemap.py`, `photos.py`; `lk/data/*.json`).
+- [ ] **Sri Lanka atlas photos:** upload the 69 WebP files in `chapter-atlas/lk/photos-upload/` (32 sites: `lk-<id>.webp` + `lk-<id>-sm.webp`, plus 5 `lk-feature-<id>.webp`) to GeoHive Media Library (Public), then rebuild with `python _src/build_atlas.py lk ../igymweb site <links.txt>`. Until then the page ships without photos.
+- [ ] Further chapters: reuse the same pipeline per country (sites research, `basemap.py` ISO code + province mapping, `config.json`).
+
 ## Recently Completed (2026-12-12 remediation — merged via PR #23)
 
 - [x] **CI fail-loud configuration step (branch `fix/ci-fail-loud-config`, commit `07e63d7`; PR #23 merged 2026-12-12 as `7dceb89`, CI `48929042962` success):** `ci.yml` now asserts required configuration before building — on deploy-capable events (push to `master` / `workflow_dispatch`) a missing `CLOUDFLARE_API_TOKEN`, missing `PUBLIC_FIREBASE_APP_CHECK_SITE_KEY` variable, or (for GeoHive dispatches) missing `GEOHIVE_DEPLOY_TOKEN` fails the job instead of reporting a green `verify_and_deploy` that silently never deployed / ships a dead `/get-involved` form. PR events warn only (fork PRs have no secret access). Verified locally: `cf-typegen`, lint/style + `astro check` 0 errors + `tsc`, build, test `10/10`. Audit: `../AUDIT_2026-12-12.md` igymweb H-2/H-3.

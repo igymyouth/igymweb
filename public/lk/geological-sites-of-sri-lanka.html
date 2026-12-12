@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Geological Sites of Sri Lanka</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+:root {
+  /* Recoloured to match the I-GYM site (orange / brown / yellow map-sheet palette) */
+  --bg: #F8F1E3;
+  --surface: #FFFBF3;
+  --glass: rgba(255, 251, 243, 0.92);
+  --raised: #F1E5CD;
+  --ink: #2B1D12;
+  --ink-2: #5F4A38;
+  --muted: #7A6452;
+  --hairline: rgba(43, 29, 18, 0.14);
+  --line: rgba(43, 29, 18, 0.35);
+  --hover: rgba(43, 29, 18, 0.06);
+  --current: rgba(224, 122, 46, 0.14);
+  --scrim: rgba(255, 251, 243, 0.86);
+  --shade: rgba(248, 241, 227, 0.95);
+  --shade-mid: rgba(248, 241, 227, 0.72);
+  --shade-0: rgba(248, 241, 227, 0);
+  --water: #D3C0A2;
+  --waterline: #C3AD8A;
+  --water-ink: #6E5434;
+  --land: #FCF1D9;
+  --land-near: #EADCBF;
+  --coast: #8A6A45;
+  --border-line: rgba(43, 29, 18, 0.3);
+  --grat: rgba(43, 29, 18, 0.07);
+  --critical: #B3261E;
+  --accent: #B04E17;
+  --k-fossils: #C4581C;
+  --k-rocks: #7A4A26;
+  --k-landforms: #B07D0E;
+  --k-museums: #2B1D12;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", "Helvetica Neue", sans-serif;
+  --font-body: "Barlow", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --track: 0.16em;
+  --nav-h: 60px;
+  --panel-w: clamp(360px, 31vw, 440px);
+  --hero-w: clamp(300px, 31vw, 480px);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  color-scheme: light;
+}
+@media (min-width: 900px) { :root { --nav-h: 76px; } }
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+[hidden] { display: none !important; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: inherit; }
+img { max-width: 100%; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.app {
+  --pad-l: max(16px, env(safe-area-inset-left, 0px));
+  --pad-r: max(16px, env(safe-area-inset-right, 0px));
+}
+.gutter {
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.eyebrow {
+  margin: 0; font: 600 12px/1.3 var(--font-body); letter-spacing: 0.24em;
+  text-transform: uppercase; color: var(--ink-2);
+}
+.btn {
+  --fill: var(--ink); --on-fill: var(--bg);
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  height: 46px; padding: 0 26px; border: 2px solid var(--fill); border-radius: 0;
+  background-color: transparent; background-image: linear-gradient(var(--fill), var(--fill));
+  background-repeat: no-repeat; background-position: 50% 100%; background-size: 100% 0%;
+  color: var(--fill); font: 600 12.5px/1 var(--font-body); letter-spacing: var(--track); text-transform: uppercase;
+  white-space: nowrap; text-decoration: none; cursor: pointer;
+  transition: background-size 0.3s var(--ease), color 0.3s var(--ease);
+}
+.btn:hover:not(:disabled) { background-size: 100% 100%; color: var(--on-fill); }
+.btn:disabled { opacity: 0.35; cursor: default; }
+.btn-solid { background-size: 100% 100%; color: var(--on-fill); }
+.btn-solid:hover:not(:disabled) { opacity: 0.86; }
+.btn-solid { --fill: var(--accent); --on-fill: #fff; }
+.btn-sm { height: 36px; padding: 0 16px; gap: 8px; border-width: 1.5px; font-size: 11.5px; }
+.btn .icon { width: 16px; height: 16px; }
+.icon-btn {
+  display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0;
+  border: 1px solid var(--line); border-radius: 0; background: var(--scrim); color: var(--ink); cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+.icon-btn:hover { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.icon-btn.quiet { border-color: transparent; background: none; }
+.icon-btn.quiet:hover { border-color: transparent; background: var(--hover); color: var(--ink); }
+.icon { display: block; flex: none; }
+.icon path { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: square; stroke-linejoin: miter; }
+.link-btn {
+  padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer;
+  font: 600 10.5px/1.4 var(--font-body); letter-spacing: 0.18em; text-transform: uppercase;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.glyph { display: block; flex: none; overflow: visible; }
+.glyph-mark { fill: currentColor; }
+.glyph-mark.is-hollow { fill: none; stroke: currentColor; stroke-width: 2.2; }
+.k-fossils { color: var(--k-fossils); }
+.k-rocks { color: var(--k-rocks); }
+.k-landforms { color: var(--k-landforms); }
+.k-museums { color: var(--k-museums); }
+.k-suggested { color: var(--ink-2); }
+.nav {
+  position: relative; z-index: 20; display: flex; align-items: center; gap: 16px;
+  height: var(--nav-h); border-bottom: 1px solid var(--hairline); background: var(--bg);
+}
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; margin-right: auto; }
+.brand-mark { flex: none; }
+.brand-mark path { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: miter; }
+.brand-name { font: 700 22px/1 var(--font-display); letter-spacing: 0.12em; }
+.brand-sub {
+  padding-left: 10px; border-left: 1px solid var(--line);
+  font: 600 10.5px/1.25 var(--font-body); letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink-2);
+}
+.nav-links { display: none; }
+.nav-link {
+  position: relative; padding: 8px 0; border: 0; background: none; color: var(--ink); cursor: pointer;
+  font: 600 12.5px/1 var(--font-body); letter-spacing: var(--track); text-transform: uppercase;
+}
+.nav-link::after {
+  content: ""; position: absolute; left: 0; right: 0.16em; bottom: 0; height: 2px; background: currentColor;
+  transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.3s var(--ease);
+}
+.nav-link:hover::after, .nav-link[aria-expanded="true"]::after { transform: none; }
+.nav-actions { display: flex; gap: 8px; }
+.nav-actions .long { display: none; }
+.hero { position: relative; z-index: 4; display: grid; gap: 16px; justify-items: start; padding-block: 28px 32px; }
+.hero-shade { display: none; }
+h1 {
+  margin: 0; font: 700 clamp(42px, 12vw, 64px)/0.9 var(--font-display);
+  letter-spacing: 0.01em; text-transform: uppercase; text-wrap: balance;
+}
+.lede { margin: 0; max-width: 42ch; font-size: 16px; line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; justify-self: stretch; max-width: 420px; margin-top: 4px; }
+.stat { display: grid; align-content: start; gap: 8px; margin: 0; }
+.stat-num { font: 600 40px/0.85 var(--font-display); font-variant-numeric: tabular-nums; }
+.stat-label {
+  font: 600 10.5px/1.35 var(--font-body); letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--muted);
+}
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+.hero-actions .btn { padding: 0 20px; }
+.stage { position: relative; background: var(--bg); }
+.map-pane {
+  position: relative; height: 68vh; height: clamp(400px, 68svh, 640px); overflow: hidden;
+  background: var(--water); border-block: 1px solid var(--hairline);
+}
+#map {
+  display: block; width: 100%; height: 100%; cursor: grab; touch-action: none;
+  -webkit-user-select: none; user-select: none;
+}
+#map:active { cursor: grabbing; }
+.map-pane.is-picking #map { cursor: crosshair; }
+.graticule { fill: none; stroke: var(--grat); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.wl path { fill: none; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.wl .w1, .wl .w3 { stroke: var(--waterline); }
+.wl .w2, .wl .w4 { stroke: var(--water); }
+.wl .w1 { stroke-width: 13; }
+.wl .w2 { stroke-width: 11; }
+.wl .w3 { stroke-width: 6.5; }
+.wl .w4 { stroke-width: 4.5; }
+.neighbors path {
+  fill: var(--land-near); stroke: var(--border-line); stroke-width: 0.6;
+  vector-effect: non-scaling-stroke; stroke-linejoin: round;
+}
+.provinces path {
+  fill: var(--land); stroke: var(--land); stroke-width: 0.6;
+  vector-effect: non-scaling-stroke; transition: fill 0.25s, stroke 0.25s;
+}
+.provinces path.is-dim { fill: var(--land-near); stroke: var(--land-near); }
+.borders { fill: none; stroke: var(--border-line); stroke-width: 1; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+.coast { fill: none; stroke: var(--coast); stroke-width: 0.8; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.labels text { pointer-events: none; }
+.lbl-prov {
+  font: 600 10px var(--font-body); letter-spacing: 0.22em; text-transform: uppercase; fill: var(--muted);
+  text-anchor: middle; paint-order: stroke; stroke: var(--land); stroke-width: 3px; stroke-linejoin: round;
+}
+.lbl-water { font: 500 10px var(--font-body); letter-spacing: 0.34em; text-transform: uppercase; fill: var(--water-ink); text-anchor: middle; }
+.lbl-water.is-lake {
+  font-size: 9px; letter-spacing: 0.2em;
+  paint-order: stroke; stroke: var(--water); stroke-width: 3px; stroke-linejoin: round;
+}
+.lbl-nation {
+  font: 600 9.5px var(--font-body); letter-spacing: 0.28em; text-transform: uppercase;
+  fill: var(--muted); text-anchor: middle; opacity: 0.7;
+}
+.markers { --ms: 1; }
+.leaders line { stroke: var(--muted); stroke-width: 1; opacity: 0.8; }
+.leaders circle { fill: var(--muted); }
+.site { cursor: pointer; }
+.site .hit { fill: transparent; }
+.site .halo {
+  fill: none; stroke: var(--ink); stroke-width: 1.5; opacity: 0;
+  transform-box: fill-box; transform-origin: center; transform: scale(var(--ms));
+}
+.site .mark {
+  fill: currentColor; stroke: var(--land); stroke-width: 4; paint-order: stroke; stroke-linejoin: round;
+  transform-box: fill-box; transform-origin: center; transform: scale(var(--ms)); transition: transform 0.15s;
+}
+.site:hover .mark, .site.is-hot .mark { transform: scale(calc(var(--ms) * 1.3)); }
+.site.is-selected .mark { transform: scale(calc(var(--ms) * 1.55)); }
+.site.is-selected .halo, .site.is-hot .halo { opacity: 1; }
+.site.is-suggestion .mark { fill: var(--land); stroke: currentColor; stroke-width: 2.4; paint-order: normal; }
+.site[data-kind="fossils"] { color: var(--k-fossils); }
+.site[data-kind="rocks"] { color: var(--k-rocks); }
+.site[data-kind="landforms"] { color: var(--k-landforms); }
+.site[data-kind="museums"] { color: var(--k-museums); }
+.sel-label {
+  font: 600 12px var(--font-body); letter-spacing: 0.1em; text-transform: uppercase; fill: var(--ink); pointer-events: none;
+  paint-order: stroke; stroke: var(--land); stroke-width: 4px; stroke-linejoin: round;
+}
+.site-labels text {
+  font: 500 11.5px var(--font-body); fill: var(--ink-2); pointer-events: none;
+  paint-order: stroke; stroke: var(--land); stroke-width: 3.5px; stroke-linejoin: round;
+}
+.ping {
+  fill: none; stroke: currentColor; stroke-width: 2; vector-effect: non-scaling-stroke; pointer-events: none;
+  transform-box: fill-box; transform-origin: center; animation: ping 0.9s ease-out forwards;
+}
+@keyframes ping { from { transform: scale(0.6); opacity: 0.8; } to { transform: scale(2.6); opacity: 0; } }
+.pick-mark circle { fill: none; stroke: var(--ink); stroke-width: 2; }
+.pick-mark line { stroke: var(--ink); stroke-width: 1.5; }
+.legend {
+  position: absolute; z-index: 5; bottom: 8px;
+  left: max(8px, env(safe-area-inset-left, 0px)); right: max(8px, env(safe-area-inset-right, 0px));
+  display: flex; gap: 2px; padding: 3px; overflow-x: auto; scrollbar-width: none;
+  background: var(--scrim); border: 1px solid var(--hairline);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.legend::-webkit-scrollbar { display: none; }
+.lg-row {
+  display: inline-flex; flex: 1 0 auto; align-items: center; justify-content: center; gap: 7px;
+  height: 34px; padding: 0 10px; border: 0; background: none; color: var(--ink); cursor: pointer; white-space: nowrap;
+  font: 600 11px/1 var(--font-body); letter-spacing: 0.12em; text-transform: uppercase;
+}
+.lg-row:hover { background: var(--hover); }
+.lg-row .count { color: var(--muted); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+.lg-row .long, .lg-row .count { display: none; }
+.lg-row[aria-pressed="false"] { color: var(--muted); }
+.lg-row[aria-pressed="false"] .glyph { opacity: 0.25; }
+.zoom-ctl {
+  position: absolute; z-index: 5; top: 10px; right: max(10px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 4px;
+}
+.zoom-ctl .icon-btn { width: 38px; height: 38px; }
+.hud { display: none; }
+.tip {
+  position: absolute; z-index: 9; pointer-events: none; padding: 7px 11px 8px;
+  background: var(--ink); color: var(--bg); font: 600 13px/1.3 var(--font-body); white-space: nowrap;
+  transform: translate(-50%, calc(-100% - 16px));
+}
+.tip.is-below { transform: translate(-50%, 18px); }
+.tip img { display: block; width: 120px; height: 80px; margin: 0 0 7px; object-fit: cover; }
+.tip .t-kind {
+  display: block; margin-bottom: 1px; font: 600 9.5px/1.4 var(--font-body);
+  letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.6;
+}
+.pick-banner {
+  position: absolute; z-index: 9; top: 10px; left: max(10px, env(safe-area-inset-left, 0px)); right: 58px;
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; max-width: 460px;
+  padding: 8px 8px 8px 16px; background: var(--ink); color: var(--bg);
+  font: 600 13px/1.35 var(--font-body); letter-spacing: 0.04em;
+}
+.pick-banner .btn { --fill: var(--bg); --on-fill: var(--ink); flex: none; }
+.map-error { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 24px; text-align: center; color: var(--ink-2); }
+.panel { background: var(--surface); }
+.panel-bar { display: none; }
+.bar-title { font: 600 12px/1 var(--font-body); letter-spacing: 0.24em; text-transform: uppercase; }
+.bar-back {
+  display: inline-flex; align-items: center; gap: 6px; height: 36px; margin-left: -10px; padding: 0 12px 0 6px;
+  border: 0; background: none; cursor: pointer;
+  font: 600 12px/1 var(--font-body); letter-spacing: 0.2em; text-transform: uppercase;
+}
+.bar-back:hover { background: var(--hover); }
+.list-title {
+  margin: 0; padding: 44px var(--pad-r) 8px var(--pad-l);
+  font: 700 36px/1 var(--font-display); letter-spacing: 0.01em; text-transform: uppercase;
+}
+.panel-tools {
+  display: grid; gap: 10px; padding: 16px var(--pad-r) 14px var(--pad-l);
+  background: var(--surface); border-bottom: 1px solid var(--hairline);
+}
+.search { position: relative; }
+.search .icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.search .field { padding-left: 38px; }
+.field {
+  width: 100%; min-width: 0; height: 42px; padding: 0 12px; border: 1px solid var(--line); border-radius: 0;
+  background: var(--raised); color: var(--ink); font-size: 14.5px;
+}
+.field::placeholder { color: var(--muted); }
+.field:focus-visible, .suggest input:focus-visible, .suggest select:focus-visible, .suggest textarea:focus-visible {
+  outline: none; border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink);
+}
+.list-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-top: 2px;
+  font: 600 10.5px/1.4 var(--font-body); letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.group h3 {
+  display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 24px var(--pad-r) 8px var(--pad-l);
+  font: 600 11px/1.2 var(--font-body); letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink-2);
+}
+.group h3 span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; }
+.group ul { list-style: none; margin: 0; padding: 0; }
+.site-row {
+  display: flex; align-items: center; gap: 14px; width: 100%; padding: 7px var(--pad-r) 7px var(--pad-l);
+  border: 0; background: none; text-align: left; cursor: pointer; transition: background-color 0.15s;
+}
+.site-row:hover { background: var(--hover); }
+.site-row[aria-current="true"] { background: var(--current); }
+.thumb {
+  display: grid; place-items: center; flex: none; width: 52px; height: 52px;
+  object-fit: cover; background: var(--raised);
+}
+.row-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.row-text .name { font-size: 15px; font-weight: 500; line-height: 1.3; }
+.row-text .meta {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 0 7px;
+  font: 600 10px/1.5 var(--font-body); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+}
+.row-text .meta .glyph { width: 11px; height: 11px; }
+.sw { display: inline-block; width: 12px; height: 4px; }
+.empty { display: grid; justify-items: start; gap: 14px; padding: 32px var(--pad-r) 32px var(--pad-l); color: var(--ink-2); }
+.empty p { margin: 0; }
+.list-note {
+  margin: 20px 0 0; padding: 18px var(--pad-r) 28px var(--pad-l); border-top: 1px solid var(--hairline);
+  font-size: 13px; line-height: 1.55; color: var(--muted);
+}
+.detail { padding-bottom: 32px; outline: none; }
+.d-top { position: relative; }
+.d-top img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; background: var(--raised); }
+.d-top.has-photo::after {
+  content: ""; position: absolute; inset: 30% 0 0; pointer-events: none;
+  background: linear-gradient(var(--shade-0), var(--shade));
+}
+.d-head { display: grid; gap: 8px; padding: 24px var(--pad-r) 0 var(--pad-l); }
+.d-top:not(.has-photo) .d-head { padding-right: 64px; }
+.d-top.has-photo .d-head { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; padding-bottom: 20px; }
+.kind-line {
+  display: flex; align-items: center; gap: 8px; margin: 0;
+  font: 600 11px/1.3 var(--font-body); letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-2);
+}
+.detail h2 {
+  margin: 0; font: 700 38px/0.92 var(--font-display); letter-spacing: 0.01em;
+  text-transform: uppercase; text-wrap: balance;
+}
+.d-prov { margin: 0; font: 600 11.5px/1.3 var(--font-body); letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-2); }
+.sheet-close { position: absolute; z-index: 2; top: 12px; right: 12px; }
+.panel .sheet-close { display: none; }
+.credit {
+  margin: 0; padding: 10px var(--pad-r) 0 var(--pad-l);
+  font: 500 11px/1.45 var(--font-body); color: var(--muted); overflow-wrap: anywhere;
+}
+.credit a { color: inherit; text-underline-offset: 2px; }
+.d-body { padding: 0 var(--pad-r) 0 var(--pad-l); }
+.by { margin: 18px 0 0; font-size: 13.5px; color: var(--ink-2); }
+.d-lead { margin: 20px 0 0; max-width: 62ch; font-size: 16.5px; line-height: 1.6; color: var(--ink); text-wrap: pretty; }
+.detail h3 {
+  margin: 30px 0 10px; font: 600 11px/1.3 var(--font-body); letter-spacing: 0.22em;
+  text-transform: uppercase; color: var(--muted);
+}
+.detail p.body { margin: 0; max-width: 62ch; line-height: 1.6; color: var(--ink-2); text-wrap: pretty; }
+.age { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; font-size: 14.5px; }
+.period {
+  display: inline-block; padding: 4px 8px; white-space: nowrap;
+  font: 700 10.5px/1.2 var(--font-body); letter-spacing: 0.14em; text-transform: uppercase;
+}
+.deep-time { position: relative; margin: 16px 2px 0; padding-top: 10px; }
+.dt-bar { display: flex; height: 6px; overflow: hidden; }
+.dt-bar span { display: block; height: 100%; }
+.dt-caret {
+  position: absolute; top: 0; width: 0; height: 0; margin-left: -5px;
+  border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 7px solid var(--ink);
+}
+.dt-line { position: absolute; top: 8px; width: 2px; height: 10px; margin-left: -1px; background: var(--ink); }
+.dt-ticks {
+  position: relative; height: 15px; margin-top: 6px;
+  font: 600 9.5px/1.5 var(--font-body); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+}
+.dt-ticks span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.dt-ticks span:first-child { transform: none; }
+.dt-ticks span:last-child { transform: translateX(-100%); }
+.spec { margin: 30px 0 0; border-top: 1px solid var(--hairline); }
+.spec-row {
+  display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: 12px;
+  padding: 12px 0; border-bottom: 1px solid var(--hairline);
+}
+.spec dt { font: 600 10.5px/1.7 var(--font-body); letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+.spec dd { margin: 0; min-width: 0; font-size: 14px; }
+.coords { font-variant-numeric: tabular-nums; }
+.more { margin-top: 26px; }
+.remove-zone {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 24px; padding-top: 16px;
+  border-top: 1px solid var(--hairline); font-size: 13.5px;
+}
+.detail-nav {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 30px; padding-top: 18px;
+  border-top: 1px solid var(--hairline); font: 600 10.5px/1 var(--font-body); letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.map-pane .detail {
+  --pad-l: 18px; --pad-r: 18px;
+  position: absolute; z-index: 7; bottom: 8px;
+  left: max(8px, env(safe-area-inset-left, 0px)); right: max(8px, env(safe-area-inset-right, 0px));
+  max-height: 74%; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 22px;
+  background: var(--surface); border: 1px solid var(--line);
+}
+.map-pane .detail h2 { font-size: 30px; }
+.map-pane .detail .d-top img { aspect-ratio: 16 / 9; }
+.suggest { display: grid; gap: 6px; padding: 24px var(--pad-r) 32px var(--pad-l); }
+.suggest-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.suggest h2 { margin: 0; font: 700 32px/1 var(--font-display); letter-spacing: 0.01em; text-transform: uppercase; }
+.suggest label, .suggest legend {
+  margin-top: 12px; padding: 0; font: 600 10.5px/1.4 var(--font-body);
+  letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-2);
+}
+.suggest .opt { font-weight: 500; letter-spacing: 0.04em; text-transform: none; color: var(--muted); }
+.suggest input, .suggest select, .suggest textarea {
+  width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 0;
+  background: var(--raised); color: var(--ink); font-size: 14.5px;
+}
+.suggest input, .suggest select { height: 42px; padding-block: 0; }
+.suggest textarea { min-height: 76px; resize: vertical; }
+.suggest fieldset { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 6px; }
+.row2 > div { display: grid; gap: 6px; min-width: 0; }
+.row2 label { margin-top: 0; }
+.hint { margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.form-error { margin: 8px 0 0; font-size: 13.5px; font-weight: 600; color: var(--critical); }
+.form-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.toast {
+  position: fixed; z-index: 40; left: 50%; bottom: max(20px, env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%); max-width: min(480px, calc(100% - 32px)); padding: 12px 18px;
+  background: var(--ink); color: var(--bg); font: 600 13.5px/1.4 var(--font-body); letter-spacing: 0.02em;
+}
+.highlights { background: var(--bg); }
+.hl-intro { display: grid; justify-items: start; gap: 16px; padding-block: 72px 40px; }
+.hl-intro h2 {
+  margin: 0; max-width: 16ch; font: 700 clamp(40px, 7vw, 84px)/0.9 var(--font-display);
+  letter-spacing: 0.01em; text-transform: uppercase; text-wrap: balance;
+}
+.hl-intro p { margin: 0; max-width: 52ch; font-size: 16.5px; line-height: 1.6; color: var(--ink-2); }
+.feature {
+  position: relative; isolation: isolate; display: flex; align-items: flex-end;
+  min-height: clamp(560px, 88vh, 980px); overflow: hidden; background: var(--raised);
+}
+.f-img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.feature::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(0deg, var(--shade) 0%, var(--shade) 25%, var(--shade-mid) 55%, var(--shade-0) 88%);
+}
+.f-body { display: grid; justify-items: start; gap: 14px; width: 100%; padding-block: 0 84px; text-shadow: 0 1px 14px var(--scrim); }
+.f-body .eyebrow { color: var(--ink); }
+.f-title {
+  margin: 0; max-width: 12ch; font: 700 clamp(48px, 8vw, 120px)/0.88 var(--font-display);
+  letter-spacing: 0.005em; text-transform: uppercase; text-wrap: balance;
+}
+.f-text { margin: 0; max-width: 46ch; font-size: 16.5px; line-height: 1.6; color: var(--ink-2); text-wrap: pretty; }
+.f-stat { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 6px 0 8px; }
+.f-num { font: 600 clamp(44px, 5vw, 72px)/0.9 var(--font-display); font-variant-numeric: tabular-nums; }
+.f-unit { font: 600 20px/1 var(--font-display); letter-spacing: 0.08em; text-transform: uppercase; }
+.f-label {
+  flex-basis: 100%; font: 600 10.5px/1.4 var(--font-body); letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--muted);
+}
+.f-credit {
+  position: absolute; bottom: 18px; margin: 0;
+  left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px));
+  font: 500 11px/1.45 var(--font-body); color: var(--ink-2); overflow-wrap: anywhere;
+}
+.f-credit a { color: inherit; text-underline-offset: 2px; }
+.site-foot { border-top: 1px solid var(--hairline); background: var(--bg); }
+.foot-inner { padding-block: 56px 32px; }
+.foot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 32px 48px; }
+.site-foot h2 {
+  margin: 0 0 12px; font: 600 11px/1.3 var(--font-body); letter-spacing: 0.22em;
+  text-transform: uppercase; color: var(--ink);
+}
+.site-foot p { margin: 0; max-width: 48ch; font-size: 13.5px; line-height: 1.6; color: var(--muted); }
+.foot-base {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px;
+  margin-top: 48px; padding-top: 22px; border-top: 1px solid var(--hairline);
+  font: 600 11px/1.3 var(--font-body); letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted);
+}
+@media (max-width: 479.98px) {
+  .brand-sub { display: none; }
+}
+@media (min-width: 900px) {
+  .gutter {
+    padding-left: max(40px, env(safe-area-inset-left, 0px));
+    padding-right: max(40px, env(safe-area-inset-right, 0px));
+  }
+  .stage {
+    height: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    min-height: 620px; overflow: hidden; background: var(--water);
+  }
+  .nav {
+    position: absolute; top: 0; left: 0; right: 0; gap: 36px; border-bottom: 0;
+    background: linear-gradient(var(--shade-mid), var(--shade-0)); pointer-events: none;
+  }
+  .nav > * { pointer-events: auto; }
+  .nav-links { display: flex; gap: 32px; }
+  .nav-actions { gap: 12px; }
+  .nav-actions .long { display: inline; }
+  .nav-actions .short { display: none; }
+  .hero {
+    position: absolute; top: var(--nav-h); bottom: 92px; left: max(40px, env(safe-area-inset-left, 0px));
+    width: var(--hero-w); padding: 0; gap: 22px; align-content: center; pointer-events: none;
+    transition: opacity 0.5s var(--ease), transform 0.5s var(--ease), visibility 0s;
+  }
+  .hero button { pointer-events: auto; }
+  .hero-shade {
+    display: block; position: absolute; z-index: 3; top: 0; bottom: 0; left: 0; width: calc(var(--hero-w) + 160px);
+    background: linear-gradient(90deg, var(--shade) 0%, var(--shade-mid) 55%, var(--shade-0) 100%);
+    pointer-events: none; transition: opacity 0.5s var(--ease);
+  }
+  .stage.hero-off .hero {
+    opacity: 0; transform: translateX(-24px); visibility: hidden;
+    transition: opacity 0.3s, transform 0.3s, visibility 0s 0.3s;
+  }
+  .stage.hero-off .hero-shade { opacity: 0; }
+  h1 { font-size: clamp(46px, min(5.4vw, 8.8vh), 92px); }
+  .lede { font-size: 16.5px; }
+  .stat-num { font-size: clamp(38px, min(3.6vw, 6.2vh), 56px); }
+  .hero-actions .btn { padding: 0 26px; }
+  .map-pane { position: absolute; inset: 0; height: auto; border: 0; }
+  .legend {
+    left: max(40px, env(safe-area-inset-left, 0px)); right: auto; bottom: 28px; max-width: calc(100% - 380px);
+    flex-wrap: wrap; gap: 6px; padding: 0; overflow: visible; background: none; border: 0;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .lg-row {
+    flex: none; gap: 8px; height: 36px; padding: 0 14px 0 12px; font-size: 11.5px;
+    border: 1px solid var(--hairline); background: var(--scrim);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  }
+  .lg-row:hover { border-color: var(--line); background: var(--scrim); }
+  .lg-row .long, .lg-row .count { display: inline; }
+  .lg-row .short { display: none; }
+  .lg-row[aria-pressed="false"] { border-style: dashed; }
+  .zoom-ctl {
+    top: 50%; right: max(24px, env(safe-area-inset-right, 0px)); gap: 6px;
+    transform: translateY(-50%); transition: right 0.5s var(--ease);
+  }
+  .zoom-ctl .icon-btn { width: 40px; height: 40px; }
+  .hud {
+    position: absolute; z-index: 5; right: max(40px, env(safe-area-inset-right, 0px)); bottom: 26px;
+    display: grid; justify-items: end; gap: 6px; pointer-events: none; transition: right 0.5s var(--ease);
+  }
+  .scale {
+    display: flex; align-items: center; gap: 10px; font: 600 11px/1 var(--font-body);
+    letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); font-variant-numeric: tabular-nums;
+  }
+  .scale-bar { display: flex; height: 5px; border: 1px solid var(--ink-2); }
+  .scale-bar i { flex: 1; }
+  .scale-bar i:nth-child(odd) { background: var(--ink-2); }
+  .hud-line {
+    margin: 0; font: 600 9.5px/1.3 var(--font-body); letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--muted); font-variant-numeric: tabular-nums;
+  }
+  .hud-ll { color: var(--ink-2); }
+  .hud-ll:empty { display: none; }
+  .stage.is-panel-open .zoom-ctl { right: calc(var(--panel-w) + 20px); }
+  .stage.is-panel-open .hud { right: calc(var(--panel-w) + 32px); }
+  .stage.is-panel-open .legend { max-width: calc(100% - var(--panel-w) - 250px); }
+  .stage.is-panel-open .hud-line { display: none; }
+  .pick-banner { top: calc(var(--nav-h) + 8px); left: max(40px, env(safe-area-inset-left, 0px)); right: auto; }
+  .panel {
+    --pad-l: 24px; --pad-r: 24px;
+    position: absolute; z-index: 8; top: var(--nav-h); right: 0; bottom: 0; width: var(--panel-w);
+    overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+    background: var(--glass); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+    border-top: 1px solid var(--hairline); border-left: 1px solid var(--hairline);
+    transform: translateX(100%); visibility: hidden;
+    transition: transform 0.5s var(--ease), visibility 0s 0.5s;
+  }
+  .stage.is-panel-open .panel { transform: none; visibility: visible; transition: transform 0.5s var(--ease), visibility 0s; }
+  .panel-bar {
+    position: sticky; top: 0; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    height: 56px; padding: 0 10px 0 24px; background: var(--surface); border-bottom: 1px solid var(--hairline);
+  }
+  .list-title { display: none; }
+  .panel-tools { position: sticky; top: 56px; z-index: 3; padding-top: 18px; }
+  #s-close { display: none; }
+  .hl-intro { padding-block: 120px 64px; }
+  .feature::before {
+    background:
+      linear-gradient(90deg, var(--shade) 0%, var(--shade-mid) 36%, var(--shade-0) 68%),
+      linear-gradient(0deg, var(--shade-mid) 0%, var(--shade-0) 40%);
+  }
+  .f-body { gap: 16px; padding-block: 0 104px; }
+  .f-credit { left: auto; right: max(40px, env(safe-area-inset-right, 0px)); bottom: 26px; max-width: 56ch; text-align: right; }
+  .foot-inner { padding-block: 72px 40px; }
+}
+@media (min-width: 900px) and (max-width: 1179.98px) {
+  .lg-row .long { display: none; }
+  .lg-row .short { display: inline; }
+}
+@media (min-width: 900px) {
+  .stage.is-panel-open .lg-row .long { display: none; }
+  .stage.is-panel-open .lg-row .short { display: inline; }
+}
+@media (min-width: 900px) and (max-height: 760px) {
+  .hero { gap: 16px; bottom: 84px; }
+  .lede { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ping { display: none; }
+  .site .mark, .provinces path, .btn, .icon-btn, .nav-link::after, .site-row,
+  .panel, .stage.is-panel-open .panel, .hero, .stage.hero-off .hero, .hero-shade, .zoom-ctl, .hud { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <section class="stage" id="stage" aria-label="Map of geological sites">
+    <header class="nav gutter" id="nav">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M2 21L12 3L22 21Z"/><path d="M6.5 14H17.5M4.5 17.5H19.5"/></svg>
+        <span class="brand-name">I-GYM</span>
+        <span class="brand-sub">Sri Lankan Chapter</span>
+      </div>
+      <nav class="nav-links" aria-label="Page">
+        <button type="button" class="nav-link" id="btn-index" aria-controls="panel" aria-expanded="false">Index</button>
+        <button type="button" class="nav-link" id="nav-highlights">Highlights</button>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" class="btn btn-sm" id="btn-csv" hidden><span class="long">Download CSV</span><span class="short">CSV</span></button>
+        <button type="button" class="btn btn-sm btn-solid" id="btn-suggest" hidden><span class="long">Suggest a site</span><span class="short">Suggest</span></button>
+      </div>
+    </header>
+
+    <div class="hero-shade" aria-hidden="true"></div>
+    <div class="hero gutter" id="hero">
+      <h1>Geological Sites of Sri Lanka</h1>
+      <p class="lede">Fossil sites, rock and mineral sites, landforms and museums in all nine provinces. Select a site on the map or open the index to read why it matters and how to visit.</p>
+      <div class="stats">
+        <p class="stat"><span class="stat-num">42</span><span class="stat-label">Sites</span></p>
+        <p class="stat"><span class="stat-num" id="stat-provs">13</span><span class="stat-label">Provinces</span></p>
+        <p class="stat"><span class="stat-num">2,524</span><span class="stat-label">Highest peak (m)</span></p>
+      </div>
+      <div class="hero-actions">
+        <button type="button" class="btn" id="hero-index">Browse all sites</button>
+        <button type="button" class="btn" id="hero-highlights">Highlights<svg class="icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M10 3V16M4.5 10.5L10 16L15.5 10.5"/></svg></button>
+      </div>
+    </div>
+
+    <div class="map-pane" id="map-pane" aria-label="Map">
+      <svg id="map" role="img" aria-label="Map of Sri Lanka showing geological sites. The index lists every site."></svg>
+      <div class="legend" id="legend" role="group" aria-label="Legend. Choose which kinds of site to show"></div>
+      <div class="zoom-ctl" role="group" aria-label="Map zoom">
+        <button type="button" class="icon-btn" id="zoom-in" aria-label="Zoom in"><svg class="icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 4V16M4 10H16"/></svg></button>
+        <button type="button" class="icon-btn" id="zoom-out" aria-label="Zoom out"><svg class="icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10H16"/></svg></button>
+        <button type="button" class="icon-btn" id="zoom-fit" aria-label="Show all of Sri Lanka"><svg class="icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 7V3H7M13 3H17V7M17 13V17H13M7 17H3V13"/></svg></button>
+      </div>
+      <div class="hud" aria-hidden="true">
+        <div class="scale"><span class="scale-bar" id="scale-bar"><i></i><i></i><i></i><i></i></span><span id="scale-label">500 km</span></div>
+        <p class="hud-line">Transverse Mercator · Natural Earth</p>
+        <p class="hud-line hud-ll" id="cursor-ll"></p>
+      </div>
+      <div class="pick-banner" id="pick-banner" hidden>
+        <span>Click the map where the site is.</span>
+        <button type="button" class="btn btn-sm" id="pick-cancel">Cancel</button>
+      </div>
+      <div class="tip" id="tip" hidden></div>
+      <p class="map-error" id="map-error" hidden>The map could not load. Every site is still in the index.</p>
+    </div>
+
+    <aside class="panel" id="panel" aria-label="Site index">
+      <div class="panel-bar">
+        <button type="button" class="bar-back" id="panel-back" hidden><svg class="icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M12 4L6 10L12 16"/></svg><span>Index</span></button>
+        <span class="bar-title" id="panel-title">Index</span>
+        <button type="button" class="icon-btn quiet" id="panel-close" aria-label="Close the panel"><svg class="icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 5L15 15M15 5L5 15"/></svg></button>
+      </div>
+
+      <article class="detail" id="detail" tabindex="-1" hidden></article>
+
+      <form class="suggest" id="suggest" hidden novalidate>
+        <div class="suggest-head">
+          <h2>Suggest a site</h2>
+          <button type="button" class="icon-btn quiet" id="s-close" aria-label="Close the form"><svg class="icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 5L15 15M15 5L5 15"/></svg></button>
+        </div>
+        <p class="hint">Suggestions show on the map for everyone, with an outlined marker, until the chapter checks them.</p>
+        <label for="s-name">Site name</label>
+        <input id="s-name" maxlength="80" autocomplete="off">
+        <div class="row2">
+          <div><label for="s-cat">Kind</label><select id="s-cat"></select></div>
+          <div><label for="s-prov">Province</label><select id="s-prov"></select></div>
+        </div>
+        <fieldset>
+          <legend>Location</legend>
+          <div class="row2">
+            <div><label for="s-lat">Latitude</label><input id="s-lat" inputmode="decimal" placeholder="7.96" autocomplete="off"></div>
+            <div><label for="s-lon">Longitude</label><input id="s-lon" inputmode="decimal" placeholder="80.76" autocomplete="off"></div>
+          </div>
+          <div><button type="button" class="btn btn-sm" id="s-pick">Pick on the map</button></div>
+          <p class="hint">For fossil sites, pin the nearest town, park or museum, never the fossil beds. Fossil pins are rounded to about 10 km.</p>
+        </fieldset>
+        <label for="s-why">Why it matters</label>
+        <textarea id="s-why" maxlength="400" rows="3"></textarea>
+        <label for="s-visit">How to visit <span class="opt">(optional)</span></label>
+        <textarea id="s-visit" maxlength="300" rows="2"></textarea>
+        <label for="s-link">Source link <span class="opt">(optional)</span></label>
+        <input id="s-link" type="url" placeholder="https://" autocomplete="off">
+        <p class="form-error" id="s-error" role="alert" hidden></p>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-solid" id="s-submit">Add suggestion</button>
+          <button type="button" class="btn" id="s-cancel">Cancel</button>
+        </div>
+      </form>
+
+      <div id="list-wrap">
+        <h2 class="list-title">Index</h2>
+        <div class="panel-tools">
+          <div class="search">
+            <svg class="icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M8.5 3.5a5 5 0 1 0 0 10a5 5 0 1 0 0-10ZM12.2 12.2L16.5 16.5"/></svg>
+            <label class="visually-hidden" for="f-q">Search sites</label>
+            <input class="field" id="f-q" type="search" placeholder="Search sites, places or periods" autocomplete="off">
+          </div>
+          <label class="visually-hidden" for="f-prov">Province</label>
+          <select class="field" id="f-prov">
+            <option value="">All provinces</option>
+          </select>
+          <div class="list-head">
+            <span id="list-count"></span>
+            <button type="button" class="link-btn" id="clear-filters" hidden>Clear filters</button>
+          </div>
+        </div>
+        <div id="list"></div>
+        <p class="list-note">Fossil sites are pinned at a nearby town, park or visitor centre, never at the fossil beds. Many sites are protected or sacred: check the rules before you visit, and never collect without permission.</p>
+      </div>
+    </aside>
+  </section>
+
+  <section class="highlights" id="highlights" aria-labelledby="hl-title">
+    <div class="hl-intro gutter">
+      <h2 id="hl-title">Highlights</h2>
+      <p>Five sites from the map, from the high plateau to the southern coast.</p>
+    </div>
+
+    <article class="feature" aria-labelledby="ft-horton-plains">
+      <div class="f-body gutter">
+        <p class="eyebrow">Central Province · Landform</p>
+        <h3 class="f-title" id="ft-horton-plains">Horton Plains and World&#x27;s End</h3>
+        <p class="f-text">The high plateau of Horton Plains ends suddenly at World&#x27;s End, a sheer cliff. On a clear morning the view reaches far across the southern lowlands.</p>
+        <p class="f-stat"><span class="f-num">870</span><span class="f-unit">m</span><span class="f-label">Drop at World's End</span></p>
+        <button type="button" class="btn" data-goto="horton-plains">View on map</button>
+      </div>
+      <p class="f-credit" data-credit="horton-plains"></p>
+    </article>
+
+    <article class="feature" aria-labelledby="ft-adams-peak">
+      <div class="f-body gutter">
+        <p class="eyebrow">Sabaragamuwa Province · Mountain</p>
+        <h3 class="f-title" id="ft-adams-peak">Adam&#x27;s Peak</h3>
+        <p class="f-text">Its steep cone rises above the ridges of the central highlands. Pilgrims of four religions climb thousands of steps by night to reach the sacred footprint on the summit by sunrise.</p>
+        <p class="f-stat"><span class="f-num">2,243</span><span class="f-unit">m</span><span class="f-label">Height</span></p>
+        <button type="button" class="btn" data-goto="adams-peak">View on map</button>
+      </div>
+      <p class="f-credit" data-credit="adams-peak"></p>
+    </article>
+
+    <article class="feature" aria-labelledby="ft-sigiriya">
+      <div class="f-body gutter">
+        <p class="eyebrow">Central Province · Inselberg</p>
+        <h3 class="f-title" id="ft-sigiriya">Sigiriya</h3>
+        <p class="f-text">A column of ancient crystalline rock, left standing as the land around it wore away. King Kashyapa built his palace on the summit in the 5th century.</p>
+        <p class="f-stat"><span class="f-num">180</span><span class="f-unit">m</span><span class="f-label">Height of the rock</span></p>
+        <button type="button" class="btn" data-goto="sigiriya">View on map</button>
+      </div>
+      <p class="f-credit" data-credit="sigiriya"></p>
+    </article>
+
+    <article class="feature" aria-labelledby="ft-bambarakanda">
+      <div class="f-body gutter">
+        <p class="eyebrow">Uva Province · Waterfall</p>
+        <h3 class="f-title" id="ft-bambarakanda">Bambarakanda Falls</h3>
+        <p class="f-text">Sri Lanka&#x27;s tallest waterfall, where the Kuda Oya drops over the edge of the highlands on its way to the Walawe River.</p>
+        <p class="f-stat"><span class="f-num">263</span><span class="f-unit">m</span><span class="f-label">Height of the falls</span></p>
+        <button type="button" class="btn" data-goto="bambarakanda">View on map</button>
+      </div>
+      <p class="f-credit" data-credit="bambarakanda"></p>
+    </article>
+
+    <article class="feature" aria-labelledby="ft-hambantota-salterns">
+      <div class="f-body gutter">
+        <p class="eyebrow">Southern Province · Rocks &amp; minerals</p>
+        <h3 class="f-title" id="ft-hambantota-salterns">Hambantota Salterns</h3>
+        <p class="f-text">In the dry south-east, seawater let into shallow pans evaporates in the sun and wind, leaving a crust of salt to be raked up.</p>
+        <button type="button" class="btn" data-goto="hambantota-salterns">View on map</button>
+      </div>
+      <p class="f-credit" data-credit="hambantota-salterns"></p>
+    </article>
+  </section>
+
+  <footer class="site-foot">
+    <div class="foot-inner gutter">
+      <div class="foot-grid">
+        <section>
+          <h2>Visiting</h2>
+          <p>Fossil sites are pinned at a nearby town, park or visitor centre, never at the fossil beds. Many sites are protected or sacred. Check the rules before you visit, and never collect without permission.</p>
+        </section>
+        <section>
+          <h2>Sources</h2>
+          <p>Facts checked in December 2026 against Wikipedia. Boundaries from Natural Earth. Period colours follow the International Chronostratigraphic Chart. Opening times and rules change, so check locally before you visit.</p>
+        </section>
+        <section>
+          <h2>Photos</h2>
+          <p>Every photo comes from Wikimedia Commons under a free licence, and each one is credited where it appears.</p>
+        </section>
+      </div>
+      <div class="foot-base">
+        <span>I-GYM Sri Lankan Chapter</span>
+        <button type="button" class="nav-link" id="to-top">Back to the map</button>
+      </div>
+    </div>
+  </footer>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</div>
+
+<script id="site-data" type="application/json">[{"id":"fa-hien-lena","name":"Fa-Hien Lena","cat":"fossils","prov":"WP","lat":6.6017,"lon":80.2183,"age":0.048,"ageText":"People lived here from about 48,000 years ago","sub":"Human fossils","why":"A large rock-shelter cave holding one of the oldest records of modern humans in South Asia. Burials, stone tools and bone arrowheads show people lived here from about 48,000 years ago, among the earliest bow-and-arrow hunters known outside Africa.","visit":"A cave temple, also called Pahiyangala, near Bulathsinhala in Kalutara District, reached by a climb of steps. Dress modestly and remove your shoes in the temple area.","link":"https://en.wikipedia.org/wiki/Fa_Hien_Cave","pin":"The cave, a temple open to visitors"},{"id":"batadombalena","name":"Batadombalena","cat":"fossils","prov":"SG","lat":6.7667,"lon":80.3667,"age":0.028,"ageText":"People lived here more than 28,000 years ago","sub":"Human fossils","why":"A rock shelter where Balangoda Man, an early modern human, left skeletons, stone tools and the remains of the animals they hunted. It is one of the sites showing that modern humans reached Sri Lanka tens of thousands of years ago.","visit":"The shelter lies in forest near Kuruwita in Ratnapura District. Go with a local guide. It is an archaeological site: do not dig or remove anything.","tags":["Archaeological site"],"link":"https://en.wikipedia.org/wiki/Batadombalena","pin":"Kuruwita, a town in Ratnapura District"},{"id":"belilena","name":"Belilena Cave","cat":"fossils","prov":"SG","lat":6.9972,"lon":80.4111,"age":0.03,"ageText":"Layers from about 30,000 to 9,000 years ago","sub":"Human fossils","why":"Layers of ash, bone tools and stone tools in this cave record people living here for about 20,000 years. Human skeletons in its 16,000-year-old layers belong to Balangoda Man, and sea salt shows they traded with the coast 80 km away.","visit":"About 8 km from Kitulgala in Kegalle District. Part of the cave is flooded, and reaching it needs a rope. It is an archaeological reserve.","tags":["Archaeological reserve"],"link":"https://en.wikipedia.org/wiki/Belilena_Cave","pin":"Kitulgala, a town in Kegalle District"},{"id":"tabbowa","name":"Tabbowa Jurassic Basin","cat":"fossils","prov":"NW","lat":8.0342,"lon":79.8353,"age":160,"ageText":"Plant fossils from the Jurassic","sub":"Plant fossils","why":"One of only two small patches of Jurassic rock in Sri Lanka, an island made mostly of far older crystalline rock. Its sandstones and shales keep fossil plants that grew when Sri Lanka was still part of Gondwana.","visit":"The beds are poorly exposed and lie on private or protected land. Jurassic fossils from Sri Lanka are shown at the National Museum of Natural History in Colombo.","link":"https://en.wikipedia.org/wiki/Geology_of_Sri_Lanka","pin":"Puttalam town"},{"id":"jaffna-limestone","name":"Jaffna Limestone","cat":"fossils","prov":"NP","lat":9.6647,"lon":80.0167,"age":15,"ageText":"Miocene limestone, about 5 to 23 million years old","sub":"Fossil limestone","why":"The flat Jaffna Peninsula is built of limestone that formed in a warm, shallow sea. It holds fossil shells and corals, and rainwater stored in the rock supplies the peninsula's wells and springs.","visit":"Limestone shows along the coast and in quarries around the peninsula. Ask the owner before entering a quarry, and never collect without permission.","link":"https://en.wikipedia.org/wiki/Geology_of_Sri_Lanka","pin":"Jaffna city"},{"id":"ratnapura-gem-fields","name":"Ratnapura Gem Fields","cat":"rocks","prov":"SG","lat":6.623,"lon":80.542,"age":550,"ageText":"Gems formed in rocks more than 550 million years old","sub":"Gem gravels","why":"Ratnapura means City of Gems. Sapphires, rubies, spinels and other gems weathered out of ancient rock collect in old river gravels, which miners reach by digging pits in the valley floors.","visit":"Gem pits and dealers are found all around Ratnapura and Pelmadulla. Visit a pit only with the owner's permission, and buy from licensed sellers.","link":"https://en.wikipedia.org/wiki/Ratnapura","pin":"Pelmadulla, a gem-mining town east of Ratnapura"},{"id":"bogala","name":"Bogala Graphite Mine","cat":"rocks","prov":"SG","lat":7.1158,"lon":80.31,"age":550,"ageText":"Graphite veins in rocks more than 550 million years old","sub":"Graphite mine","why":"Sri Lanka is known for vein graphite, nearly pure carbon that crystallised in cracks deep in the crust. Bogala's veins, mined since 1847, are only 20 to 40 cm thick but are worked more than 500 m underground, and their graphite is up to 99.9% carbon.","visit":"A working mine near Aruggammana in Kegalle District. Visits need permission from the operator.","link":"https://en.wikipedia.org/wiki/Bogala_Graphite_Mine"},{"id":"kahatagaha","name":"Kahatagaha Graphite Mine","cat":"rocks","prov":"NW","lat":7.575,"lon":80.5461,"age":550,"ageText":"Graphite veins in rocks more than 550 million years old","sub":"Graphite mine","why":"One of Sri Lanka's two largest graphite mines, worked since 1872. Like Bogala, it follows narrow veins of very pure graphite through the island's ancient metamorphic rocks.","visit":"A working, state-owned mine in Kurunegala District. Visits need permission from the operator.","link":"https://en.wikipedia.org/wiki/Kahatagaha_Graphite_Mine"},{"id":"eppawala","name":"Eppawala Phosphate Deposit","cat":"rocks","prov":"NC","lat":8.1425,"lon":80.4028,"sub":"Phosphate deposit","why":"Sri Lanka's only phosphate deposit, found in 1971. It formed from carbonatite, a rare igneous rock rich in the mineral apatite. About 60 million tonnes of phosphate lie within 4 km², mined since 1977 for fertiliser.","visit":"A working mine near Thalawa in Anuradhapura District. Visits need permission from the operator.","link":"https://en.wikipedia.org/wiki/Eppawala"},{"id":"pulmoddai","name":"Pulmoddai Mineral Sands","cat":"rocks","prov":"EP","lat":8.933,"lon":81.0,"age":0.005,"ageText":"Beach sands laid down in the last few thousand years","sub":"Mineral sands","why":"Waves sort heavy, dark mineral grains from the sand on this beach, building one of the world's richest mineral sand deposits. Heavy minerals such as ilmenite, rutile and zircon make up 50 to 60% of the sand and are mined for titanium and zirconium.","visit":"A working mineral sands mine on the coast north of Trincomalee. The mining area is closed to the public.","link":"https://en.wikipedia.org/wiki/Economy_of_Sri_Lanka"},{"id":"ussangoda","name":"Ussangoda","cat":"rocks","prov":"SP","lat":6.1,"lon":80.9894,"sub":"Serpentinite plateau","why":"A low red plateau by the sea, made of serpentinite, a rock that formed deep in the Earth. Its soil is rich in iron, nickel and chromium and so poor for plants that only grass and stunted shrubs grow. Local legend links it to Ravana.","visit":"Ussangoda National Park, on the coast road between Ambalantota and Tangalle. The beach below is a sea turtle nesting site.","tags":["National park"],"link":"https://en.wikipedia.org/wiki/Ussangoda_National_Park"},{"id":"hambantota-salterns","name":"Hambantota Salterns","cat":"rocks","prov":"SP","lat":6.14,"lon":81.15,"age":0.0001,"ageText":"Salt made each dry season","sub":"Salt pans","why":"Seawater let into shallow lagoon pans evaporates in the hot, dry, windy south-east, leaving a crust of salt. The salterns around Hambantota are among the island's main sources of salt.","visit":"Seen from the roads east of Hambantota town. The pans are a working salt field, so stay outside them.","pin":"The salt pans east of Hambantota town"},{"id":"sigiriya","name":"Sigiriya","cat":"landforms","prov":"CP","lat":7.9569,"lon":80.7597,"age":550,"ageText":"Rock more than 550 million years old","sub":"Inselberg","why":"A 180 m column of hard crystalline rock, left standing as the softer rock around it wore away. King Kashyapa built a palace on its flat summit in the 5th century.","visit":"Open daily. About 1,200 steps lead to the top, past the frescoes and the Lion Gate. Go early to avoid the heat and the crowds.","tags":["UNESCO World Heritage"],"link":"https://en.wikipedia.org/wiki/Sigiriya"},{"id":"dambulla","name":"Dambulla Rock","cat":"landforms","prov":"CP","lat":7.8567,"lon":80.6492,"age":550,"ageText":"Rock more than 550 million years old","sub":"Inselberg","why":"A great dome of rock rising 160 m above the plain. Its natural caves, used by monks for over 2,000 years, became Sri Lanka's largest cave temple, with 2,100 m² of painted walls.","visit":"Open daily. A stepped path climbs to the caves. Remove your shoes and cover your shoulders and knees.","tags":["UNESCO World Heritage"],"link":"https://en.wikipedia.org/wiki/Dambulla_cave_temple"},{"id":"ritigala","name":"Ritigala","cat":"landforms","prov":"NC","lat":8.11,"lon":80.65,"age":550,"ageText":"Rock more than 550 million years old","sub":"Mountain","why":"At 766 m, the highest mountain in northern Sri Lanka, rising 600 m above the dry plains. It catches more rain than anywhere else in the dry zone, so its forest is cooler and wetter than the land around it.","visit":"The ruins of an ancient forest monastery on its lower slopes are open to visitors. The upper mountain is a strict nature reserve and is closed.","tags":["Strict nature reserve"],"link":"https://en.wikipedia.org/wiki/Ritigala"},{"id":"ethagala","name":"Ethagala","cat":"landforms","prov":"NW","lat":7.485,"lon":80.3697,"age":550,"ageText":"Rock more than 550 million years old","sub":"Inselberg","why":"One of seven bare rocks that overlook Kurunegala. Its rounded shape looks like a crouching elephant, which gives it its name, Elephant Rock.","visit":"A road and steps lead to the temple and the 27 m Buddha statue on top, with wide views over the town.","link":"https://en.wikipedia.org/wiki/Ethagala"},{"id":"yapahuwa","name":"Yapahuwa","cat":"landforms","prov":"NW","lat":7.8168,"lon":80.3107,"age":550,"ageText":"Rock more than 550 million years old","sub":"Inselberg","why":"A granite rock rising almost 100 m above the plain. In 1272 it became Sri Lanka's capital for a short time, and a carved stone stairway still climbs to the old citadel.","visit":"Open daily. The upper stairway is steep, so wear good shoes.","link":"https://en.wikipedia.org/wiki/Yapahuwa"},{"id":"adams-peak","name":"Adam's Peak","cat":"landforms","prov":"SG","lat":6.8094,"lon":80.4997,"age":550,"ageText":"Rock more than 550 million years old","sub":"Mountain","why":"The steep 2,243 m cone stands out above the ridges around it. A 1.8 m footprint-shaped hollow in the summit rock, the Sri Pada, is sacred to Buddhists, Hindus, Muslims and Christians.","visit":"Most pilgrims climb by night from Nallathanni, near Hatton, to watch the sunrise. The season runs from about December to May. Thousands of steps: allow 3 to 4 hours up.","tags":["UNESCO World Heritage","Peak Wilderness Sanctuary"],"link":"https://en.wikipedia.org/wiki/Adam%27s_Peak"},{"id":"pidurutalagala","name":"Pidurutalagala","cat":"landforms","prov":"CP","lat":7.0008,"lon":80.7739,"age":550,"ageText":"Rock more than 550 million years old","sub":"Mountain","why":"Sri Lanka's highest mountain, 2,524 m, rising above Nuwara Eliya. Like most of the central highlands, its rock was transformed by heat and pressure deep in the crust more than 550 million years ago.","visit":"The summit is a military zone and closed to the public. Kirigalpoththa, the second-highest peak, can be climbed from Horton Plains.","link":"https://en.wikipedia.org/wiki/Pidurutalagala"},{"id":"horton-plains","name":"Horton Plains and World's End","cat":"landforms","prov":"CP","lat":6.8,"lon":80.8,"age":550,"ageText":"Rock more than 550 million years old","sub":"Plateau and cliff","why":"A high plateau at 2,100 to 2,300 m that ends at World's End, a cliff with an 870 m drop. Its grassland and cloud forest are the source of three major rivers: the Mahaweli, Kelani and Walawe.","visit":"Horton Plains National Park opens at dawn. A loop trail of about 9 km leads to World's End and Baker's Falls. Go early, before mist hides the view. Plastic is banned.","tags":["National park","UNESCO World Heritage"],"link":"https://en.wikipedia.org/wiki/Horton_Plains_National_Park"},{"id":"knuckles","name":"Knuckles Range","cat":"landforms","prov":"CP","lat":7.45,"lon":80.8,"age":550,"ageText":"Rock more than 550 million years old","sub":"Mountain range","why":"British surveyors named the range after a row of folded peaks that looks like the knuckles of a clenched fist. In a small area it holds conditions found in every climate zone of Sri Lanka.","visit":"Hiking trails start from villages around the range, in Kandy and Matale districts. Go with a local guide, as mist and rain come in fast.","tags":["UNESCO World Heritage","Conservation forest"],"link":"https://en.wikipedia.org/wiki/Knuckles_Mountain_Range"},{"id":"namunukula","name":"Namunukula","cat":"landforms","prov":"UP","lat":6.9331,"lon":81.1136,"age":550,"ageText":"Rock more than 550 million years old","sub":"Mountain range","why":"Its name means Nine Peaks, and the highest reaches 2,036 m. It is the first part of Sri Lanka seen from ships arriving from Sumatra, and Admiral Zheng He's fleet steered by it in the 15th century.","visit":"A hike of several hours from Namunukula village, near Badulla. Start early for clear views.","link":"https://en.wikipedia.org/wiki/Namunukula"},{"id":"ella-gap","name":"Ella Gap","cat":"landforms","prov":"UP","lat":6.8753,"lon":81.0461,"age":550,"ageText":"Rock more than 550 million years old","sub":"Mountain pass","why":"A deep gap in the edge of the central highlands. From Ella, at 1,041 m, it opens a view down to the southern plains far below.","visit":"Ella Rock and Little Adam's Peak are popular short hikes with views through the gap. Ravana Falls is nearby.","link":"https://en.wikipedia.org/wiki/Ella,_Sri_Lanka","pin":"Ella town"},{"id":"bambarakanda","name":"Bambarakanda Falls","cat":"landforms","prov":"UP","lat":6.7733,"lon":80.8311,"sub":"Waterfall","why":"Sri Lanka's tallest waterfall. The Kuda Oya, a tributary of the Walawe River, drops 263 m over the edge of the highlands.","visit":"In Kalupahana, about 5 km from the A4 highway. The falls are fullest after rain.","link":"https://en.wikipedia.org/wiki/Bambarakanda_Falls"},{"id":"diyaluma","name":"Diyaluma Falls","cat":"landforms","prov":"UP","lat":6.7333,"lon":81.0315,"sub":"Waterfall","why":"Sri Lanka's second-highest waterfall. The Punagala Oya drops 220 m over the edge of the highlands near Koslanda.","visit":"About 6 km from Koslanda, on the Colombo–Badulla road. The rock pools above the falls are dangerous after rain.","link":"https://en.wikipedia.org/wiki/Diyaluma_Falls"},{"id":"dunhinda","name":"Dunhinda Falls","cat":"landforms","prov":"UP","lat":7.0167,"lon":81.0667,"sub":"Waterfall","why":"The Badulu Oya drops 64 m here. The name comes from the Sinhala word dun, meaning mist or smoke, after the spray that rises from the base of the falls.","visit":"About 5 km from Badulla, then a walk along a forest path.","link":"https://en.wikipedia.org/wiki/Dunhinda_Falls"},{"id":"mahaweli","name":"Mahaweli River","cat":"landforms","prov":"CP","lat":7.2711,"lon":80.5956,"sub":"River","why":"Sri Lanka's longest river runs 335 km from the central highlands to the sea at Trincomalee. Its basin covers almost a fifth of the island.","visit":"Easy to see at Peradeniya, near Kandy, where the river curves around the Royal Botanic Gardens.","link":"https://en.wikipedia.org/wiki/Mahaweli_River","pin":"Royal Botanic Gardens, Peradeniya"},{"id":"trincomalee-harbour","name":"Trincomalee Harbour","cat":"landforms","prov":"EP","lat":8.5669,"lon":81.2311,"sub":"Natural harbour","why":"A deep, sheltered bay on the north-east coast and one of the largest natural harbours in the world. The Mahaweli River reaches the sea in its southern part.","visit":"Good views from Fort Frederick and Swami Rock in Trincomalee.","link":"https://en.wikipedia.org/wiki/Trincomalee_Harbour"},{"id":"kanniya","name":"Kanniya Hot Springs","cat":"landforms","prov":"EP","lat":8.6045,"lon":81.1713,"sub":"Hot springs","why":"Seven shallow wells, each about 1 m deep, filled by warm water rising from underground. Each well is a slightly different temperature.","visit":"A short drive from Trincomalee. There is a small entry fee.","link":"https://en.wikipedia.org/wiki/Kanniya_Hot_Springs"},{"id":"maha-oya","name":"Maha Oya Hot Springs","cat":"landforms","prov":"EP","lat":7.546,"lon":81.3774,"sub":"Hot springs","why":"Considered the hottest springs in Sri Lanka. Hot water rises from deep underground to fill a group of wells.","visit":"About 2 km from Maha Oya town in Ampara District.","link":"https://en.wikipedia.org/wiki/Mahaoya","pin":"Maha Oya town; the springs are 2 km away"},{"id":"pigeon-island","name":"Pigeon Island","cat":"landforms","prov":"EP","lat":8.7167,"lon":81.2,"sub":"Coral reef","why":"One of Sri Lanka's three marine national parks, 1 km off Nilaveli. Its reef, built by living corals in shallow water, has some of the best remaining coral in Sri Lanka.","visit":"Boats run from Nilaveli beach, mainly from April to October. Do not touch or stand on the coral.","tags":["Marine national park"],"link":"https://en.wikipedia.org/wiki/Pigeon_Island_National_Park"},{"id":"bar-reef","name":"Bar Reef","cat":"landforms","prov":"NW","lat":8.3833,"lon":79.7333,"sub":"Coral reef","why":"A system of coral reefs off the Kalpitiya peninsula, with the greatest variety of life of any coral reef in the waters around India and Sri Lanka.","visit":"Boat trips leave from Kalpitiya, mainly between November and April. Do not touch or stand on the coral.","tags":["Marine sanctuary"],"link":"https://en.wikipedia.org/wiki/Bar_Reef"},{"id":"puttalam-lagoon","name":"Puttalam Lagoon","cat":"landforms","prov":"NW","lat":8.1,"lon":79.7667,"sub":"Lagoon","why":"A 327 km² lagoon of brackish to salty water, sheltered from the sea by the long, narrow Kalpitiya peninsula.","visit":"Seen from the roads to Kalpitiya and from Puttalam. Salt pans line parts of its shore.","link":"https://en.wikipedia.org/wiki/Puttalam_Lagoon"},{"id":"wilpattu","name":"Wilpattu Villus","cat":"landforms","prov":"NW","lat":8.4333,"lon":80.0,"sub":"Natural lakes","why":"Wilpattu National Park is dotted with villus: natural, sand-rimmed hollows that fill with rainwater. Together with old reservoirs, there are about 106 lakes in the park.","visit":"Jeep safaris start from the park entrance west of Anuradhapura. It is one of the best parks in Sri Lanka for seeing leopards.","tags":["National park"],"link":"https://en.wikipedia.org/wiki/Wilpattu_National_Park"},{"id":"adams-bridge","name":"Adam's Bridge","cat":"landforms","prov":"NP","lat":9.121,"lon":79.5217,"sub":"Limestone shoals","why":"A 48 km chain of limestone shoals between Mannar Island and India's Pamban Island. The sea over it is rarely more than 1 m deep, and geological evidence suggests it was once a land link.","visit":"The first shoals are seen from Talaimannar, at the tip of Mannar Island.","link":"https://en.wikipedia.org/wiki/Adam%27s_Bridge"},{"id":"manalkadu","name":"Manalkadu Dunes","cat":"landforms","prov":"NP","lat":9.74,"lon":80.29,"sub":"Sand dunes","why":"Along the coast south-east of Point Pedro, sand dunes up to about 30 m high run for many kilometres, among the largest dunes in Sri Lanka.","visit":"Reached by road from Point Pedro. The dunes shift with the wind; keep out of fenced areas.","link":"https://en.wikipedia.org/wiki/Point_Pedro","pin":"The coast near Manalkadu"},{"id":"keerimalai","name":"Keerimalai Springs","cat":"landforms","prov":"NP","lat":9.8167,"lon":80.0,"sub":"Spring","why":"A freshwater spring that rises right beside the sea from the limestone under the Jaffna Peninsula. It feeds a bathing tank beside the Naguleswaram temple.","visit":"There are separate bathing tanks for men and women. Respect the temple's customs.","link":"https://en.wikipedia.org/wiki/Naguleswaram_temple"},{"id":"hummanaya","name":"Hummanaya Blowhole","cat":"landforms","prov":"SP","lat":5.9779,"lon":80.7369,"sub":"Blowhole","why":"Waves force seawater into a cavern under the shore and up through a hole in the rock, throwing spray 25 to 30 m into the air. It is Sri Lanka's only known blowhole.","visit":"About 1 km from Kudawella village, near Dikwella. It is most active when the sea is rough, usually in the south-west monsoon from May to September.","link":"https://en.wikipedia.org/wiki/Hummanaya"},{"id":"dondra-head","name":"Dondra Head","cat":"landforms","prov":"SP","lat":5.9234,"lon":80.5897,"sub":"Headland","why":"The southernmost point of Sri Lanka. Due south of it there is only open ocean until Antarctica.","visit":"Sri Lanka's tallest lighthouse stands on the headland, near Matara.","link":"https://en.wikipedia.org/wiki/Dondra"},{"id":"batticaloa-lagoon","name":"Batticaloa Lagoon","cat":"landforms","prov":"EP","lat":7.5667,"lon":81.6833,"sub":"Lagoon","why":"A long, narrow estuarine lagoon sheltered from the sea by a sand barrier. The city of Batticaloa lies on the land between the lagoon and the Indian Ocean.","visit":"Seen from the bridges and lagoon roads in Batticaloa.","link":"https://en.wikipedia.org/wiki/Batticaloa_Lagoon"},{"id":"natural-history-museum","name":"National Museum of Natural History","cat":"museums","prov":"WP","lat":6.9112,"lon":79.8611,"why":"Sri Lanka's natural history museum, opened in 1986. Its collections include Jurassic fossils from Sri Lanka, many kinds of rocks and over 5,000 mammal specimens.","visit":"In Colombo, next to the Colombo National Museum. Check the Department of National Museums for opening hours.","link":"https://en.wikipedia.org/wiki/National_Museum_of_Natural_History,_Colombo"},{"id":"ratnapura-museum","name":"National Museum of Ratnapura","cat":"museums","prov":"SG","lat":6.6844,"lon":80.3994,"why":"Exhibits on the geology, prehistory and wildlife of Sabaragamuwa Province. Its grounds have a park of life-size models of prehistoric animals believed to have lived in the region.","visit":"In Ratnapura town, in the Ehelepola Walauwa, a former nobleman's house. Check the Department of National Museums for opening hours.","link":"https://en.wikipedia.org/wiki/National_Museum_of_Ratnapura"}]</script>
+<script id="basemap-data" type="application/json">{"provinces":{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"code":"CP"},"geometry":{"type":"Polygon","coordinates":[[[80.643,6.754],[80.511,6.775],[80.491,6.791],[80.502,6.808],[80.495,6.815],[80.496,6.832],[80.507,6.842],[80.498,6.881],[80.475,6.898],[80.446,6.908],[80.437,6.937],[80.444,6.974],[80.432,6.988],[80.468,7.024],[80.464,7.048],[80.471,7.064],[80.449,7.112],[80.46,7.123],[80.495,7.128],[80.511,7.145],[80.532,7.148],[80.546,7.174],[80.52,7.203],[80.522,7.235],[80.51,7.25],[80.476,7.27],[80.478,7.289],[80.434,7.327],[80.422,7.357],[80.461,7.36],[80.458,7.371],[80.469,7.403],[80.516,7.39],[80.516,7.412],[80.531,7.42],[80.556,7.423],[80.542,7.449],[80.566,7.458],[80.574,7.488],[80.55,7.541],[80.552,7.562],[80.57,7.583],[80.573,7.616],[80.555,7.634],[80.546,7.698],[80.538,7.708],[80.531,7.742],[80.513,7.774],[80.497,7.781],[80.499,7.815],[80.52,7.831],[80.554,7.843],[80.572,7.864],[80.588,7.864],[80.6,7.856],[80.615,7.866],[80.636,7.887],[80.633,7.898],[80.655,7.926],[80.66,7.961],[80.678,7.959],[80.716,7.994],[80.756,8.012],[80.779,7.988],[80.778,7.971],[80.784,7.965],[80.792,7.962],[80.811,7.978],[80.853,7.963],[80.823,7.931],[80.796,7.806],[80.767,7.8],[80.76,7.773],[80.774,7.712],[80.772,7.692],[80.782,7.678],[80.808,7.673],[80.833,7.683],[80.853,7.701],[80.877,7.68],[80.884,7.715],[80.937,7.711],[80.989,7.721],[80.998,7.662],[80.978,7.568],[80.992,7.335],[81.014,7.263],[81.012,7.23],[80.985,7.205],[80.951,7.192],[80.956,7.14],[80.966,7.121],[80.954,7.103],[80.961,7.079],[80.907,6.986],[80.851,6.969],[80.836,6.954],[80.831,6.935],[80.817,6.919],[80.781,6.919],[80.782,6.903],[80.814,6.887],[80.835,6.845],[80.82,6.821],[80.839,6.811],[80.828,6.797],[80.753,6.762],[80.643,6.754]]]}},{"type":"Feature","properties":{"code":"EP"},"geometry":{"type":"MultiPolygon","coordinates":[[[[81.779,7.455],[81.793,7.466],[81.801,7.41],[81.808,7.41],[81.811,7.439],[81.821,7.459],[81.82,7.477],[81.835,7.466],[81.84,7.436],[81.856,7.412],[81.881,7.327],[81.876,7.092],[81.89,7.02],[81.885,6.98],[81.839,6.821],[81.832,6.765],[81.808,6.708],[81.78,6.664],[81.787,6.639],[81.776,6.61],[81.712,6.51],[81.679,6.521],[81.662,6.54],[81.638,6.542],[81.608,6.579],[81.634,6.946],[81.617,6.983],[81.61,7.021],[81.617,7.06],[81.587,7.077],[81.525,7.098],[81.5,7.151],[81.512,7.182],[81.549,7.219],[81.527,7.249],[81.524,7.27],[81.51,7.295],[81.488,7.314],[81.476,7.423],[81.463,7.428],[81.477,7.451],[81.458,7.456],[81.41,7.434],[81.399,7.414],[81.375,7.409],[81.382,7.373],[81.366,7.348],[81.345,7.336],[81.321,7.337],[81.326,7.262],[81.287,7.241],[81.247,7.333],[81.226,7.334],[81.211,7.348],[81.2,7.372],[81.186,7.44],[81.205,7.508],[81.201,7.558],[81.157,7.568],[81.108,7.541],[81.087,7.521],[81.046,7.508],[81.022,7.549],[81.006,7.603],[80.988,7.615],[80.998,7.662],[80.989,7.721],[81.063,7.728],[81.1,7.714],[81.129,7.684],[81.221,7.654],[81.24,7.693],[81.241,7.739],[81.227,7.816],[81.243,7.922],[81.266,7.938],[81.34,7.937],[81.308,8.048],[81.316,8.205],[81.31,8.257],[81.282,8.257],[81.252,8.224],[81.227,8.156],[81.201,8.15],[81.193,8.154],[81.204,8.162],[81.21,8.174],[81.205,8.219],[81.198,8.229],[81.185,8.228],[81.135,8.258],[81.041,8.277],[80.999,8.273],[80.987,8.285],[80.982,8.306],[80.951,8.324],[80.939,8.341],[80.924,8.337],[80.952,8.438],[80.979,8.46],[80.987,8.474],[80.98,8.49],[80.96,8.51],[80.919,8.582],[80.915,8.606],[80.896,8.626],[80.895,8.646],[80.911,8.682],[80.885,8.743],[80.884,8.786],[80.913,8.837],[80.88,8.871],[80.811,8.916],[80.781,8.917],[80.753,8.905],[80.766,8.937],[80.805,8.955],[80.87,8.966],[80.923,8.989],[80.923,8.973],[80.935,8.965],[80.915,8.944],[80.931,8.932],[80.948,8.933],[80.961,8.946],[80.979,8.98],[81.015,8.937],[81.047,8.882],[81.06,8.869],[81.093,8.852],[81.114,8.8],[81.15,8.777],[81.177,8.699],[81.182,8.712],[81.198,8.706],[81.195,8.696],[81.232,8.651],[81.232,8.633],[81.204,8.61],[81.225,8.617],[81.247,8.57],[81.25,8.546],[81.225,8.542],[81.23,8.558],[81.223,8.571],[81.212,8.573],[81.204,8.555],[81.218,8.523],[81.211,8.507],[81.177,8.531],[81.159,8.535],[81.142,8.528],[81.129,8.51],[81.134,8.501],[81.149,8.504],[81.17,8.521],[81.213,8.472],[81.235,8.466],[81.281,8.467],[81.297,8.477],[81.286,8.5],[81.323,8.515],[81.334,8.515],[81.357,8.496],[81.366,8.482],[81.388,8.391],[81.389,8.364],[81.377,8.373],[81.363,8.399],[81.352,8.405],[81.357,8.362],[81.362,8.35],[81.399,8.339],[81.448,8.128],[81.43,8.103],[81.404,8.192],[81.396,8.192],[81.396,8.137],[81.408,8.13],[81.418,8.106],[81.436,8.093],[81.452,8.095],[81.458,8.116],[81.464,8.116],[81.481,8.065],[81.52,7.999],[81.534,8.014],[81.54,7.986],[81.561,7.999],[81.566,7.987],[81.561,7.958],[81.595,7.917],[81.582,7.911],[81.576,7.889],[81.588,7.855],[81.608,7.832],[81.636,7.836],[81.654,7.798],[81.711,7.731],[81.713,7.712],[81.691,7.705],[81.643,7.754],[81.627,7.76],[81.613,7.759],[81.603,7.748],[81.595,7.726],[81.619,7.719],[81.636,7.733],[81.659,7.723],[81.665,7.716],[81.664,7.705],[81.712,7.651],[81.705,7.639],[81.712,7.623],[81.718,7.63],[81.714,7.644],[81.755,7.615],[81.773,7.568],[81.766,7.541],[81.773,7.524],[81.758,7.505],[81.78,7.472],[81.769,7.465],[81.771,7.457],[81.779,7.455]]],[[[81.739,7.66],[81.725,7.699],[81.73,7.728],[81.725,7.74],[81.738,7.727],[81.771,7.655],[81.806,7.599],[81.823,7.511],[81.823,7.491],[81.808,7.479],[81.787,7.497],[81.787,7.593],[81.739,7.66]]]]}},{"type":"Feature","properties":{"code":"NC"},"geometry":{"type":"Polygon","coordinates":[[[80.792,7.962],[80.778,7.971],[80.779,7.988],[80.756,8.012],[80.716,7.994],[80.678,7.959],[80.66,7.961],[80.655,7.926],[80.633,7.898],[80.636,7.887],[80.615,7.866],[80.6,7.856],[80.588,7.864],[80.572,7.864],[80.554,7.843],[80.52,7.831],[80.499,7.815],[80.474,7.839],[80.477,7.874],[80.461,7.938],[80.452,7.951],[80.422,7.958],[80.42,8.04],[80.405,8.053],[80.386,8.052],[80.368,8.063],[80.322,8.104],[80.27,8.119],[80.124,8.184],[80.103,8.196],[80.077,8.222],[80.056,8.222],[80.038,8.235],[80.022,8.227],[80.001,8.227],[79.97,8.346],[79.955,8.374],[79.966,8.399],[79.983,8.406],[79.989,8.422],[80.02,8.448],[80.038,8.486],[80.032,8.527],[80.05,8.522],[80.052,8.615],[80.044,8.673],[80.089,8.655],[80.138,8.655],[80.235,8.68],[80.236,8.648],[80.246,8.62],[80.276,8.608],[80.297,8.561],[80.338,8.546],[80.353,8.574],[80.371,8.581],[80.39,8.624],[80.429,8.675],[80.46,8.689],[80.495,8.667],[80.527,8.667],[80.579,8.71],[80.627,8.771],[80.651,8.789],[80.642,8.815],[80.624,8.839],[80.598,8.848],[80.596,8.87],[80.67,8.872],[80.699,8.893],[80.781,8.917],[80.811,8.916],[80.88,8.871],[80.913,8.837],[80.884,8.786],[80.885,8.743],[80.911,8.682],[80.895,8.646],[80.896,8.626],[80.915,8.606],[80.919,8.582],[80.96,8.51],[80.98,8.49],[80.987,8.474],[80.979,8.46],[80.952,8.438],[80.924,8.337],[80.939,8.341],[80.951,8.324],[80.982,8.306],[80.987,8.285],[80.999,8.273],[81.041,8.277],[81.135,8.258],[81.185,8.228],[81.198,8.229],[81.205,8.219],[81.21,8.174],[81.204,8.162],[81.193,8.154],[81.201,8.15],[81.227,8.156],[81.252,8.224],[81.282,8.257],[81.31,8.257],[81.316,8.205],[81.308,8.048],[81.34,7.937],[81.266,7.938],[81.243,7.922],[81.227,7.816],[81.241,7.739],[81.24,7.693],[81.221,7.654],[81.129,7.684],[81.1,7.714],[81.063,7.728],[80.937,7.711],[80.884,7.715],[80.877,7.68],[80.853,7.701],[80.833,7.683],[80.808,7.673],[80.782,7.678],[80.772,7.692],[80.774,7.712],[80.76,7.773],[80.767,7.8],[80.796,7.806],[80.823,7.931],[80.853,7.963],[80.811,7.978],[80.792,7.962]]]}},{"type":"Feature","properties":{"code":"NP"},"geometry":{"type":"MultiPolygon","coordinates":[[[[80.67,8.872],[80.596,8.87],[80.598,8.848],[80.624,8.839],[80.642,8.815],[80.651,8.789],[80.627,8.771],[80.579,8.71],[80.527,8.667],[80.495,8.667],[80.46,8.689],[80.429,8.675],[80.39,8.624],[80.371,8.581],[80.353,8.574],[80.338,8.546],[80.297,8.561],[80.276,8.608],[80.246,8.62],[80.236,8.648],[80.235,8.68],[80.138,8.655],[80.089,8.655],[80.044,8.673],[80.052,8.615],[80.05,8.522],[79.98,8.553],[79.951,8.555],[79.913,8.572],[79.942,8.642],[79.951,8.74],[79.926,8.802],[79.93,8.884],[79.925,8.92],[79.916,8.939],[79.947,8.949],[80.005,9.001],[80.048,9.026],[80.116,9.234],[80.116,9.306],[80.066,9.333],[80.053,9.392],[80.087,9.415],[80.141,9.43],[80.163,9.459],[80.197,9.473],[80.161,9.521],[80.068,9.578],[80.053,9.596],[80.085,9.595],[80.176,9.549],[80.233,9.534],[80.272,9.504],[80.278,9.493],[80.266,9.487],[80.272,9.473],[80.266,9.467],[80.287,9.453],[80.336,9.465],[80.427,9.5],[80.504,9.483],[80.567,9.455],[80.615,9.446],[80.547,9.492],[80.496,9.51],[80.471,9.528],[80.444,9.528],[80.429,9.518],[80.416,9.527],[80.369,9.53],[80.298,9.591],[80.186,9.649],[80.174,9.649],[80.176,9.624],[80.2,9.599],[80.194,9.586],[80.179,9.588],[80.115,9.636],[80.094,9.645],[80.136,9.604],[80.087,9.618],[80.039,9.645],[80.001,9.675],[79.947,9.693],[79.937,9.727],[79.91,9.768],[79.988,9.823],[80.067,9.816],[80.122,9.819],[80.13,9.777],[80.171,9.767],[80.18,9.756],[80.211,9.761],[80.222,9.754],[80.339,9.629],[80.444,9.576],[80.444,9.583],[80.408,9.602],[80.32,9.673],[80.248,9.755],[80.211,9.775],[80.154,9.788],[80.139,9.799],[80.137,9.814],[80.158,9.823],[80.227,9.83],[80.247,9.826],[80.261,9.816],[80.279,9.77],[80.41,9.617],[80.468,9.581],[80.744,9.36],[80.799,9.295],[80.787,9.289],[80.762,9.308],[80.737,9.309],[80.794,9.251],[80.814,9.239],[80.801,9.263],[80.804,9.272],[80.824,9.27],[80.882,9.145],[80.84,9.156],[80.834,9.142],[80.873,9.126],[80.875,9.104],[80.896,9.117],[80.916,9.062],[80.935,9.033],[80.958,9.018],[80.958,9.011],[80.944,9.001],[80.931,9.021],[80.875,9.041],[80.923,8.989],[80.87,8.966],[80.805,8.955],[80.766,8.937],[80.753,8.905],[80.699,8.893],[80.67,8.872]]],[[[79.701,9.099],[79.759,9.104],[79.842,9.077],[79.882,9.054],[79.917,9.021],[79.854,9.041],[79.91,8.973],[79.886,8.976],[79.8,9.049],[79.759,9.067],[79.703,9.08],[79.698,9.09],[79.701,9.099]]],[[[79.689,9.484],[79.666,9.491],[79.656,9.504],[79.659,9.555],[79.665,9.554],[79.676,9.535],[79.719,9.524],[79.731,9.5],[79.715,9.485],[79.689,9.484]]],[[[79.852,9.717],[79.861,9.756],[79.894,9.757],[79.888,9.724],[79.895,9.688],[79.903,9.679],[79.926,9.679],[79.934,9.655],[79.973,9.634],[79.978,9.624],[79.971,9.617],[79.958,9.617],[79.927,9.629],[79.896,9.617],[79.88,9.629],[79.841,9.699],[79.852,9.717]]]]}},{"type":"Feature","properties":{"code":"NW"},"geometry":{"type":"Polygon","coordinates":[[[80.422,7.357],[80.398,7.391],[80.374,7.395],[80.352,7.386],[80.35,7.347],[80.34,7.325],[80.28,7.314],[80.257,7.303],[80.194,7.257],[80.176,7.27],[80.134,7.325],[80.106,7.32],[80.081,7.303],[80.052,7.294],[80.025,7.313],[80.001,7.312],[79.963,7.283],[79.941,7.274],[79.924,7.281],[79.909,7.272],[79.897,7.274],[79.89,7.282],[79.828,7.276],[79.785,7.59],[79.779,7.603],[79.786,7.608],[79.793,7.603],[79.802,7.659],[79.789,7.688],[79.786,7.743],[79.76,7.868],[79.722,7.986],[79.697,8.098],[79.697,8.13],[79.704,8.123],[79.707,8.142],[79.697,8.219],[79.729,8.25],[79.749,8.304],[79.779,8.35],[79.744,8.281],[79.757,8.264],[79.779,8.26],[79.759,8.213],[79.746,8.206],[79.744,8.164],[79.728,8.111],[79.73,8.081],[79.752,8.055],[79.732,8.013],[79.764,7.99],[79.81,7.987],[79.834,8.003],[79.819,8.04],[79.796,8.062],[79.793,8.073],[79.827,8.137],[79.813,8.171],[79.813,8.213],[79.805,8.229],[79.807,8.24],[79.827,8.278],[79.848,8.438],[79.866,8.461],[79.874,8.538],[79.913,8.572],[79.951,8.555],[79.98,8.553],[80.032,8.527],[80.038,8.486],[80.02,8.448],[79.989,8.422],[79.983,8.406],[79.966,8.399],[79.955,8.374],[79.97,8.346],[80.001,8.227],[80.022,8.227],[80.038,8.235],[80.056,8.222],[80.077,8.222],[80.103,8.196],[80.124,8.184],[80.27,8.119],[80.322,8.104],[80.368,8.063],[80.386,8.052],[80.405,8.053],[80.42,8.04],[80.422,7.958],[80.452,7.951],[80.461,7.938],[80.477,7.874],[80.474,7.839],[80.499,7.815],[80.497,7.781],[80.513,7.774],[80.531,7.742],[80.538,7.708],[80.546,7.698],[80.555,7.634],[80.573,7.616],[80.57,7.583],[80.552,7.562],[80.55,7.541],[80.574,7.488],[80.566,7.458],[80.542,7.449],[80.556,7.423],[80.531,7.42],[80.516,7.412],[80.516,7.39],[80.469,7.403],[80.458,7.371],[80.461,7.36],[80.443,7.355],[80.422,7.357]]]}},{"type":"Feature","properties":{"code":"SG"},"geometry":{"type":"Polygon","coordinates":[[[80.928,6.688],[80.873,6.593],[80.864,6.55],[80.83,6.494],[80.839,6.462],[80.84,6.4],[80.865,6.36],[80.902,6.337],[80.92,6.296],[80.938,6.275],[80.948,6.25],[80.942,6.232],[80.885,6.247],[80.858,6.272],[80.82,6.266],[80.801,6.269],[80.727,6.295],[80.67,6.306],[80.675,6.321],[80.662,6.33],[80.663,6.34],[80.652,6.353],[80.61,6.353],[80.617,6.37],[80.602,6.397],[80.541,6.391],[80.534,6.375],[80.495,6.368],[80.487,6.38],[80.471,6.379],[80.408,6.402],[80.382,6.426],[80.303,6.547],[80.298,6.564],[80.313,6.57],[80.299,6.598],[80.251,6.634],[80.246,6.663],[80.215,6.692],[80.183,6.793],[80.18,6.814],[80.202,6.833],[80.177,6.859],[80.186,6.885],[80.21,6.918],[80.208,6.937],[80.222,6.949],[80.218,6.968],[80.201,6.976],[80.18,6.978],[80.182,6.995],[80.167,7.043],[80.185,7.101],[80.2,7.111],[80.207,7.128],[80.186,7.134],[80.162,7.128],[80.15,7.153],[80.154,7.181],[80.183,7.202],[80.185,7.236],[80.195,7.244],[80.194,7.257],[80.257,7.303],[80.28,7.314],[80.34,7.325],[80.35,7.347],[80.352,7.386],[80.374,7.395],[80.398,7.391],[80.413,7.377],[80.434,7.327],[80.478,7.289],[80.476,7.27],[80.51,7.25],[80.522,7.235],[80.52,7.203],[80.546,7.174],[80.532,7.148],[80.511,7.145],[80.495,7.128],[80.46,7.123],[80.449,7.112],[80.471,7.064],[80.464,7.048],[80.468,7.024],[80.432,6.988],[80.444,6.974],[80.437,6.937],[80.446,6.908],[80.475,6.898],[80.498,6.881],[80.507,6.842],[80.496,6.832],[80.495,6.815],[80.502,6.808],[80.491,6.791],[80.511,6.775],[80.643,6.754],[80.753,6.762],[80.809,6.792],[80.812,6.755],[80.827,6.762],[80.841,6.747],[80.858,6.741],[80.848,6.72],[80.821,6.708],[80.817,6.695],[80.827,6.678],[80.842,6.666],[80.865,6.662],[80.91,6.687],[80.928,6.688]]]}},{"type":"Feature","properties":{"code":"SP"},"geometry":{"type":"Polygon","coordinates":[[[80.714,5.958],[80.656,5.958],[80.591,5.924],[80.54,5.944],[80.482,5.937],[80.465,5.941],[80.444,5.971],[80.412,5.96],[80.379,5.965],[80.358,5.978],[80.341,5.971],[80.327,5.985],[80.248,6.009],[80.211,6.034],[80.204,6.026],[80.094,6.136],[80.093,6.149],[80.032,6.266],[80.012,6.361],[79.994,6.394],[79.982,6.441],[80.0,6.427],[80.017,6.435],[80.029,6.42],[80.104,6.39],[80.137,6.365],[80.18,6.357],[80.207,6.372],[80.238,6.375],[80.298,6.325],[80.293,6.388],[80.346,6.418],[80.382,6.426],[80.408,6.402],[80.471,6.379],[80.487,6.38],[80.495,6.368],[80.534,6.375],[80.541,6.391],[80.602,6.397],[80.617,6.37],[80.61,6.353],[80.652,6.353],[80.663,6.34],[80.662,6.33],[80.675,6.321],[80.67,6.306],[80.727,6.295],[80.801,6.269],[80.82,6.266],[80.858,6.272],[80.885,6.247],[80.942,6.232],[80.948,6.25],[80.938,6.275],[80.92,6.296],[81.02,6.351],[81.01,6.373],[81.015,6.396],[81.041,6.397],[81.049,6.408],[81.049,6.422],[81.061,6.413],[81.071,6.424],[81.121,6.421],[81.138,6.415],[81.145,6.396],[81.155,6.395],[81.188,6.403],[81.222,6.353],[81.247,6.343],[81.284,6.368],[81.399,6.412],[81.41,6.408],[81.437,6.418],[81.465,6.412],[81.486,6.463],[81.48,6.493],[81.524,6.52],[81.563,6.553],[81.59,6.558],[81.608,6.579],[81.638,6.542],[81.662,6.54],[81.679,6.521],[81.712,6.51],[81.681,6.462],[81.65,6.431],[81.592,6.39],[81.548,6.371],[81.362,6.225],[81.325,6.205],[81.204,6.163],[81.203,6.178],[81.188,6.182],[81.176,6.15],[81.113,6.12],[80.903,6.071],[80.877,6.061],[80.862,6.04],[80.835,6.045],[80.809,6.035],[80.732,5.978],[80.714,5.958]]]}},{"type":"Feature","properties":{"code":"UP"},"geometry":{"type":"Polygon","coordinates":[[[80.92,6.296],[80.902,6.337],[80.865,6.36],[80.84,6.4],[80.839,6.462],[80.83,6.494],[80.864,6.55],[80.883,6.615],[80.928,6.688],[80.91,6.687],[80.865,6.662],[80.842,6.666],[80.817,6.695],[80.821,6.708],[80.852,6.724],[80.858,6.741],[80.841,6.747],[80.827,6.762],[80.812,6.755],[80.809,6.792],[80.828,6.797],[80.839,6.811],[80.82,6.821],[80.835,6.845],[80.814,6.887],[80.782,6.903],[80.781,6.919],[80.817,6.919],[80.831,6.935],[80.836,6.954],[80.851,6.969],[80.907,6.986],[80.961,7.079],[80.954,7.103],[80.966,7.121],[80.956,7.14],[80.951,7.192],[80.985,7.205],[81.012,7.23],[81.014,7.263],[80.992,7.335],[80.978,7.568],[80.988,7.615],[81.006,7.603],[81.022,7.549],[81.046,7.508],[81.087,7.521],[81.108,7.541],[81.157,7.568],[81.201,7.558],[81.205,7.508],[81.186,7.44],[81.2,7.372],[81.211,7.348],[81.226,7.334],[81.247,7.333],[81.287,7.241],[81.326,7.262],[81.321,7.337],[81.345,7.336],[81.366,7.348],[81.382,7.373],[81.375,7.409],[81.399,7.414],[81.41,7.434],[81.458,7.456],[81.477,7.451],[81.463,7.428],[81.476,7.423],[81.488,7.314],[81.51,7.295],[81.524,7.27],[81.527,7.249],[81.549,7.219],[81.512,7.182],[81.5,7.151],[81.525,7.098],[81.587,7.077],[81.617,7.06],[81.61,7.021],[81.617,6.983],[81.634,6.946],[81.608,6.579],[81.59,6.558],[81.563,6.553],[81.524,6.52],[81.48,6.493],[81.486,6.463],[81.465,6.412],[81.437,6.418],[81.41,6.408],[81.399,6.412],[81.284,6.368],[81.247,6.343],[81.222,6.353],[81.188,6.403],[81.155,6.395],[81.145,6.396],[81.138,6.415],[81.121,6.421],[81.071,6.424],[81.061,6.413],[81.049,6.422],[81.049,6.408],[81.041,6.397],[81.015,6.396],[81.01,6.373],[81.02,6.351],[80.998,6.334],[80.97,6.325],[80.92,6.296]]]}},{"type":"Feature","properties":{"code":"WP"},"geometry":{"type":"Polygon","coordinates":[[[79.978,6.458],[79.964,6.472],[79.965,6.478],[79.978,6.479],[79.97,6.535],[79.863,6.807],[79.848,6.89],[79.848,6.962],[79.862,7.012],[79.814,7.181],[79.82,7.206],[79.82,7.19],[79.848,7.123],[79.854,7.123],[79.862,7.137],[79.862,7.167],[79.854,7.192],[79.836,7.198],[79.826,7.21],[79.834,7.233],[79.828,7.276],[79.89,7.282],[79.897,7.274],[79.909,7.272],[79.924,7.281],[79.941,7.274],[79.963,7.283],[80.001,7.312],[80.025,7.313],[80.052,7.294],[80.081,7.303],[80.106,7.32],[80.134,7.325],[80.176,7.27],[80.194,7.257],[80.195,7.244],[80.185,7.236],[80.183,7.202],[80.154,7.181],[80.15,7.153],[80.162,7.128],[80.186,7.134],[80.207,7.128],[80.2,7.111],[80.185,7.101],[80.167,7.043],[80.182,6.995],[80.18,6.978],[80.201,6.976],[80.218,6.968],[80.222,6.949],[80.208,6.937],[80.21,6.918],[80.186,6.885],[80.177,6.859],[80.202,6.833],[80.18,6.814],[80.2,6.747],[80.199,6.731],[80.215,6.692],[80.246,6.663],[80.251,6.634],[80.299,6.598],[80.313,6.57],[80.298,6.564],[80.303,6.547],[80.382,6.426],[80.346,6.418],[80.293,6.388],[80.298,6.325],[80.238,6.375],[80.207,6.372],[80.18,6.357],[80.137,6.365],[80.104,6.39],[80.029,6.42],[80.017,6.435],[80.0,6.427],[79.982,6.441],[79.978,6.458]]]}}]},"neighbors":{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"code":"IND"},"geometry":{"type":"MultiPolygon","coordinates":[[[[82.171,16.5],[82.069,16.444],[82.037,16.448],[81.993,16.408],[81.862,16.375],[81.763,16.323],[81.718,16.312],[81.656,16.337],[81.568,16.346],[81.574,16.358],[81.557,16.373],[81.54,16.374],[81.549,16.352],[81.496,16.361],[81.417,16.34],[81.428,16.366],[81.411,16.383],[81.376,16.367],[81.317,16.367],[81.249,16.32],[81.26,16.289],[81.23,16.244],[81.162,16.057],[81.15,15.97],[81.027,15.881],[80.999,15.847],[81.019,15.792],[81.013,15.778],[80.91,15.853],[80.909,15.983],[80.896,16.031],[80.889,16.004],[80.875,16.017],[80.891,15.978],[80.89,15.895],[80.807,15.716],[80.803,15.842],[80.776,15.884],[80.67,15.908],[80.663,15.889],[80.618,15.888],[80.571,15.869],[80.554,15.881],[80.36,15.776],[80.28,15.701],[80.201,15.518],[80.198,15.503],[80.211,15.497],[80.127,15.388],[80.091,15.305],[80.082,15.204],[80.053,15.093],[80.055,15.014],[80.111,14.705],[80.16,14.663],[80.178,14.606],[80.17,14.586],[80.142,14.571],[80.197,14.565],[80.176,14.469],[80.175,14.345],[80.128,14.257],[80.087,14.25],[80.047,14.207],[80.051,14.196],[80.073,14.202],[80.121,14.242],[80.136,14.229],[80.126,14.149],[80.15,14.028],[80.249,13.8],[80.245,13.756],[80.221,13.697],[80.31,13.479],[80.314,13.441],[80.245,13.592],[80.142,13.729],[80.136,13.619],[80.121,13.627],[80.118,13.675],[80.094,13.695],[80.091,13.659],[80.053,13.619],[80.056,13.595],[80.119,13.501],[80.22,13.488],[80.266,13.468],[80.262,13.451],[80.307,13.413],[80.327,13.43],[80.348,13.349],[80.334,13.243],[80.32,13.249],[80.314,13.215],[80.334,13.221],[80.307,13.146],[80.314,13.106],[80.286,13.068],[80.252,12.763],[80.229,12.675],[80.196,12.614],[80.18,12.533],[80.096,12.362],[80.06,12.334],[80.005,12.256],[79.944,12.218],[80.005,12.242],[79.862,12.022],[79.862,11.978],[79.786,11.769],[79.752,11.577],[79.786,11.426],[79.797,11.435],[79.793,11.454],[79.817,11.443],[79.819,11.381],[79.75,11.374],[79.676,11.296],[79.752,11.341],[79.759,11.358],[79.797,11.359],[79.833,11.342],[79.855,11.16],[79.841,10.95],[79.86,10.551],[79.857,10.293],[79.851,10.282],[79.795,10.269],[79.779,10.275],[79.78,10.297],[79.757,10.309],[79.633,10.329],[79.614,10.31],[79.759,10.282],[79.774,10.274],[79.76,10.258],[79.557,10.299],[79.552,10.313],[79.604,10.329],[79.587,10.344],[79.529,10.338],[79.532,10.323],[79.46,10.308],[79.398,10.325],[79.286,10.253],[79.269,10.198],[79.248,10.189],[79.236,10.167],[79.254,10.054],[79.279,10.036],[79.2,9.97],[79.094,9.802],[78.981,9.667],[78.977,9.638],[78.938,9.584],[78.913,9.474],[78.933,9.416],[78.96,9.385],[79.04,9.315],[79.075,9.3],[79.252,9.289],[79.32,9.323],[79.341,9.316],[79.334,9.278],[79.354,9.241],[79.454,9.159],[79.424,9.159],[79.361,9.213],[79.293,9.25],[79.165,9.274],[79.129,9.256],[79.087,9.254],[78.989,9.278],[78.957,9.275],[78.929,9.254],[78.844,9.244],[78.728,9.187],[78.676,9.184],[78.635,9.145],[78.486,9.125],[78.412,9.1],[78.24,8.966],[78.183,8.877],[78.162,8.753],[78.2,8.77],[78.21,8.788],[78.215,8.765],[78.169,8.734],[78.14,8.681],[78.143,8.658],[78.115,8.658],[78.142,8.593],[78.128,8.488],[78.08,8.432],[78.056,8.364],[78.0,8.345],[77.806,8.229],[77.768,8.182],[77.595,8.139],[77.561,8.115],[77.565,8.083],[77.511,8.076],[77.45,8.087],[77.309,8.131],[76.996,8.368],[76.88,8.521],[76.827,8.57],[76.814,8.601],[76.696,8.74],[76.645,8.819],[76.544,8.913],[76.559,8.925],[76.573,8.904],[76.621,8.925],[76.582,8.92],[76.574,8.943],[76.603,8.973],[76.658,8.966],[76.634,8.987],[76.668,9.007],[76.644,9.008],[76.621,8.987],[76.583,9.001],[76.559,8.952],[76.551,8.966],[76.565,8.994],[76.539,8.973],[76.538,8.939],[76.528,8.947],[76.46,9.115],[76.462,9.138],[76.477,9.117],[76.483,9.172],[76.462,9.151],[76.428,9.245],[76.415,9.247],[76.443,9.145],[76.363,9.325],[76.312,9.493],[76.277,9.809],[76.236,9.953],[76.251,9.963],[76.291,9.909],[76.257,9.909],[76.267,9.876],[76.277,9.871],[76.284,9.891],[76.281,9.843],[76.3,9.848],[76.297,9.871],[76.309,9.88],[76.339,9.699],[76.346,9.816],[76.32,9.862],[76.333,9.871],[76.359,9.816],[76.368,9.716],[76.394,9.679],[76.373,9.624],[76.357,9.521],[76.459,9.497],[76.503,9.535],[76.448,9.563],[76.428,9.555],[76.407,9.569],[76.42,9.594],[76.415,9.683],[76.403,9.711],[76.394,9.706],[76.38,9.785],[76.394,9.843],[76.359,9.915],[76.312,9.967],[76.294,9.951],[76.278,9.978],[76.274,10.036],[76.255,10.048],[76.245,10.102],[76.228,10.11],[76.215,10.138],[76.208,10.117],[76.243,9.987],[76.215,10.024],[76.182,10.106],[76.178,10.171],[76.224,10.197],[76.24,10.239],[76.223,10.234],[76.195,10.269],[76.208,10.235],[76.202,10.2],[76.171,10.194],[76.153,10.22],[76.106,10.385],[76.07,10.433],[76.052,10.514],[76.008,10.567],[75.922,10.766],[75.942,10.796],[75.911,10.809],[75.895,10.85],[75.833,11.098],[75.731,11.332],[75.742,11.359],[75.736,11.372],[75.722,11.367],[75.665,11.463],[75.609,11.485],[75.531,11.694],[75.506,11.727],[75.38,11.865],[75.356,11.858],[75.325,11.899],[75.308,11.932],[75.4,11.92],[75.383,11.946],[75.393,11.975],[75.349,11.948],[75.302,11.966],[75.281,12.011],[75.33,12.013],[75.304,12.043],[75.264,12.013],[75.277,11.967],[75.222,12.022],[75.209,12.008],[75.194,12.022],[75.131,12.208],[75.14,12.249],[75.105,12.221],[75.083,12.306],[74.992,12.462],[74.856,12.759],[74.852,12.797],[74.828,12.825],[74.825,12.838],[74.859,12.825],[74.941,12.879],[74.851,12.857],[74.818,12.862],[74.77,13.052],[74.783,13.085],[74.763,13.119],[74.715,13.331],[74.689,13.382],[74.681,13.468],[74.694,13.415],[74.708,13.413],[74.677,13.527],[74.667,13.633],[74.677,13.63],[74.681,13.647],[74.71,13.641],[74.736,13.654],[74.713,13.656],[74.688,13.686],[74.701,13.695],[74.688,13.712],[74.66,13.66],[74.615,13.836],[74.584,13.904],[74.495,14.031],[74.467,14.181],[74.429,14.24],[74.433,14.263],[74.471,14.249],[74.509,14.25],[74.428,14.284],[74.415,14.301],[74.413,14.345],[74.352,14.53],[74.389,14.463],[74.407,14.462],[74.401,14.48],[74.428,14.476],[74.372,14.53],[74.379,14.545],[74.359,14.545],[74.359,14.571],[74.343,14.564],[74.339,14.524],[74.301,14.527],[74.295,14.587],[74.339,14.613],[74.276,14.61],[74.253,14.719],[74.22,14.738],[74.194,14.716],[74.174,14.75],[74.153,14.75],[74.096,14.793],[74.091,14.811],[74.109,14.803],[74.119,14.832],[74.14,14.839],[74.16,14.826],[74.179,14.856],[74.233,14.865],[74.235,14.877],[74.208,14.901],[74.141,14.853],[74.112,14.846],[74.091,14.888],[74.036,14.921],[74.031,14.995],[73.996,15.011],[73.964,15.065],[73.913,15.079],[73.929,15.121],[73.962,15.152],[73.954,15.168],[73.947,15.161],[73.891,15.343],[73.883,15.355],[73.827,15.365],[73.783,15.408],[73.885,15.398],[73.9,15.408],[73.933,15.395],[73.954,15.366],[73.968,15.374],[73.928,15.417],[73.842,15.449],[73.796,15.449],[73.818,15.497],[73.872,15.511],[73.86,15.521],[73.866,15.538],[73.786,15.492],[73.766,15.497],[73.751,15.513],[73.756,15.538],[73.737,15.572],[73.737,15.599],[73.76,15.632],[73.838,15.661],[73.784,15.659],[73.728,15.62],[73.718,15.627],[73.686,15.704],[73.701,15.723],[73.646,15.737],[73.646,15.792],[73.605,15.881],[73.512,15.966],[73.614,16.028],[73.969,16.196],[74.339,16.328],[74.72,16.423],[75.108,16.481],[75.5,16.5],[82.171,16.5]]],[[[80.983,15.781],[80.985,15.762],[80.943,15.741],[80.868,15.812],[80.879,15.84],[80.888,15.847],[80.937,15.819],[80.983,15.781]]],[[[73.681,10.828],[73.673,10.825],[73.671,10.83],[73.681,10.828]]],[[[73.656,10.145],[73.658,10.139],[73.655,10.142],[73.656,10.145]]],[[[73.644,10.095],[73.637,10.063],[73.633,10.057],[73.644,10.095]]],[[[73.048,8.268],[73.084,8.308],[73.057,8.26],[73.024,8.255],[73.022,8.274],[73.029,8.26],[73.048,8.268]]],[[[73.011,11.49],[73.006,11.48],[73.013,11.502],[73.011,11.49]]],[[[72.77,11.204],[72.796,11.257],[72.775,11.187],[72.77,11.204]]],[[[72.75,11.119],[72.745,11.11],[72.74,11.109],[72.75,11.119]]],[[[72.716,11.694],[72.705,11.687],[72.701,11.686],[72.705,11.692],[72.716,11.694]]],[[[72.65,10.567],[72.627,10.555],[72.651,10.573],[72.65,10.567]]],[[[72.549,10.779],[72.541,10.773],[72.542,10.778],[72.549,10.779]]],[[[72.173,10.809],[72.179,10.849],[72.2,10.878],[72.173,10.809]]]]}},{"type":"Feature","properties":{"code":"MDV"},"geometry":{"type":"MultiPolygon","coordinates":[[[[73.749,3.448],[73.753,3.446],[73.753,3.446],[73.749,3.448]]],[[[73.703,4.453],[73.7,4.449],[73.7,4.452],[73.703,4.453]]],[[[73.703,4.435],[73.698,4.431],[73.697,4.431],[73.703,4.435]]],[[[73.668,4.394],[73.668,4.387],[73.666,4.386],[73.668,4.394]]],[[[73.643,5.344],[73.64,5.342],[73.64,5.342],[73.643,5.344]]],[[[73.632,4.368],[73.637,4.364],[73.634,4.365],[73.632,4.368]]],[[[73.63,5.419],[73.637,5.403],[73.632,5.386],[73.63,5.419]]],[[[73.63,5.333],[73.627,5.331],[73.623,5.332],[73.63,5.333]]],[[[73.613,3.103],[73.608,3.1],[73.613,3.107],[73.613,3.103]]],[[[73.608,4.358],[73.612,4.357],[73.61,4.356],[73.608,4.358]]],[[[73.596,4.342],[73.592,4.34],[73.589,4.341],[73.596,4.342]]],[[[73.594,5.283],[73.578,5.275],[73.57,5.277],[73.594,5.283]]],[[[73.586,2.962],[73.577,2.951],[73.578,2.957],[73.586,2.962]]],[[[73.568,2.11],[73.58,2.106],[73.562,2.095],[73.568,2.11]]],[[[73.564,2.955],[73.562,2.946],[73.562,2.95],[73.564,2.955]]],[[[73.551,2.073],[73.551,2.078],[73.556,2.083],[73.551,2.073]]],[[[73.55,4.615],[73.554,4.614],[73.552,4.613],[73.55,4.615]]],[[[73.549,1.911],[73.541,1.892],[73.553,1.932],[73.549,1.911]]],[[[73.553,4.237],[73.538,4.183],[73.511,4.162],[73.431,4.185],[73.512,4.186],[73.533,4.231],[73.553,4.237]]],[[[73.549,2.893],[73.551,2.891],[73.549,2.888],[73.549,2.893]]],[[[73.55,1.966],[73.548,1.968],[73.55,1.976],[73.55,1.966]]],[[[73.543,2.022],[73.54,2.023],[73.544,2.027],[73.543,2.022]]],[[[73.535,5.45],[73.531,5.45],[73.537,5.451],[73.535,5.45]]],[[[73.532,1.864],[73.533,1.862],[73.532,1.86],[73.532,1.864]]],[[[73.516,3.361],[73.519,3.359],[73.519,3.356],[73.516,3.361]]],[[[73.518,1.843],[73.499,1.828],[73.498,1.829],[73.518,1.843]]],[[[73.507,0.388],[73.509,0.381],[73.509,0.381],[73.507,0.388]]],[[[73.508,3.497],[73.506,3.498],[73.506,3.501],[73.508,3.497]]],[[[73.508,4.093],[73.502,4.101],[73.508,4.104],[73.508,4.093]]],[[[73.5,5.247],[73.497,5.245],[73.494,5.246],[73.5,5.247]]],[[[73.492,0.508],[73.495,0.499],[73.49,0.503],[73.492,0.508]]],[[[73.49,4.723],[73.491,4.717],[73.488,4.716],[73.49,4.723]]],[[[73.477,3.942],[73.47,3.935],[73.468,3.934],[73.469,3.937],[73.477,3.942]]],[[[73.467,5.308],[73.464,5.307],[73.464,5.307],[73.467,5.308]]],[[[73.464,1.826],[73.457,1.82],[73.454,1.821],[73.453,1.827],[73.464,1.826]]],[[[73.459,5.542],[73.456,5.543],[73.462,5.544],[73.459,5.542]]],[[[73.443,5.841],[73.434,5.831],[73.433,5.831],[73.443,5.841]]],[[[73.437,4.97],[73.441,4.975],[73.447,4.971],[73.437,4.97]]],[[[73.443,-0.293],[73.445,-0.304],[73.435,-0.284],[73.443,-0.293]]],[[[73.444,3.921],[73.443,3.919],[73.438,3.916],[73.444,3.921]]],[[[73.432,3.847],[73.433,3.843],[73.432,3.842],[73.432,3.847]]],[[[73.423,5.907],[73.428,5.904],[73.426,5.903],[73.423,5.907]]],[[[73.423,4.118],[73.421,4.116],[73.419,4.116],[73.423,4.118]]],[[[73.401,4.63],[73.405,4.628],[73.403,4.627],[73.401,4.63]]],[[[73.4,1.806],[73.402,1.796],[73.394,1.795],[73.395,1.799],[73.4,1.806]]],[[[73.396,5.357],[73.401,5.358],[73.401,5.356],[73.396,5.357]]],[[[73.391,2.775],[73.392,2.781],[73.399,2.786],[73.391,2.775]]],[[[73.395,5.958],[73.385,5.965],[73.39,5.97],[73.395,5.958]]],[[[73.393,5.738],[73.381,5.715],[73.38,5.715],[73.393,5.738]]],[[[73.384,0.64],[73.387,0.635],[73.385,0.636],[73.384,0.64]]],[[[73.387,2.029],[73.386,2.03],[73.387,2.033],[73.387,2.029]]],[[[73.377,5.787],[73.385,5.787],[73.381,5.784],[73.377,5.787]]],[[[73.379,0.285],[73.37,0.28],[73.371,0.286],[73.379,0.285]]],[[[73.377,4.465],[73.374,4.467],[73.377,4.474],[73.377,4.465]]],[[[73.365,1.791],[73.376,1.789],[73.368,1.783],[73.365,1.791]]],[[[73.369,0.76],[73.372,0.757],[73.37,0.757],[73.369,0.76]]],[[[73.354,2.437],[73.367,2.398],[73.363,2.385],[73.354,2.437]]],[[[73.363,5.463],[73.363,5.459],[73.361,5.458],[73.363,5.463]]],[[[73.36,2.904],[73.363,2.898],[73.357,2.9],[73.36,2.904]]],[[[73.35,0.844],[73.353,0.842],[73.351,0.841],[73.35,0.844]]],[[[73.348,2.775],[73.354,2.772],[73.351,2.771],[73.348,2.775]]],[[[73.345,5.427],[73.348,5.429],[73.351,5.428],[73.345,5.427]]],[[[73.345,3.945],[73.341,3.942],[73.341,3.943],[73.345,3.945]]],[[[73.344,2.348],[73.344,2.344],[73.342,2.342],[73.344,2.348]]],[[[73.323,5.368],[73.33,5.367],[73.318,5.366],[73.323,5.368]]],[[[73.317,1.991],[73.323,1.986],[73.318,1.983],[73.317,1.991]]],[[[73.315,2.494],[73.312,2.499],[73.315,2.506],[73.315,2.494]]],[[[73.271,6.189],[73.268,6.179],[73.266,6.185],[73.271,6.189]]],[[[73.265,6.154],[73.267,6.151],[73.265,6.151],[73.265,6.154]]],[[[73.249,6.11],[73.247,6.108],[73.247,6.108],[73.249,6.11]]],[[[73.244,1.889],[73.244,1.894],[73.252,1.892],[73.244,1.889]]],[[[73.251,6.083],[73.249,6.08],[73.245,6.08],[73.251,6.083]]],[[[73.236,6.232],[73.244,6.232],[73.24,6.229],[73.236,6.232]]],[[[73.22,6.132],[73.219,6.129],[73.215,6.129],[73.22,6.132]]],[[[73.219,6.172],[73.214,6.169],[73.216,6.171],[73.219,6.172]]],[[[73.217,0.238],[73.211,0.232],[73.209,0.24],[73.217,0.238]]],[[[73.209,6.287],[73.213,6.289],[73.209,6.286],[73.209,6.287]]],[[[73.214,6.919],[73.213,6.905],[73.204,6.885],[73.202,6.902],[73.214,6.919]]],[[[73.194,6.322],[73.202,6.322],[73.201,6.318],[73.194,6.322]]],[[[73.195,6.951],[73.192,6.968],[73.198,6.971],[73.195,6.951]]],[[[73.197,6.828],[73.184,6.821],[73.181,6.823],[73.182,6.831],[73.197,6.828]]],[[[73.187,6.351],[73.182,6.346],[73.18,6.347],[73.187,6.351]]],[[[73.16,6.787],[73.153,6.749],[73.132,6.725],[73.16,6.787]]],[[[73.144,2.55],[73.141,2.55],[73.146,2.553],[73.144,2.55]]],[[[73.139,6.844],[73.14,6.839],[73.138,6.84],[73.139,6.844]]],[[[73.132,5.242],[73.128,5.241],[73.132,5.245],[73.132,5.242]]],[[[73.126,6.284],[73.123,6.283],[73.128,6.287],[73.126,6.284]]],[[[73.121,6.331],[73.12,6.329],[73.119,6.329],[73.121,6.331]]],[[[73.117,2.198],[73.121,2.192],[73.115,2.192],[73.117,2.198]]],[[[73.113,5.298],[73.109,5.295],[73.109,5.297],[73.113,5.298]]],[[[73.107,5.171],[73.107,5.172],[73.111,5.17],[73.107,5.171]]],[[[73.102,6.894],[73.107,6.89],[73.104,6.89],[73.102,6.894]]],[[[73.099,6.709],[73.1,6.7],[73.096,6.698],[73.099,6.709]]],[[[73.095,0.228],[73.104,0.22],[73.103,0.213],[73.095,0.228]]],[[[73.099,2.185],[73.102,2.181],[73.099,2.182],[73.099,2.185]]],[[[73.093,6.853],[73.094,6.848],[73.092,6.848],[73.093,6.853]]],[[[73.091,5.161],[73.088,5.158],[73.088,5.158],[73.091,5.161]]],[[[73.083,6.309],[73.081,6.306],[73.078,6.305],[73.083,6.309]]],[[[73.062,6.661],[73.062,6.667],[73.07,6.668],[73.062,6.661]]],[[[73.045,5.129],[73.051,5.127],[73.048,5.126],[73.045,5.129]]],[[[73.046,6.436],[73.043,6.434],[73.049,6.441],[73.046,6.436]]],[[[73.042,3.205],[73.047,3.202],[73.041,3.198],[73.042,3.205]]],[[[73.039,6.623],[73.041,6.617],[73.038,6.618],[73.039,6.623]]],[[[73.045,5.122],[73.043,5.119],[73.041,5.118],[73.045,5.122]]],[[[73.044,2.166],[73.04,2.165],[73.038,2.165],[73.044,2.166]]],[[[73.037,0.27],[73.04,0.259],[73.04,0.259],[73.036,0.261],[73.037,0.27]]],[[[73.032,6.757],[73.037,6.753],[73.035,6.753],[73.032,6.757]]],[[[73.029,3.247],[73.036,3.248],[73.032,3.246],[73.029,3.247]]],[[[73.03,6.221],[73.029,6.219],[73.029,6.219],[73.03,6.221]]],[[[73.032,2.745],[73.028,2.738],[73.022,2.742],[73.032,2.745]]],[[[73.026,6.579],[73.03,6.576],[73.028,6.575],[73.026,6.579]]],[[[73.019,6.364],[73.025,6.365],[73.024,6.363],[73.019,6.364]]],[[[73.013,5.616],[73.016,5.612],[73.014,5.612],[73.013,5.616]]],[[[73.01,5.491],[73.013,5.487],[73.011,5.487],[73.01,5.491]]],[[[73.015,2.947],[73.009,2.946],[73.008,2.953],[73.015,2.947]]],[[[73.009,5.675],[73.012,5.672],[73.01,5.671],[73.009,5.675]]],[[[72.999,5.712],[73.002,5.707],[73.0,5.707],[72.999,5.712]]],[[[72.999,5.461],[73.003,5.458],[73.001,5.456],[72.999,5.461]]],[[[72.99,6.842],[72.992,6.837],[72.989,6.838],[72.99,6.842]]],[[[72.981,0.304],[72.988,0.302],[72.986,0.3],[72.981,0.304]]],[[[72.986,5.766],[72.983,5.763],[72.987,5.771],[72.986,5.766]]],[[[72.975,3.104],[72.982,3.105],[72.978,3.103],[72.975,3.104]]],[[[72.98,7.028],[72.981,7.014],[72.977,7.019],[72.98,7.028]]],[[[72.973,4.894],[72.97,4.881],[72.969,4.881],[72.973,4.894]]],[[[72.971,5.81],[72.975,5.805],[72.975,5.804],[72.971,5.81]]],[[[72.972,6.85],[72.976,6.847],[72.974,6.846],[72.972,6.85]]],[[[72.973,4.26],[72.976,4.262],[72.976,4.26],[72.973,4.26]]],[[[72.964,5.864],[72.966,5.85],[72.962,5.857],[72.964,5.864]]],[[[72.959,6.862],[72.961,6.856],[72.958,6.857],[72.959,6.862]]],[[[72.957,6.56],[72.958,6.554],[72.956,6.555],[72.957,6.56]]],[[[72.958,0.397],[72.961,0.394],[72.961,0.394],[72.958,0.397]]],[[[72.959,4.263],[72.954,4.261],[72.945,4.266],[72.959,4.263]]],[[[72.956,4.422],[72.943,4.432],[72.957,4.438],[72.956,4.422]]],[[[72.952,3.734],[72.956,3.729],[72.949,3.729],[72.952,3.734]]],[[[72.948,6.344],[72.954,6.346],[72.953,6.343],[72.948,6.344]]],[[[72.952,5.35],[72.95,5.349],[72.953,5.353],[72.952,5.35]]],[[[72.95,7.056],[72.948,7.051],[72.948,7.054],[72.95,7.056]]],[[[72.946,3.772],[72.949,3.767],[72.942,3.767],[72.946,3.772]]],[[[72.948,2.275],[72.946,2.272],[72.943,2.273],[72.948,2.275]]],[[[72.945,3.837],[72.948,3.832],[72.941,3.832],[72.945,3.837]]],[[[72.942,3.619],[72.946,3.614],[72.938,3.614],[72.942,3.619]]],[[[72.937,5.466],[72.94,5.462],[72.938,5.461],[72.937,5.466]]],[[[72.941,0.487],[72.937,0.494],[72.941,0.496],[72.941,0.487]]],[[[72.93,5.957],[72.926,5.963],[72.932,5.969],[72.93,5.957]]],[[[72.923,6.56],[72.929,6.561],[72.928,6.559],[72.923,6.56]]],[[[72.912,3.542],[72.92,3.552],[72.928,3.552],[72.912,3.542]]],[[[72.928,5.037],[72.927,5.034],[72.924,5.033],[72.928,5.037]]],[[[72.927,2.316],[72.923,2.32],[72.926,2.327],[72.927,2.316]]],[[[72.926,6.957],[72.926,6.954],[72.925,6.952],[72.926,6.957]]],[[[72.923,4.899],[72.921,4.898],[72.917,4.899],[72.923,4.899]]],[[[72.913,6.765],[72.914,6.759],[72.912,6.76],[72.913,6.765]]],[[[72.91,5.982],[72.913,5.976],[72.91,5.978],[72.91,5.982]]],[[[72.913,7.093],[72.912,7.083],[72.907,7.091],[72.913,7.093]]],[[[72.909,5.031],[72.91,5.033],[72.913,5.034],[72.909,5.031]]],[[[72.901,6.436],[72.907,6.436],[72.907,6.434],[72.901,6.436]]],[[[72.901,2.678],[72.906,2.68],[72.904,2.676],[72.901,2.678]]],[[[72.902,3.084],[72.904,3.077],[72.9,3.077],[72.902,3.084]]],[[[72.891,6.448],[72.897,6.448],[72.896,6.446],[72.891,6.448]]],[[[72.892,6.988],[72.89,6.985],[72.892,6.991],[72.892,6.988]]],[[[72.884,7.107],[72.885,7.104],[72.882,7.102],[72.884,7.107]]],[[[72.878,5.492],[72.881,5.488],[72.879,5.488],[72.878,5.492]]],[[[72.874,2.684],[72.867,2.689],[72.873,2.694],[72.874,2.684]]],[[[72.87,2.969],[72.868,2.961],[72.865,2.958],[72.865,2.961],[72.87,2.969]]],[[[72.86,5.238],[72.859,5.236],[72.857,5.234],[72.86,5.238]]],[[[72.833,3.312],[72.836,3.306],[72.831,3.306],[72.833,3.312]]],[[[72.828,3.505],[72.835,3.505],[72.831,3.504],[72.828,3.505]]],[[[72.791,3.511],[72.795,3.515],[72.799,3.512],[72.791,3.511]]],[[[72.703,4.003],[72.705,3.996],[72.699,3.998],[72.703,4.003]]],[[[72.693,3.727],[72.697,3.719],[72.695,3.715],[72.69,3.718],[72.693,3.727]]],[[[72.686,6.412],[72.687,6.407],[72.686,6.406],[72.686,6.412]]]]}}]},"coast":{"type":"FeatureCollection","features":[{"type":"Feature","properties":{},"geometry":{"type":"MultiPolygon","coordinates":[[[[79.978,6.458],[79.964,6.472],[79.965,6.478],[79.978,6.479],[79.97,6.535],[79.863,6.807],[79.848,6.89],[79.848,6.962],[79.862,7.012],[79.814,7.181],[79.82,7.206],[79.82,7.19],[79.848,7.123],[79.854,7.123],[79.862,7.137],[79.862,7.167],[79.854,7.192],[79.836,7.198],[79.826,7.21],[79.834,7.233],[79.785,7.59],[79.779,7.603],[79.786,7.608],[79.793,7.603],[79.802,7.659],[79.789,7.688],[79.786,7.743],[79.76,7.868],[79.722,7.986],[79.697,8.098],[79.697,8.13],[79.704,8.123],[79.707,8.142],[79.697,8.219],[79.729,8.25],[79.749,8.304],[79.779,8.35],[79.744,8.281],[79.757,8.264],[79.779,8.26],[79.759,8.213],[79.746,8.206],[79.744,8.164],[79.728,8.111],[79.73,8.081],[79.752,8.055],[79.732,8.013],[79.764,7.99],[79.81,7.987],[79.834,8.003],[79.819,8.04],[79.796,8.062],[79.793,8.073],[79.827,8.137],[79.813,8.171],[79.813,8.213],[79.805,8.229],[79.807,8.24],[79.827,8.278],[79.848,8.438],[79.866,8.461],[79.874,8.538],[79.917,8.576],[79.942,8.642],[79.951,8.74],[79.926,8.802],[79.93,8.884],[79.925,8.92],[79.916,8.939],[79.947,8.949],[80.005,9.001],[80.048,9.026],[80.106,9.193],[80.116,9.234],[80.118,9.3],[80.066,9.333],[80.053,9.392],[80.087,9.415],[80.141,9.43],[80.163,9.459],[80.197,9.473],[80.161,9.521],[80.068,9.578],[80.053,9.596],[80.085,9.595],[80.176,9.549],[80.233,9.534],[80.272,9.504],[80.278,9.493],[80.266,9.487],[80.272,9.473],[80.266,9.467],[80.287,9.453],[80.336,9.465],[80.427,9.5],[80.504,9.483],[80.567,9.455],[80.615,9.446],[80.547,9.492],[80.496,9.51],[80.471,9.528],[80.444,9.528],[80.429,9.518],[80.416,9.527],[80.369,9.53],[80.298,9.591],[80.186,9.649],[80.174,9.649],[80.176,9.624],[80.2,9.599],[80.194,9.586],[80.179,9.588],[80.115,9.636],[80.094,9.645],[80.136,9.604],[80.087,9.618],[80.039,9.645],[80.001,9.675],[79.947,9.693],[79.937,9.727],[79.91,9.768],[79.988,9.823],[80.067,9.816],[80.122,9.819],[80.13,9.777],[80.171,9.767],[80.18,9.756],[80.211,9.761],[80.222,9.754],[80.339,9.629],[80.444,9.576],[80.444,9.583],[80.408,9.602],[80.32,9.673],[80.248,9.755],[80.211,9.775],[80.154,9.788],[80.139,9.799],[80.137,9.814],[80.158,9.823],[80.227,9.83],[80.261,9.816],[80.279,9.77],[80.41,9.617],[80.468,9.581],[80.744,9.36],[80.799,9.295],[80.787,9.289],[80.768,9.305],[80.744,9.311],[80.737,9.309],[80.742,9.298],[80.794,9.251],[80.814,9.239],[80.801,9.263],[80.804,9.272],[80.824,9.27],[80.882,9.145],[80.84,9.156],[80.834,9.142],[80.873,9.126],[80.875,9.104],[80.896,9.117],[80.916,9.062],[80.935,9.033],[80.958,9.018],[80.954,9.004],[80.944,9.001],[80.931,9.021],[80.875,9.041],[80.923,8.992],[80.923,8.973],[80.935,8.965],[80.915,8.944],[80.931,8.932],[80.948,8.933],[80.961,8.946],[80.979,8.98],[81.015,8.937],[81.047,8.882],[81.06,8.869],[81.093,8.852],[81.114,8.8],[81.15,8.777],[81.177,8.699],[81.182,8.712],[81.198,8.706],[81.195,8.696],[81.232,8.651],[81.232,8.633],[81.204,8.61],[81.225,8.617],[81.247,8.57],[81.25,8.546],[81.225,8.542],[81.23,8.558],[81.223,8.571],[81.212,8.573],[81.204,8.555],[81.218,8.523],[81.211,8.507],[81.177,8.531],[81.159,8.535],[81.142,8.528],[81.129,8.51],[81.134,8.501],[81.149,8.504],[81.17,8.521],[81.213,8.472],[81.235,8.466],[81.281,8.467],[81.297,8.477],[81.286,8.5],[81.334,8.515],[81.366,8.482],[81.388,8.391],[81.389,8.364],[81.377,8.373],[81.363,8.399],[81.352,8.405],[81.357,8.362],[81.362,8.35],[81.399,8.339],[81.448,8.128],[81.43,8.103],[81.404,8.192],[81.396,8.192],[81.396,8.137],[81.408,8.13],[81.418,8.106],[81.436,8.093],[81.452,8.095],[81.458,8.116],[81.464,8.116],[81.481,8.065],[81.52,7.999],[81.534,8.014],[81.54,7.986],[81.561,7.999],[81.566,7.987],[81.561,7.958],[81.595,7.917],[81.582,7.911],[81.576,7.889],[81.588,7.855],[81.608,7.832],[81.636,7.836],[81.654,7.798],[81.711,7.731],[81.713,7.712],[81.691,7.705],[81.643,7.754],[81.627,7.76],[81.613,7.759],[81.603,7.748],[81.595,7.726],[81.619,7.719],[81.636,7.733],[81.659,7.723],[81.665,7.716],[81.664,7.705],[81.712,7.651],[81.705,7.639],[81.712,7.623],[81.718,7.63],[81.714,7.644],[81.749,7.623],[81.773,7.568],[81.766,7.541],[81.773,7.524],[81.758,7.505],[81.78,7.472],[81.769,7.465],[81.771,7.457],[81.779,7.455],[81.793,7.466],[81.801,7.41],[81.808,7.41],[81.811,7.439],[81.821,7.459],[81.819,7.473],[81.826,7.474],[81.835,7.466],[81.84,7.436],[81.856,7.412],[81.881,7.327],[81.876,7.092],[81.89,7.02],[81.885,6.98],[81.839,6.821],[81.832,6.765],[81.808,6.708],[81.78,6.664],[81.787,6.639],[81.776,6.61],[81.681,6.462],[81.65,6.431],[81.592,6.39],[81.548,6.371],[81.362,6.225],[81.325,6.205],[81.204,6.163],[81.203,6.178],[81.188,6.182],[81.176,6.15],[81.113,6.12],[80.903,6.071],[80.877,6.061],[80.862,6.04],[80.835,6.045],[80.809,6.035],[80.732,5.978],[80.714,5.958],[80.656,5.958],[80.591,5.924],[80.54,5.944],[80.482,5.937],[80.465,5.941],[80.444,5.971],[80.412,5.96],[80.379,5.965],[80.358,5.978],[80.341,5.971],[80.327,5.985],[80.248,6.009],[80.211,6.034],[80.204,6.026],[80.094,6.136],[80.093,6.149],[80.032,6.266],[80.012,6.361],[79.994,6.394],[79.978,6.458]]],[[[79.779,9.099],[79.842,9.077],[79.882,9.054],[79.917,9.021],[79.854,9.041],[79.91,8.973],[79.886,8.976],[79.8,9.049],[79.759,9.067],[79.703,9.08],[79.698,9.09],[79.701,9.099],[79.714,9.104],[79.779,9.099]]],[[[79.659,9.555],[79.665,9.554],[79.676,9.535],[79.719,9.524],[79.731,9.5],[79.715,9.485],[79.689,9.484],[79.666,9.491],[79.656,9.504],[79.659,9.555]]],[[[79.861,9.756],[79.894,9.757],[79.888,9.724],[79.895,9.688],[79.903,9.679],[79.93,9.676],[79.934,9.655],[79.973,9.634],[79.978,9.624],[79.971,9.617],[79.927,9.629],[79.896,9.617],[79.865,9.652],[79.841,9.699],[79.852,9.717],[79.861,9.756]]],[[[81.725,7.699],[81.725,7.74],[81.738,7.727],[81.771,7.655],[81.806,7.599],[81.823,7.511],[81.823,7.491],[81.808,7.479],[81.787,7.497],[81.787,7.593],[81.739,7.66],[81.725,7.699]]]]}}]},"borders":{"type":"FeatureCollection","features":[{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":[[80.989,7.721],[80.998,7.662],[80.988,7.615]]}},{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":[[80.499,7.815],[80.52,7.831],[80.554,7.843],[80.572,7.864],[80.588,7.864],[80.6,7.856],[80.615,7.866],[80.636,7.887],[80.633,7.898],[80.655,7.926],[80.66,7.961],[80.678,7.959],[80.716,7.994],[80.756,8.012],[80.779,7.988],[80.778,7.971],[80.784,7.965],[80.792,7.962],[80.811,7.978],[80.853,7.963],[80.823,7.931],[80.796,7.806],[80.767,7.8],[80.76,7.773],[80.774,7.712],[80.772,7.692],[80.782,7.678],[80.808,7.673],[80.833,7.683],[80.853,7.701],[80.877,7.68],[80.884,7.715],[80.937,7.711],[80.989,7.721]]}},{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":[[80.422,7.357],[80.461,7.36],[80.458,7.371],[80.469,7.403],[80.516,7.39],[80.516,7.412],[80.531,7.42],[80.556,7.423],[80.542,7.449],[80.566,7.458],[80.574,7.488],[80.55,7.541],[80.552,7.562],[80.57,7.583],[80.573,7.616],[80.555,7.634],[80.546,7.698],[80.538,7.708],[80.531,7.742],[80.513,7.774],[80.497,7.781],[80.499,7.815]]}},{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":[[80.809,6.792],[80.753,6.762],[80.643,6.754],[80.511,6.775],[80.491,6.791],[80.502,6.808],[80.495,6.815],[80.496,6.832],[80.507,6.842],[80.498,6.881],[80.475,6.898],[80.446,6.908],[80.437,6.937],[80.444,6.974],[80.432,6.988],[80.468,7.024],[80.464,7.048],[80.471,7.064],[80.449,7.112],[80.46,7.123],[80.495,7.128],[80.511,7.145],[80.532,7.148],[80.546,7.174],[80.52,7.203],[80.522,7.235],[80.51,7.25],[80.476,7.27],[80.478,7.289],[80.434,7.327],[80.422,7.357]]}},{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":[[80.988,7.615],[80.978,7.568],[80.992,7.335],[81.014,7.263],[81.012,7.23],[80.985,7.205],[80.951,7.192],[80.956,7.14],[80.966,7.121],[80.954,7.103],[80.961,7.079],[80.907,6.986],[80.851,6.969],[80.836,6.954],[80.831,6.935],[80.817,6.919],[80.781,6.919],[80.782,6.903],[80.814,6.887],[80.835,6.845],[80.82,6.821],[80.839,6.811],[80.828,6.797],[80.809,6.792]]}},{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":[[80.989,7.721],[81.063,7.728],[81.1,7.714],[81.129,7.684],[81.221,7.654],[81.24,7.693],[81.241,7.739],[81.227,7.816],[81.243,7.922],[81.266,7.938],[81.34,7.937],[81.308,8.048],[81.316,8.205],[81.31,8.257],[81.282,8.257],[81.252,8.224],[81.227,8.156],[81.201,8.15],[81.193,8.154],[81.204,8.162],[81.21,8.174],[81.205,8.219],[81.198,8.229],[81.185,8.228],[81.135,8.258],[81.041,8.277],[80.999,8.273],[80.987,8.285],[80.982,8.306],[80.951,8.324],[80.939,8.341],[80.924,8.337],[80.952,8.438],[80.979,8.46],[80.987,8.474],[80.98,8.49],[80.96,8.51],[80.919,8.582],[80.915,8.606],[80.896,8.626],[80.895,8.646],[80.911,8.682],[80.885,8.743],[80.884,8.786],[80.913,8.837],[80.88,8.871],[80.811,8.916],[80.781,8.917],[80.753,8.905]]}},{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":[[80.753,8.905],[80.766,8.937],[80.805,8.955],[80.87,8.966],[80.923,8.989]]}},{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":[[81.712,6.51],[81.679,6.521],[81.662,6.54],[81.638,6.542],[81.608,6.579]]}},{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":[[81.608,6.579],[81.634,6.946],[81.617,6.983],[81.61,7.021],[81.617,7.06],[81.587,7.077],[81.525,7.098],[81.5,7.151],[81.512,7.182],[81.549,7.219],[81.527,7.249],[81.524,7.27],[81.51,7.295],[81.488,7.314],[81.476,7.423],[81.463,7.428],[81.477,7.451],[81.458,7.456],[81.41,7.434],[81.399,7.414],[81.375,7.409],[81.382,7.373],[81.366,7.348],[81.345,7.336],[81.321,7.337],[81.326,7.262],[81.287,7.241],[81.247,7.333],[81.226,7.334],[81.211,7.348],[81.2,7.372],[81.186,7.44],[81.205,7.508],[81.201,7.558],[81.157,7.568],[81.108,7.541],[81.087,7.521],[81.046,7.508],[81.022,7.549],[81.006,7.603],[80.988,7.615]]}},{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":[[80.032,8.527],[80.05,8.522],[80.052,8.615],[80.044,8.673],[80.089,8.655],[80.138,8.655],[80.235,8.68],[80.236,8.648],[80.246,8.62],[80.276,8.608],[80.297,8.561],[80.338,8.546],[80.353,8.574],[80.371,8.581],[80.39,8.624],[80.429,8.675],[80.46,8.689],[80.495,8.667],[80.527,8.667],[80.579,8.71],[80.627,8.771],[80.651,8.789],[80.642,8.815],[80.624,8.839],[80.598,8.848],[80.596,8.87],[80.67,8.872],[80.699,8.893],[80.753,8.905]]}},{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":[[80.499,7.815],[80.474,7.839],[80.477,7.874],[80.461,7.938],[80.452,7.951],[80.422,7.958],[80.42,8.04],[80.405,8.053],[80.386,8.052],[80.368,8.063],[80.322,8.104],[80.27,8.119],[80.124,8.184],[80.103,8.196],[80.077,8.222],[80.056,8.222],[80.038,8.235],[80.022,8.227],[80.001,8.227],[79.97,8.346],[79.955,8.374],[79.966,8.399],[79.983,8.406],[79.989,8.422],[80.02,8.448],[80.038,8.486],[80.032,8.527]]}},{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":[[80.032,8.527],[79.98,8.553],[79.951,8.555],[79.913,8.572]]}},{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":[[80.422,7.357],[80.398,7.391],[80.374,7.395],[80.352,7.386],[80.35,7.347],[80.34,7.325],[80.28,7.314],[80.257,7.303],[80.194,7.257]]}},{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":[[80.194,7.257],[80.176,7.27],[80.134,7.325],[80.106,7.32],[80.081,7.303],[80.052,7.294],[80.025,7.313],[80.001,7.312],[79.963,7.283],[79.941,7.274],[79.924,7.281],[79.909,7.272],[79.897,7.274],[79.89,7.282],[79.828,7.276]]}},{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":[[80.92,6.296],[80.938,6.275],[80.948,6.25],[80.942,6.232],[80.885,6.247],[80.858,6.272],[80.82,6.266],[80.801,6.269],[80.727,6.295],[80.67,6.306],[80.675,6.321],[80.662,6.33],[80.663,6.34],[80.652,6.353],[80.61,6.353],[80.617,6.37],[80.602,6.397],[80.541,6.391],[80.534,6.375],[80.495,6.368],[80.487,6.38],[80.471,6.379],[80.408,6.402],[80.382,6.426]]}},{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":[[80.809,6.792],[80.812,6.755],[80.827,6.762],[80.841,6.747],[80.858,6.741],[80.848,6.72],[80.821,6.708],[80.817,6.695],[80.827,6.678],[80.842,6.666],[80.865,6.662],[80.91,6.687],[80.928,6.688],[80.883,6.615],[80.864,6.55],[80.83,6.494],[80.839,6.462],[80.84,6.4],[80.865,6.36],[80.902,6.337],[80.92,6.296]]}},{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":[[80.382,6.426],[80.303,6.547],[80.298,6.564],[80.313,6.57],[80.299,6.598],[80.251,6.634],[80.246,6.663],[80.215,6.692],[80.183,6.793],[80.18,6.814],[80.202,6.833],[80.177,6.859],[80.186,6.885],[80.21,6.918],[80.208,6.937],[80.222,6.949],[80.218,6.968],[80.201,6.976],[80.18,6.978],[80.182,6.995],[80.167,7.043],[80.185,7.101],[80.2,7.111],[80.207,7.128],[80.186,7.134],[80.162,7.128],[80.15,7.153],[80.154,7.181],[80.183,7.202],[80.185,7.236],[80.195,7.244],[80.194,7.257]]}},{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":[[80.92,6.296],[81.02,6.351],[81.01,6.373],[81.015,6.396],[81.041,6.397],[81.049,6.408],[81.049,6.422],[81.061,6.413],[81.071,6.424],[81.121,6.421],[81.138,6.415],[81.145,6.396],[81.155,6.395],[81.188,6.403],[81.222,6.353],[81.247,6.343],[81.284,6.368],[81.399,6.412],[81.41,6.408],[81.437,6.418],[81.465,6.412],[81.486,6.463],[81.48,6.493],[81.524,6.52],[81.563,6.553],[81.59,6.558],[81.608,6.579]]}},{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":[[79.982,6.441],[80.0,6.427],[80.017,6.435],[80.029,6.42],[80.104,6.39],[80.137,6.365],[80.18,6.357],[80.207,6.372],[80.238,6.375],[80.298,6.325],[80.293,6.388],[80.346,6.418],[80.382,6.426]]}}]},"waterline":{"type":"FeatureCollection","features":[{"type":"Feature","properties":{},"geometry":{"type":"MultiPolygon","coordinates":[[[[72.937,0.494],[72.941,0.496],[72.941,0.487],[72.937,0.494]]],[[[72.946,2.272],[72.943,2.273],[72.948,2.275],[72.946,2.272]]],[[[72.923,2.32],[72.926,2.327],[72.927,2.316],[72.923,2.32]]],[[[72.904,2.676],[72.901,2.678],[72.906,2.68],[72.904,2.676]]],[[[72.873,2.694],[72.874,2.684],[72.867,2.689],[72.873,2.694]]],[[[72.865,2.961],[72.87,2.969],[72.868,2.961],[72.865,2.958],[72.865,2.961]]],[[[72.9,3.077],[72.902,3.084],[72.904,3.077],[72.9,3.077]]],[[[72.831,3.306],[72.833,3.312],[72.836,3.306],[72.831,3.306]]],[[[72.835,3.505],[72.831,3.504],[72.828,3.505],[72.835,3.505]]],[[[72.799,3.512],[72.791,3.511],[72.795,3.515],[72.799,3.512]]],[[[72.928,3.552],[72.912,3.542],[72.92,3.552],[72.928,3.552]]],[[[72.946,3.614],[72.938,3.614],[72.942,3.619],[72.946,3.614]]],[[[72.693,3.727],[72.697,3.719],[72.695,3.715],[72.69,3.718],[72.693,3.727]]],[[[72.941,3.832],[72.945,3.837],[72.948,3.832],[72.941,3.832]]],[[[72.705,3.996],[72.699,3.998],[72.703,4.003],[72.705,3.996]]],[[[72.917,4.899],[72.923,4.899],[72.921,4.898],[72.917,4.899]]],[[[72.913,5.034],[72.909,5.031],[72.91,5.033],[72.913,5.034]]],[[[72.927,5.034],[72.924,5.033],[72.928,5.037],[72.927,5.034]]],[[[72.857,5.234],[72.86,5.238],[72.859,5.236],[72.857,5.234]]],[[[72.938,5.461],[72.937,5.466],[72.94,5.462],[72.938,5.461]]],[[[72.881,5.488],[72.879,5.488],[72.878,5.492],[72.881,5.488]]],[[[72.932,5.969],[72.93,5.957],[72.926,5.963],[72.932,5.969]]],[[[72.91,5.978],[72.91,5.982],[72.913,5.976],[72.91,5.978]]],[[[72.687,6.407],[72.686,6.406],[72.686,6.412],[72.687,6.407]]],[[[72.907,6.434],[72.901,6.436],[72.907,6.436],[72.907,6.434]]],[[[72.896,6.446],[72.891,6.448],[72.897,6.448],[72.896,6.446]]],[[[72.929,6.561],[72.928,6.559],[72.923,6.56],[72.929,6.561]]],[[[72.912,6.76],[72.913,6.765],[72.914,6.759],[72.912,6.76]]],[[[72.925,6.952],[72.926,6.957],[72.926,6.954],[72.925,6.952]]],[[[72.89,6.985],[72.892,6.991],[72.892,6.988],[72.89,6.985]]],[[[72.907,7.091],[72.913,7.093],[72.912,7.083],[72.907,7.091]]],[[[72.882,7.102],[72.884,7.107],[72.885,7.104],[72.882,7.102]]],[[[72.627,10.555],[72.651,10.573],[72.65,10.567],[72.627,10.555]]],[[[72.542,10.778],[72.549,10.779],[72.541,10.773],[72.542,10.778]]],[[[72.2,10.878],[72.173,10.809],[72.179,10.849],[72.2,10.878]]],[[[72.745,11.11],[72.74,11.109],[72.75,11.119],[72.745,11.11]]],[[[72.775,11.187],[72.77,11.204],[72.796,11.257],[72.775,11.187]]],[[[72.716,11.694],[72.705,11.687],[72.701,11.686],[72.705,11.692],[72.716,11.694]]],[[[73.04,0.259],[73.036,0.261],[73.037,0.27],[73.04,0.259]]],[[[72.986,0.3],[72.981,0.304],[72.988,0.302],[72.986,0.3]]],[[[73.04,2.165],[73.038,2.165],[73.044,2.166],[73.04,2.165]]],[[[73.022,2.742],[73.032,2.745],[73.028,2.738],[73.022,2.742]]],[[[73.008,2.953],[73.015,2.947],[73.009,2.946],[73.008,2.953]]],[[[72.982,3.105],[72.978,3.103],[72.975,3.104],[72.982,3.105]]],[[[73.041,3.198],[73.042,3.205],[73.047,3.202],[73.041,3.198]]],[[[73.032,3.246],[73.029,3.247],[73.036,3.248],[73.032,3.246]]],[[[72.956,3.729],[72.949,3.729],[72.952,3.734],[72.956,3.729]]],[[[72.949,3.767],[72.942,3.767],[72.946,3.772],[72.949,3.767]]],[[[72.976,4.262],[72.976,4.26],[72.973,4.26],[72.976,4.262]]],[[[72.945,4.266],[72.959,4.263],[72.954,4.261],[72.945,4.266]]],[[[72.957,4.438],[72.956,4.422],[72.943,4.432],[72.957,4.438]]],[[[72.97,4.881],[72.969,4.881],[72.973,4.894],[72.97,4.881]]],[[[73.041,5.118],[73.045,5.122],[73.043,5.119],[73.041,5.118]]],[[[72.953,5.353],[72.952,5.35],[72.95,5.349],[72.953,5.353]]],[[[73.003,5.458],[73.001,5.456],[72.999,5.461],[73.003,5.458]]],[[[73.011,5.487],[73.01,5.491],[73.013,5.487],[73.011,5.487]]],[[[73.014,5.612],[73.013,5.616],[73.016,5.612],[73.014,5.612]]],[[[73.012,5.672],[73.01,5.671],[73.009,5.675],[73.012,5.672]]],[[[73.0,5.707],[72.999,5.712],[73.002,5.707],[73.0,5.707]]],[[[72.987,5.771],[72.986,5.766],[72.983,5.763],[72.987,5.771]]],[[[72.975,5.805],[72.975,5.804],[72.971,5.81],[72.975,5.805]]],[[[72.962,5.857],[72.964,5.864],[72.966,5.85],[72.962,5.857]]],[[[72.954,6.346],[72.953,6.343],[72.948,6.344],[72.954,6.346]]],[[[73.024,6.363],[73.019,6.364],[73.025,6.365],[73.024,6.363]]],[[[72.956,6.555],[72.957,6.56],[72.958,6.554],[72.956,6.555]]],[[[73.03,6.576],[73.028,6.575],[73.026,6.579],[73.03,6.576]]],[[[73.038,6.618],[73.039,6.623],[73.041,6.617],[73.038,6.618]]],[[[73.035,6.753],[73.032,6.757],[73.037,6.753],[73.035,6.753]]],[[[72.992,6.837],[72.989,6.838],[72.99,6.842],[72.992,6.837]]],[[[72.974,6.846],[72.972,6.85],[72.976,6.847],[72.974,6.846]]],[[[72.958,6.857],[72.959,6.862],[72.961,6.856],[72.958,6.857]]],[[[72.981,7.014],[72.977,7.019],[72.98,7.028],[72.981,7.014]]],[[[72.948,7.054],[72.95,7.056],[72.948,7.051],[72.948,7.054]]],[[[73.013,11.502],[73.011,11.49],[73.006,11.48],[73.013,11.502]]],[[[73.104,0.22],[73.103,0.213],[73.095,0.228],[73.104,0.22]]],[[[73.209,0.24],[73.217,0.238],[73.211,0.232],[73.209,0.24]]],[[[73.252,1.892],[73.244,1.889],[73.244,1.894],[73.252,1.892]]],[[[73.323,1.986],[73.318,1.983],[73.317,1.991],[73.323,1.986]]],[[[73.099,2.182],[73.099,2.185],[73.102,2.181],[73.099,2.182]]],[[[73.115,2.192],[73.117,2.198],[73.121,2.192],[73.115,2.192]]],[[[73.312,2.499],[73.315,2.506],[73.315,2.494],[73.312,2.499]]],[[[73.146,2.553],[73.144,2.55],[73.141,2.55],[73.146,2.553]]],[[[73.048,5.126],[73.045,5.129],[73.051,5.127],[73.048,5.126]]],[[[73.111,5.17],[73.107,5.171],[73.107,5.172],[73.111,5.17]]],[[[73.132,5.245],[73.132,5.242],[73.128,5.241],[73.132,5.245]]],[[[73.109,5.295],[73.109,5.297],[73.113,5.298],[73.109,5.295]]],[[[73.318,5.366],[73.323,5.368],[73.33,5.367],[73.318,5.366]]],[[[73.245,6.08],[73.251,6.083],[73.249,6.08],[73.245,6.08]]],[[[73.215,6.129],[73.22,6.132],[73.219,6.129],[73.215,6.129]]],[[[73.265,6.151],[73.265,6.154],[73.267,6.151],[73.265,6.151]]],[[[73.214,6.169],[73.216,6.171],[73.219,6.172],[73.214,6.169]]],[[[73.268,6.179],[73.266,6.185],[73.271,6.189],[73.268,6.179]]],[[[73.244,6.232],[73.24,6.229],[73.236,6.232],[73.244,6.232]]],[[[73.128,6.287],[73.126,6.284],[73.123,6.283],[73.128,6.287]]],[[[73.209,6.286],[73.209,6.287],[73.213,6.289],[73.209,6.286]]],[[[73.081,6.306],[73.078,6.305],[73.083,6.309],[73.081,6.306]]],[[[73.201,6.318],[73.194,6.322],[73.202,6.322],[73.201,6.318]]],[[[73.119,6.329],[73.121,6.331],[73.12,6.329],[73.119,6.329]]],[[[73.182,6.346],[73.18,6.347],[73.187,6.351],[73.182,6.346]]],[[[73.049,6.441],[73.046,6.436],[73.043,6.434],[73.049,6.441]]],[[[73.07,6.668],[73.062,6.661],[73.062,6.667],[73.07,6.668]]],[[[73.1,6.7],[73.096,6.698],[73.099,6.709],[73.1,6.7]]],[[[73.132,6.725],[73.16,6.787],[73.153,6.749],[73.132,6.725]]],[[[73.197,6.828],[73.184,6.821],[73.181,6.823],[73.182,6.831],[73.197,6.828]]],[[[73.14,6.839],[73.138,6.84],[73.139,6.844],[73.14,6.839]]],[[[73.092,6.848],[73.093,6.853],[73.094,6.848],[73.092,6.848]]],[[[73.104,6.89],[73.102,6.894],[73.107,6.89],[73.104,6.89]]],[[[73.202,6.902],[73.214,6.919],[73.213,6.905],[73.204,6.885],[73.202,6.902]]],[[[73.198,6.971],[73.195,6.951],[73.192,6.968],[73.198,6.971]]],[[[73.057,8.26],[73.024,8.255],[73.022,8.274],[73.029,8.26],[73.048,8.268],[73.084,8.308],[73.057,8.26]]],[[[73.445,-0.304],[73.435,-0.284],[73.443,-0.293],[73.445,-0.304]]],[[[73.371,0.286],[73.379,0.285],[73.37,0.28],[73.371,0.286]]],[[[73.49,0.503],[73.492,0.508],[73.495,0.499],[73.49,0.503]]],[[[73.387,0.635],[73.385,0.636],[73.384,0.64],[73.387,0.635]]],[[[73.37,0.757],[73.369,0.76],[73.372,0.757],[73.37,0.757]]],[[[73.351,0.841],[73.35,0.844],[73.353,0.842],[73.351,0.841]]],[[[73.376,1.789],[73.368,1.783],[73.365,1.791],[73.376,1.789]]],[[[73.4,1.806],[73.402,1.796],[73.394,1.795],[73.395,1.799],[73.4,1.806]]],[[[73.464,1.826],[73.457,1.82],[73.454,1.821],[73.453,1.827],[73.464,1.826]]],[[[73.386,2.03],[73.387,2.033],[73.387,2.029],[73.386,2.03]]],[[[73.342,2.342],[73.344,2.348],[73.344,2.344],[73.342,2.342]]],[[[73.363,2.385],[73.354,2.437],[73.367,2.398],[73.363,2.385]]],[[[73.354,2.772],[73.351,2.771],[73.348,2.775],[73.354,2.772]]],[[[73.399,2.786],[73.391,2.775],[73.392,2.781],[73.399,2.786]]],[[[73.357,2.9],[73.36,2.904],[73.363,2.898],[73.357,2.9]]],[[[73.506,3.498],[73.506,3.501],[73.508,3.497],[73.506,3.498]]],[[[73.432,3.842],[73.432,3.847],[73.433,3.843],[73.432,3.842]]],[[[73.438,3.916],[73.444,3.921],[73.443,3.919],[73.438,3.916]]],[[[73.469,3.937],[73.477,3.942],[73.47,3.935],[73.468,3.934],[73.469,3.937]]],[[[73.341,3.943],[73.345,3.945],[73.341,3.942],[73.341,3.943]]],[[[73.508,4.104],[73.508,4.093],[73.502,4.101],[73.508,4.104]]],[[[73.421,4.116],[73.419,4.116],[73.423,4.118],[73.421,4.116]]],[[[73.511,4.162],[73.431,4.185],[73.512,4.186],[73.533,4.231],[73.553,4.237],[73.538,4.183],[73.511,4.162]]],[[[73.377,4.474],[73.377,4.465],[73.374,4.467],[73.377,4.474]]],[[[73.405,4.628],[73.403,4.627],[73.401,4.63],[73.405,4.628]]],[[[73.488,4.716],[73.49,4.723],[73.491,4.717],[73.488,4.716]]],[[[73.447,4.971],[73.437,4.97],[73.441,4.975],[73.447,4.971]]],[[[73.497,5.245],[73.494,5.246],[73.5,5.247],[73.497,5.245]]],[[[73.401,5.358],[73.401,5.356],[73.396,5.357],[73.401,5.358]]],[[[73.351,5.428],[73.345,5.427],[73.348,5.429],[73.351,5.428]]],[[[73.361,5.458],[73.363,5.463],[73.363,5.459],[73.361,5.458]]],[[[73.456,5.543],[73.462,5.544],[73.459,5.542],[73.456,5.543]]],[[[73.38,5.715],[73.393,5.738],[73.381,5.715],[73.38,5.715]]],[[[73.381,5.784],[73.377,5.787],[73.385,5.787],[73.381,5.784]]],[[[73.434,5.831],[73.433,5.831],[73.443,5.841],[73.434,5.831]]],[[[73.426,5.903],[73.423,5.907],[73.428,5.904],[73.426,5.903]]],[[[73.39,5.97],[73.395,5.958],[73.385,5.965],[73.39,5.97]]],[[[73.498,1.829],[73.518,1.843],[73.499,1.828],[73.498,1.829]]],[[[73.532,1.86],[73.532,1.864],[73.533,1.862],[73.532,1.86]]],[[[73.541,1.892],[73.553,1.932],[73.549,1.911],[73.541,1.892]]],[[[73.55,1.976],[73.55,1.966],[73.548,1.968],[73.55,1.976]]],[[[73.544,2.027],[73.543,2.022],[73.54,2.023],[73.544,2.027]]],[[[73.551,2.078],[73.556,2.083],[73.551,2.073],[73.551,2.078]]],[[[73.562,2.095],[73.568,2.11],[73.58,2.106],[73.562,2.095]]],[[[73.549,2.888],[73.549,2.893],[73.551,2.891],[73.549,2.888]]],[[[73.562,2.946],[73.562,2.95],[73.564,2.955],[73.562,2.946]]],[[[73.578,2.957],[73.586,2.962],[73.577,2.951],[73.578,2.957]]],[[[73.613,3.107],[73.613,3.103],[73.608,3.1],[73.613,3.107]]],[[[73.519,3.359],[73.519,3.356],[73.516,3.361],[73.519,3.359]]],[[[73.589,4.341],[73.596,4.342],[73.592,4.34],[73.589,4.341]]],[[[73.612,4.357],[73.61,4.356],[73.608,4.358],[73.612,4.357]]],[[[73.634,4.365],[73.632,4.368],[73.637,4.364],[73.634,4.365]]],[[[73.666,4.386],[73.668,4.394],[73.668,4.387],[73.666,4.386]]],[[[73.698,4.431],[73.697,4.431],[73.703,4.435],[73.698,4.431]]],[[[73.7,4.452],[73.703,4.453],[73.7,4.449],[73.7,4.452]]],[[[73.552,4.613],[73.55,4.615],[73.554,4.614],[73.552,4.613]]],[[[73.578,5.275],[73.57,5.277],[73.594,5.283],[73.578,5.275]]],[[[73.623,5.332],[73.63,5.333],[73.627,5.331],[73.623,5.332]]],[[[73.637,5.403],[73.632,5.386],[73.63,5.419],[73.637,5.403]]],[[[73.537,5.451],[73.535,5.45],[73.531,5.45],[73.537,5.451]]],[[[81.787,7.497],[81.787,7.593],[81.739,7.66],[81.725,7.699],[81.725,7.74],[81.738,7.727],[81.771,7.655],[81.806,7.599],[81.823,7.511],[81.823,7.491],[81.808,7.479],[81.787,7.497]]],[[[79.848,6.962],[79.862,7.012],[79.814,7.181],[79.82,7.206],[79.82,7.19],[79.848,7.123],[79.854,7.123],[79.862,7.137],[79.862,7.167],[79.854,7.192],[79.836,7.198],[79.826,7.21],[79.834,7.233],[79.785,7.59],[79.779,7.603],[79.786,7.608],[79.793,7.603],[79.802,7.659],[79.789,7.688],[79.786,7.743],[79.76,7.868],[79.722,7.986],[79.697,8.098],[79.697,8.13],[79.704,8.123],[79.707,8.142],[79.697,8.219],[79.729,8.25],[79.749,8.304],[79.779,8.35],[79.744,8.281],[79.757,8.264],[79.779,8.26],[79.759,8.213],[79.746,8.206],[79.744,8.164],[79.728,8.111],[79.73,8.081],[79.752,8.055],[79.732,8.013],[79.764,7.99],[79.81,7.987],[79.834,8.003],[79.819,8.04],[79.796,8.062],[79.793,8.073],[79.827,8.137],[79.813,8.171],[79.813,8.213],[79.805,8.229],[79.807,8.24],[79.827,8.278],[79.848,8.438],[79.866,8.461],[79.874,8.538],[79.917,8.576],[79.942,8.642],[79.951,8.74],[79.926,8.802],[79.93,8.884],[79.925,8.92],[79.916,8.939],[79.947,8.949],[80.005,9.001],[80.048,9.026],[80.106,9.193],[80.116,9.234],[80.118,9.3],[80.066,9.333],[80.053,9.392],[80.087,9.415],[80.141,9.43],[80.163,9.459],[80.197,9.473],[80.161,9.521],[80.068,9.578],[80.053,9.596],[80.085,9.595],[80.176,9.549],[80.233,9.534],[80.272,9.504],[80.278,9.493],[80.266,9.487],[80.272,9.473],[80.266,9.467],[80.287,9.453],[80.336,9.465],[80.427,9.5],[80.504,9.483],[80.567,9.455],[80.615,9.446],[80.547,9.492],[80.496,9.51],[80.471,9.528],[80.444,9.528],[80.429,9.518],[80.416,9.527],[80.369,9.53],[80.298,9.591],[80.186,9.649],[80.174,9.649],[80.176,9.624],[80.2,9.599],[80.194,9.586],[80.179,9.588],[80.115,9.636],[80.094,9.645],[80.136,9.604],[80.087,9.618],[80.039,9.645],[80.001,9.675],[79.947,9.693],[79.937,9.727],[79.91,9.768],[79.988,9.823],[80.067,9.816],[80.122,9.819],[80.13,9.777],[80.171,9.767],[80.18,9.756],[80.211,9.761],[80.222,9.754],[80.339,9.629],[80.444,9.576],[80.444,9.583],[80.408,9.602],[80.32,9.673],[80.248,9.755],[80.211,9.775],[80.154,9.788],[80.139,9.799],[80.137,9.814],[80.158,9.823],[80.227,9.83],[80.261,9.816],[80.279,9.77],[80.41,9.617],[80.468,9.581],[80.744,9.36],[80.799,9.295],[80.787,9.289],[80.768,9.305],[80.744,9.311],[80.737,9.309],[80.742,9.298],[80.794,9.251],[80.814,9.239],[80.801,9.263],[80.804,9.272],[80.824,9.27],[80.882,9.145],[80.84,9.156],[80.834,9.142],[80.873,9.126],[80.875,9.104],[80.896,9.117],[80.916,9.062],[80.935,9.033],[80.958,9.018],[80.954,9.004],[80.944,9.001],[80.931,9.021],[80.875,9.041],[80.923,8.992],[80.923,8.973],[80.935,8.965],[80.915,8.944],[80.931,8.932],[80.948,8.933],[80.961,8.946],[80.979,8.98],[81.015,8.937],[81.047,8.882],[81.06,8.869],[81.093,8.852],[81.114,8.8],[81.15,8.777],[81.177,8.699],[81.182,8.712],[81.198,8.706],[81.195,8.696],[81.232,8.651],[81.232,8.633],[81.204,8.61],[81.225,8.617],[81.247,8.57],[81.25,8.546],[81.225,8.542],[81.23,8.558],[81.223,8.571],[81.212,8.573],[81.204,8.555],[81.218,8.523],[81.211,8.507],[81.177,8.531],[81.159,8.535],[81.142,8.528],[81.129,8.51],[81.134,8.501],[81.149,8.504],[81.17,8.521],[81.213,8.472],[81.235,8.466],[81.281,8.467],[81.297,8.477],[81.286,8.5],[81.334,8.515],[81.366,8.482],[81.388,8.391],[81.389,8.364],[81.377,8.373],[81.363,8.399],[81.352,8.405],[81.357,8.362],[81.362,8.35],[81.399,8.339],[81.448,8.128],[81.43,8.103],[81.404,8.192],[81.396,8.192],[81.396,8.137],[81.408,8.13],[81.418,8.106],[81.436,8.093],[81.452,8.095],[81.458,8.116],[81.464,8.116],[81.481,8.065],[81.52,7.999],[81.534,8.014],[81.54,7.986],[81.561,7.999],[81.566,7.987],[81.561,7.958],[81.595,7.917],[81.582,7.911],[81.576,7.889],[81.588,7.855],[81.608,7.832],[81.636,7.836],[81.654,7.798],[81.711,7.731],[81.713,7.712],[81.691,7.705],[81.643,7.754],[81.627,7.76],[81.613,7.759],[81.603,7.748],[81.595,7.726],[81.619,7.719],[81.636,7.733],[81.659,7.723],[81.665,7.716],[81.664,7.705],[81.712,7.651],[81.705,7.639],[81.712,7.623],[81.718,7.63],[81.714,7.644],[81.749,7.623],[81.773,7.568],[81.766,7.541],[81.773,7.524],[81.758,7.505],[81.78,7.472],[81.769,7.465],[81.771,7.457],[81.779,7.455],[81.793,7.466],[81.801,7.41],[81.808,7.41],[81.811,7.439],[81.821,7.459],[81.819,7.473],[81.826,7.474],[81.835,7.466],[81.84,7.436],[81.856,7.412],[81.881,7.327],[81.876,7.092],[81.89,7.02],[81.885,6.98],[81.839,6.821],[81.832,6.765],[81.808,6.708],[81.78,6.664],[81.787,6.639],[81.776,6.61],[81.681,6.462],[81.65,6.431],[81.592,6.39],[81.548,6.371],[81.362,6.225],[81.325,6.205],[81.204,6.163],[81.203,6.178],[81.188,6.182],[81.176,6.15],[81.113,6.12],[80.903,6.071],[80.877,6.061],[80.862,6.04],[80.835,6.045],[80.809,6.035],[80.732,5.978],[80.714,5.958],[80.656,5.958],[80.591,5.924],[80.54,5.944],[80.482,5.937],[80.465,5.941],[80.444,5.971],[80.412,5.96],[80.379,5.965],[80.358,5.978],[80.341,5.971],[80.327,5.985],[80.248,6.009],[80.211,6.034],[80.204,6.026],[80.094,6.136],[80.093,6.149],[80.032,6.266],[80.012,6.361],[79.994,6.394],[79.978,6.458],[79.964,6.472],[79.965,6.478],[79.978,6.479],[79.97,6.535],[79.863,6.807],[79.848,6.89],[79.848,6.962]]],[[[79.759,9.067],[79.703,9.08],[79.698,9.09],[79.701,9.099],[79.714,9.104],[79.779,9.099],[79.842,9.077],[79.882,9.054],[79.917,9.021],[79.854,9.041],[79.91,8.973],[79.886,8.976],[79.8,9.049],[79.759,9.067]]],[[[79.656,9.504],[79.659,9.555],[79.665,9.554],[79.676,9.535],[79.719,9.524],[79.731,9.5],[79.715,9.485],[79.689,9.484],[79.666,9.491],[79.656,9.504]]],[[[79.973,9.634],[79.978,9.624],[79.971,9.617],[79.927,9.629],[79.896,9.617],[79.865,9.652],[79.841,9.699],[79.852,9.717],[79.861,9.756],[79.894,9.757],[79.888,9.724],[79.895,9.688],[79.903,9.679],[79.93,9.676],[79.934,9.655],[79.973,9.634]]],[[[73.633,10.057],[73.644,10.095],[73.637,10.063],[73.633,10.057]]],[[[73.655,10.142],[73.656,10.145],[73.658,10.139],[73.655,10.142]]],[[[73.673,10.825],[73.671,10.83],[73.681,10.828],[73.673,10.825]]],[[[81.568,16.346],[81.574,16.358],[81.557,16.373],[81.54,16.374],[81.549,16.352],[81.496,16.361],[81.417,16.34],[81.428,16.366],[81.411,16.383],[81.376,16.367],[81.317,16.367],[81.249,16.32],[81.26,16.289],[81.23,16.244],[81.162,16.057],[81.15,15.97],[81.027,15.881],[80.999,15.847],[81.019,15.792],[81.013,15.778],[80.91,15.853],[80.909,15.983],[80.896,16.031],[80.889,16.004],[80.875,16.017],[80.891,15.978],[80.89,15.895],[80.807,15.716],[80.803,15.842],[80.776,15.884],[80.67,15.908],[80.663,15.889],[80.618,15.888],[80.571,15.869],[80.554,15.881],[80.36,15.776],[80.28,15.701],[80.201,15.518],[80.198,15.503],[80.211,15.497],[80.127,15.388],[80.091,15.305],[80.082,15.204],[80.053,15.093],[80.055,15.014],[80.111,14.705],[80.16,14.663],[80.178,14.606],[80.17,14.586],[80.142,14.571],[80.197,14.565],[80.176,14.469],[80.175,14.345],[80.128,14.257],[80.087,14.25],[80.047,14.207],[80.051,14.196],[80.073,14.202],[80.121,14.242],[80.136,14.229],[80.126,14.149],[80.15,14.028],[80.249,13.8],[80.245,13.756],[80.221,13.697],[80.31,13.479],[80.314,13.441],[80.245,13.592],[80.142,13.729],[80.136,13.619],[80.121,13.627],[80.118,13.675],[80.094,13.695],[80.091,13.659],[80.053,13.619],[80.056,13.595],[80.119,13.501],[80.22,13.488],[80.266,13.468],[80.262,13.451],[80.307,13.413],[80.327,13.43],[80.348,13.349],[80.334,13.243],[80.32,13.249],[80.314,13.215],[80.334,13.221],[80.307,13.146],[80.314,13.106],[80.286,13.068],[80.252,12.763],[80.229,12.675],[80.196,12.614],[80.18,12.533],[80.096,12.362],[80.06,12.334],[80.005,12.256],[79.944,12.218],[80.005,12.242],[79.862,12.022],[79.862,11.978],[79.786,11.769],[79.752,11.577],[79.786,11.426],[79.797,11.435],[79.793,11.454],[79.817,11.443],[79.819,11.381],[79.75,11.374],[79.676,11.296],[79.752,11.341],[79.759,11.358],[79.797,11.359],[79.833,11.342],[79.855,11.16],[79.841,10.95],[79.86,10.551],[79.857,10.293],[79.851,10.282],[79.795,10.269],[79.779,10.275],[79.78,10.297],[79.757,10.309],[79.633,10.329],[79.614,10.31],[79.759,10.282],[79.774,10.274],[79.76,10.258],[79.557,10.299],[79.552,10.313],[79.604,10.329],[79.587,10.344],[79.529,10.338],[79.532,10.323],[79.46,10.308],[79.398,10.325],[79.286,10.253],[79.269,10.198],[79.248,10.189],[79.236,10.167],[79.254,10.054],[79.279,10.036],[79.2,9.97],[79.094,9.802],[78.981,9.667],[78.977,9.638],[78.938,9.584],[78.913,9.474],[78.933,9.416],[78.96,9.385],[79.04,9.315],[79.075,9.3],[79.252,9.289],[79.32,9.323],[79.341,9.316],[79.334,9.278],[79.354,9.241],[79.454,9.159],[79.424,9.159],[79.361,9.213],[79.293,9.25],[79.165,9.274],[79.129,9.256],[79.087,9.254],[78.989,9.278],[78.957,9.275],[78.929,9.254],[78.844,9.244],[78.728,9.187],[78.676,9.184],[78.635,9.145],[78.486,9.125],[78.412,9.1],[78.24,8.966],[78.183,8.877],[78.162,8.753],[78.2,8.77],[78.21,8.788],[78.215,8.765],[78.169,8.734],[78.14,8.681],[78.143,8.658],[78.115,8.658],[78.142,8.593],[78.128,8.488],[78.08,8.432],[78.056,8.364],[78.0,8.345],[77.806,8.229],[77.768,8.182],[77.595,8.139],[77.561,8.115],[77.565,8.083],[77.511,8.076],[77.45,8.087],[77.309,8.131],[76.996,8.368],[76.88,8.521],[76.827,8.57],[76.814,8.601],[76.696,8.74],[76.645,8.819],[76.544,8.913],[76.559,8.925],[76.573,8.904],[76.621,8.925],[76.582,8.92],[76.574,8.943],[76.603,8.973],[76.658,8.966],[76.634,8.987],[76.668,9.007],[76.644,9.008],[76.621,8.987],[76.583,9.001],[76.559,8.952],[76.551,8.966],[76.565,8.994],[76.539,8.973],[76.538,8.939],[76.528,8.947],[76.46,9.115],[76.462,9.138],[76.477,9.117],[76.483,9.172],[76.462,9.151],[76.428,9.245],[76.415,9.247],[76.443,9.145],[76.363,9.325],[76.312,9.493],[76.277,9.809],[76.236,9.953],[76.251,9.963],[76.291,9.909],[76.257,9.909],[76.267,9.876],[76.277,9.871],[76.284,9.891],[76.281,9.843],[76.3,9.848],[76.297,9.871],[76.309,9.88],[76.339,9.699],[76.346,9.816],[76.32,9.862],[76.333,9.871],[76.359,9.816],[76.368,9.716],[76.394,9.679],[76.373,9.624],[76.357,9.521],[76.459,9.497],[76.503,9.535],[76.448,9.563],[76.428,9.555],[76.407,9.569],[76.42,9.594],[76.415,9.683],[76.403,9.711],[76.394,9.706],[76.38,9.785],[76.394,9.843],[76.359,9.915],[76.312,9.967],[76.294,9.951],[76.278,9.978],[76.274,10.036],[76.255,10.048],[76.245,10.102],[76.228,10.11],[76.215,10.138],[76.208,10.117],[76.243,9.987],[76.215,10.024],[76.182,10.106],[76.178,10.171],[76.224,10.197],[76.24,10.239],[76.223,10.234],[76.195,10.269],[76.208,10.235],[76.202,10.2],[76.171,10.194],[76.153,10.22],[76.106,10.385],[76.07,10.433],[76.052,10.514],[76.008,10.567],[75.922,10.766],[75.942,10.796],[75.911,10.809],[75.895,10.85],[75.833,11.098],[75.731,11.332],[75.742,11.359],[75.736,11.372],[75.722,11.367],[75.665,11.463],[75.609,11.485],[75.531,11.694],[75.506,11.727],[75.38,11.865],[75.356,11.858],[75.325,11.899],[75.308,11.932],[75.4,11.92],[75.383,11.946],[75.393,11.975],[75.349,11.948],[75.302,11.966],[75.281,12.011],[75.33,12.013],[75.304,12.043],[75.264,12.013],[75.277,11.967],[75.222,12.022],[75.209,12.008],[75.194,12.022],[75.131,12.208],[75.14,12.249],[75.105,12.221],[75.083,12.306],[74.992,12.462],[74.856,12.759],[74.852,12.797],[74.828,12.825],[74.825,12.838],[74.859,12.825],[74.941,12.879],[74.851,12.857],[74.818,12.862],[74.77,13.052],[74.783,13.085],[74.763,13.119],[74.715,13.331],[74.689,13.382],[74.681,13.468],[74.694,13.415],[74.708,13.413],[74.677,13.527],[74.667,13.633],[74.677,13.63],[74.681,13.647],[74.71,13.641],[74.736,13.654],[74.713,13.656],[74.688,13.686],[74.701,13.695],[74.688,13.712],[74.66,13.66],[74.615,13.836],[74.584,13.904],[74.495,14.031],[74.467,14.181],[74.429,14.24],[74.433,14.263],[74.471,14.249],[74.509,14.25],[74.428,14.284],[74.415,14.301],[74.413,14.345],[74.352,14.53],[74.389,14.463],[74.407,14.462],[74.401,14.48],[74.428,14.476],[74.372,14.53],[74.379,14.545],[74.359,14.545],[74.359,14.571],[74.343,14.564],[74.339,14.524],[74.301,14.527],[74.295,14.587],[74.339,14.613],[74.276,14.61],[74.253,14.719],[74.22,14.738],[74.194,14.716],[74.174,14.75],[74.153,14.75],[74.096,14.793],[74.091,14.811],[74.109,14.803],[74.119,14.832],[74.14,14.839],[74.16,14.826],[74.179,14.856],[74.233,14.865],[74.235,14.877],[74.208,14.901],[74.141,14.853],[74.112,14.846],[74.091,14.888],[74.036,14.921],[74.031,14.995],[73.996,15.011],[73.964,15.065],[73.913,15.079],[73.929,15.121],[73.962,15.152],[73.954,15.168],[73.947,15.161],[73.891,15.343],[73.883,15.355],[73.827,15.365],[73.783,15.408],[73.885,15.398],[73.9,15.408],[73.933,15.395],[73.954,15.366],[73.968,15.374],[73.928,15.417],[73.842,15.449],[73.796,15.449],[73.818,15.497],[73.872,15.511],[73.86,15.521],[73.866,15.538],[73.786,15.492],[73.766,15.497],[73.751,15.513],[73.756,15.538],[73.737,15.572],[73.737,15.599],[73.76,15.632],[73.838,15.661],[73.784,15.659],[73.728,15.62],[73.718,15.627],[73.686,15.704],[73.701,15.723],[73.646,15.737],[73.646,15.792],[73.605,15.881],[73.512,15.966],[73.614,16.028],[73.969,16.196],[74.339,16.328],[74.72,16.423],[75.108,16.481],[75.5,16.5],[82.171,16.5],[82.069,16.444],[82.037,16.448],[81.993,16.408],[81.862,16.375],[81.763,16.323],[81.718,16.312],[81.656,16.337],[81.568,16.346]]],[[[80.985,15.762],[80.943,15.741],[80.868,15.812],[80.879,15.84],[80.888,15.847],[80.937,15.819],[80.983,15.781],[80.985,15.762]]]]}}]}}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="/scripts/lk-atlas-app.js" defer></script>
+</body>
+</html>

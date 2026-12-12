@@ -172,6 +172,14 @@ test("Cloudflare _headers, middleware CSP, and firestore.rules stay aligned with
   assert.doesNotMatch(middlewareSrc.slice(middlewareSrc.indexOf("const CSP_POLICY"), middlewareSrc.indexOf("].join", middlewareSrc.indexOf("const CSP_POLICY"))), /cdnjs/);
   assert.doesNotMatch(headersCsp, /cdnjs/);
   assert.match(headersRaw, /\/ca\/\*[\s\S]*?Content-Security-Policy:[^\n]*https:\/\/cdnjs\.cloudflare\.com/);
+  // The Sri Lanka atlas (/lk/*) is built from the same template and needs the same D3 allowance.
+  assert.match(headersRaw, /\/lk\/\*[\s\S]*?Content-Security-Policy:[^\n]*https:\/\/cdnjs\.cloudflare\.com/);
+  const lkAtlas = fs.readFileSync(path.join(root, "public/lk/geological-sites-of-sri-lanka.html"), "utf8");
+  assert.match(lkAtlas, /<script id="site-data" type="application\/json">\[/);
+  assert.match(lkAtlas, /<script src="\/scripts\/lk-atlas-app\.js" defer><\/script>/);
+  assert.doesNotMatch(lkAtlas, /<script>/);
+  assert.doesNotMatch(lkAtlas, /photos-upload/);
+  assert.ok(fs.existsSync(path.join(root, "public/scripts/lk-atlas-app.js")));
   assert.match(headersRaw, /Strict-Transport-Security:\s*max-age=31536000/);
   assert.match(middlewareSrc, /Strict-Transport-Security/);
 
