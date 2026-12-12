@@ -12,6 +12,7 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import { Map as MapLibreMap, NavigationControl, Popup, LngLatBounds, setWorkerUrl } from "maplibre-gl";
 import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
+import countriesUrl from "../data/countries.geojson?url";
 
 setWorkerUrl(maplibreWorkerUrl);
 
@@ -308,16 +309,33 @@ export async function initGeoMap(root: HTMLElement): Promise<void> {
     first?.centerLng ?? allBounds?.getWest() ?? 0,
     first?.centerLat ?? allBounds?.getSouth() ?? 20,
   ];
-  const map = new MapLibreMap({
+  let map: InstanceType<typeof MapLibreMap>;
+  try {
+  map = new MapLibreMap({
     container: canvasEl,
     style: {
       version: 8,
       name: "igym-geo-map",
       sources: {
         sites: { type: "geojson", data: { type: "FeatureCollection", features: processed } },
+        // Same-origin Natural Earth outlines as a quiet landmass basemap, so
+        // the canvas reads as a map even where no sites are nearby.
+        countries: { type: "geojson", data: countriesUrl },
       },
       layers: [
         { id: "bg", type: "background", paint: { "background-color": "#f3ecdc" } },
+        {
+          id: "countries-fill",
+          type: "fill",
+          source: "countries",
+          paint: { "fill-color": "#e9dfc9", "fill-opacity": 0.9 },
+        },
+        {
+          id: "countries-line",
+          type: "line",
+          source: "countries",
+          paint: { "line-color": "#a08c66", "line-width": 1 },
+        },
         {
           id: "sites-polygon",
           type: "fill",
@@ -379,6 +397,15 @@ export async function initGeoMap(root: HTMLElement): Promise<void> {
     attributionControl: { compact: true },
     cooperativeGestures: true,
   });
+  } catch (err) {
+    // e.g. WebGL unavailable in this browser — say so in the canvas instead
+    // of leaving it blank; the SSR site list next to it remains complete.
+    console.warn("[geo-map] map init failed", err);
+    canvasEl.textContent =
+      "The interactive map could not be loaded in this browser — the site list beside it is complete.";
+    canvasEl.classList.add("geo-map-unavailable");
+    return;
+  }
   map.addControl(new NavigationControl({ showCompass: false }), "top-right");
   map.on("load", () => {
     if (allBounds && (first?.zoom === null || first?.zoom === undefined)) {
