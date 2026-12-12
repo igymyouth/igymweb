@@ -24,7 +24,7 @@
 ---
 
 ## Current Project State & Known Gaps (2026-12-10)
-- **Production Status:** Live on `https://i-gymyouth.org` (Cloudflare Workers Hybrid SSR + `ASSETS`, `origin/master` synced 2026-12-11 @ `81b5305`, deployed via CI run `48619424083`; includes the `registration_required=0` and external-CTA tests, per-run Workerd cache isolation, and repo-local style lint in CI).
+- **Production Status:** Live on `https://i-gymyouth.org` (Cloudflare Workers Hybrid SSR + `ASSETS`; PR #22 merged 2026-12-11 as `9c98344`, CI run `48843056619` success, new Youth Leaders geo-features verified live; local branch `fix/ci-fail-loud-config` @ `07e63d7` adds a CI config assertion step and awaits push/PR).
 - **Known Gaps / Half-Finished Work:**
   - ~~`src/middleware.ts` calls `fetchGeoHiveConfig(runtimeEnv)` before `caches.default.match(cacheKey)`~~ **Fixed 2026-12-11:** cache is consulted first (pathname-only keys), redirects/config evaluate on MISS only.
   - Core pages (`/`, `/youth-leaders`, `/about`, `/i-gym-committee`) and `igym-2025`/`igym-2026` + `src/data/outreach-local.ts` are still prerendered/hardcoded instead of SSR-native + GeoHive-native, so GeoHive CMS edits to those pages require a rebuild until migrated.
@@ -35,6 +35,10 @@
   3. Add signed SSR draft preview verification (`PREVIEW_SIGNING_SECRET`) in `src/middleware.ts` & `src/lib/geohive.ts`.
   4. Precompute country outlines (`src/scripts/country-outlines.ts`) and convert `/youth-leaders`, `/`, `/about` to `prerender = false`.
   5. Migrate `igym-2025`/`2026`, `src/data/outreach-local.ts`, and `/i-gym-committee` to GeoHive D1/B2, then retire `src/lib/firestore-rest.js` build fallbacks.
+
+## Recently Completed (2026-12-12 remediation, local branch, unpushed)
+
+- [x] **CI fail-loud configuration step (branch `fix/ci-fail-loud-config`, commit `07e63d7`, awaits push/PR):** `ci.yml` now asserts required configuration before building — on deploy-capable events (push to `master` / `workflow_dispatch`) a missing `CLOUDFLARE_API_TOKEN`, missing `PUBLIC_FIREBASE_APP_CHECK_SITE_KEY` variable, or (for GeoHive dispatches) missing `GEOHIVE_DEPLOY_TOKEN` fails the job instead of reporting a green `verify_and_deploy` that silently never deployed / ships a dead `/get-involved` form. PR events warn only (fork PRs have no secret access). Verified locally: `cf-typegen`, lint/style + `astro check` 0 errors + `tsc`, build, test `10/10`. Audit: `../AUDIT_2026-12-12.md` igymweb H-2/H-3.
 
 ## Recently Completed (2026-12-11)
 

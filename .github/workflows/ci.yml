@@ -40,6 +40,30 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      # Fail loudly on deploy-capable events when required configuration is
+      # missing instead of reporting a green `verify_and_deploy` that never
+      # deployed (missing Cloudflare token), ships a permanently dead
+      # /get-involved form (missing App Check site key), or cannot report a
+      # GeoHive dispatch callback (missing GEOHIVE_DEPLOY_TOKEN). PR events
+      # only warn: fork PRs legitimately have no secret access.
+      - name: Require deploy configuration
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          CF_TOKEN_PRESENT: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+          APPCHECK_KEY_PRESENT: ${{ vars.PUBLIC_FIREBASE_APP_CHECK_SITE_KEY != '' }}
+          CALLBACK_TOKEN_PRESENT: ${{ secrets.GEOHIVE_DEPLOY_TOKEN != '' }}
+          JOB_ID: ${{ inputs.job_id }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            [ "$CF_TOKEN_PRESENT" = "true" ] || echo "::warning::CLOUDFLARE_API_TOKEN not configured; PR preview deploy will be skipped."
+            [ "$APPCHECK_KEY_PRESENT" = "true" ] || echo "::warning::PUBLIC_FIREBASE_APP_CHECK_SITE_KEY variable not configured; App Check will fail closed in this build."
+            exit 0
+          fi
+          failed=0
+          if [ "$CF_TOKEN_PRESENT" != "true" ]; then echo "::error::CLOUDFLARE_API_TOKEN secret is not configured; refusing a green run that cannot deploy."; failed=1; fi
+          if [ "$APPCHECK_KEY_PRESENT" != "true" ]; then echo "::error::PUBLIC_FIREBASE_APP_CHECK_SITE_KEY repo variable is not configured; the built /get-involved form would fail closed permanently."; failed=1; fi
+          if [ -n "$JOB_ID" ] && [ "$CALLBACK_TOKEN_PRESENT" != "true" ]; then echo "::error::GEOHIVE_DEPLOY_TOKEN secret is not configured; the GeoHive dispatch callback cannot report completion."; failed=1; fi
+          exit $failed
       - run: npm ci
       - run: npm run lint:style
       - run: npm run cf-typegen
