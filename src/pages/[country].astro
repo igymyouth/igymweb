@@ -2,6 +2,7 @@
 export const prerender = false;
 import Layout from "../layouts/Layout.astro";
 import FaultLine from "../components/FaultLine.astro";
+import GeoMap from "../components/GeoMap.astro";
 import {
   chaptersFromBundle,
   flagSrc,
@@ -231,6 +232,23 @@ function formatEventStart(startsAt: string, tz: string): string {
 
         {chapter.customHtml && (
           <div class="custom-section" set:html={chapter.customHtml} />
+        )}
+
+        {/* Canada exception (operator-directed 2026-12-12): the ca chapter page
+            keeps its bespoke Geological Sites atlas above (via custom_html);
+            every other chapter renders the common GeoMap here instead. Canada's
+            sites still appear in the homepage global map via GeoHive. */}
+        {chapter.geoMap && chapter.code !== "ca" && (
+          <GeoMap
+            mode="chapter"
+            code={chapter.code ?? undefined}
+            geohiveBase={geohiveBase}
+            eyebrow="Chapter Geo Map"
+            title={chapter.geoMap.title || `Field sites of the ${chapter.name} chapter`}
+            summary={chapter.geoMap.summary || undefined}
+            attribution={chapter.geoMap.attribution || undefined}
+            sites={chapter.geoMap.sites}
+          />
         )}
 
         {(prevChapter || nextChapter) && (

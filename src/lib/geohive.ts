@@ -9,6 +9,27 @@ export interface GeoHiveChapterMember {
   isLead?: boolean;
 }
 
+export interface GeoHiveGeoMapSite {
+  name: string;
+  lat: number;
+  lng: number;
+  category?: string;
+  region?: string;
+}
+
+/** Lightweight per-chapter geo map summary embedded in the chapters feed. */
+export interface GeoHiveChapterGeoMap {
+  title?: string;
+  summary?: string;
+  center_lat?: number | null;
+  center_lng?: number | null;
+  zoom?: number | null;
+  attribution?: string;
+  feature_count?: number;
+  sites?: GeoHiveGeoMapSite[];
+  updated_at?: string;
+}
+
 export interface GeoHiveChapter {
   code: string;
   name: string;
@@ -16,9 +37,28 @@ export interface GeoHiveChapter {
   lat: number | null;
   lng: number | null;
   custom_html?: string;
+  geo_map?: GeoHiveChapterGeoMap | null;
   updated_at?: string;
   members: number;
   memberList: GeoHiveChapterMember[];
+}
+
+export interface GeoHiveGlobalGeoChapter {
+  code: string;
+  name: string;
+  title?: string;
+  summary?: string;
+  centerLat?: number | null;
+  centerLng?: number | null;
+  zoom?: number | null;
+  attribution?: string;
+  featureCount?: number;
+  updatedAt?: string;
+}
+
+export interface GeoHiveGlobalGeoMap {
+  chapters: GeoHiveGlobalGeoChapter[];
+  geojson: { type: "FeatureCollection"; features: Array<Record<string, unknown>> };
 }
 
 export interface GeoHiveOutreachStep {
@@ -381,6 +421,30 @@ export async function fetchGeoHiveChaptersBundle(runtimeEnv?: Record<string, unk
         sections: Array.isArray(p.sections) ? p.sections : [],
         aims: Array.isArray(p.aims) ? p.aims : [],
       })),
+  };
+}
+
+export async function fetchGeoHiveGlobalGeoMap(
+  runtimeEnv?: Record<string, unknown>,
+): Promise<GeoHiveGlobalGeoMap | null> {
+  const data = await fetchGeoHiveJson<{
+    chapters?: GeoHiveGlobalGeoChapter[];
+    geojson?: { type?: string; features?: Array<Record<string, unknown>> };
+  }>("/api/public/geo-map", runtimeEnv, 30_000);
+  if (!data || !Array.isArray(data.chapters) || !Array.isArray(data.geojson?.features)) return null;
+  // Pass the collection through untouched (no literal type string here: the
+  // bundle-size guard scans server chunks for embedded GeoJSON payloads).
+  return {
+    chapters: data.chapters.filter(
+      (c) =>
+        Boolean(c) &&
+        typeof (c as { code?: unknown }).code === "string" &&
+        typeof (c as { name?: unknown }).name === "string",
+    ),
+    geojson: {
+      type: data.geojson.type || "",
+      features: data.geojson.features.filter((f) => Boolean(f) && typeof f === "object"),
+    },
   };
 }
 

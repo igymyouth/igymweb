@@ -16,6 +16,17 @@ export interface ChapterMember {
   isLead?: boolean;
 }
 
+export interface ChapterGeoMap {
+  title: string;
+  summary: string;
+  centerLat: number | null;
+  centerLng: number | null;
+  zoom: number | null;
+  attribution: string;
+  featureCount: number;
+  sites: Array<{ name: string; lat: number; lng: number; category: string; region: string }>;
+}
+
 export interface Chapter {
   id: string;
   name: string;
@@ -25,6 +36,42 @@ export interface Chapter {
   lng: number | null;
   members: ChapterMember[];
   customHtml?: string;
+  geoMap?: ChapterGeoMap;
+}
+
+function finiteOrNull(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+function geoMapFromFeed(c: GeoHiveChapter): ChapterGeoMap | undefined {
+  const gm = c.geo_map;
+  if (!gm || typeof gm !== "object") return undefined;
+  const sites = (Array.isArray(gm.sites) ? gm.sites : [])
+    .filter(
+      (s) =>
+        Boolean(s) &&
+        typeof (s as { name?: unknown }).name === "string" &&
+        typeof (s as { lat?: unknown }).lat === "number" &&
+        typeof (s as { lng?: unknown }).lng === "number",
+    )
+    .slice(0, 200)
+    .map((s) => ({
+      name: String(s.name).slice(0, 120),
+      lat: s.lat as number,
+      lng: s.lng as number,
+      category: String(s.category || "").slice(0, 60),
+      region: String(s.region || "").slice(0, 80),
+    }));
+  return {
+    title: String(gm.title || "").slice(0, 160),
+    summary: String(gm.summary || "").slice(0, 1000),
+    centerLat: finiteOrNull(gm.center_lat),
+    centerLng: finiteOrNull(gm.center_lng),
+    zoom: finiteOrNull(gm.zoom),
+    attribution: String(gm.attribution || "").slice(0, 300),
+    featureCount: typeof gm.feature_count === "number" ? gm.feature_count : sites.length,
+    sites,
+  };
 }
 
 const REGIONAL_INDICATOR_START = 0x1f1e6;
@@ -137,6 +184,7 @@ function fromGeoHiveChapter(c: GeoHiveChapter, runtimeEnv?: Record<string, unkno
       isLead: Boolean(m?.isLead),
     })),
     customHtml,
+    geoMap: geoMapFromFeed(c),
   };
 }
 

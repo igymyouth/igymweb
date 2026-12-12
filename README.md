@@ -73,6 +73,7 @@ Website for the **International Geoscience Youth Movement (I-GYM)**, built with 
 │   │   └── 404.astro                      # Prerendered custom not-found page (dist/client/404.html)
 │   ├── scripts/
 │   │   ├── chapter-globe.ts               # MapLibre 3D globe (/) and chapter locator map (/<iso2>)
+│   │   ├── geo-map.ts                     # Common GeoMap engine (chapter embeds + homepage global map, from GeoHive public geo-map feeds)
 │   │   ├── country-names.ts               # Chapter-to-Natural Earth name normalization
 │   │   ├── country-outlines.ts            # Build-time SVG path generator for Youth Leaders tiles
 │   │   └── topo-map.ts                    # Interactive hero topographic canvas & milestone counters
@@ -97,7 +98,7 @@ Website for the **International Geoscience Youth Movement (I-GYM)**, built with 
 ## Pages & Routing
 
 - **Prerendered Static `ASSETS` (`0` Worker invocations):**
-  - `/` — Interactive topographic hero canvas, lazy-loaded 3D MapLibre globe, live chapter/member milestone counters from `getChapters()`, photo carousel, participant reflections, and `GeoHive ↗` CTA.
+  - `/` — Interactive topographic hero canvas, lazy-loaded 3D MapLibre globe, global GeoMap (`src/components/GeoMap.astro`, all published chapter maps merged from GeoHive `/api/public/geo-map` with chapter/region/kind filters), live chapter/member milestone counters from `getChapters()`, photo carousel, participant reflections, and `GeoHive ↗` CTA.
   - `/about` — Mission, Earth Systems Approach values, and newsletter/stories teaser (overlays `cms_pages` `about` from GeoHive if published — fetched at build time because the page is prerendered, so CMS edits need a rebuild until the SSR migration in TODO Phases 1–3 lands).
   - `/i-gym-committee` — Coordinator and mentor profiles (`/mentors` permanently redirects here).
   - `/youth-leaders` — Directory of active chapters rendered as grid-paper tiles with build-time SVG country outlines and modal rosters linking to `/members/<slug>` and `/<iso2>`.
@@ -105,7 +106,7 @@ Website for the **International Geoscience Youth Movement (I-GYM)**, built with 
   - `/get-involved` — Application form validated client-side and written to Cloud Firestore `Applications` (fallback email: `igymyouth@gmail.com`).
   - `/privacy` & `/404` — Privacy Policy and custom 404 page (`dist/client/404.html`).
 - **Dynamic SSR Routes (`s-maxage` + `caches.default` edge cache):**
-  - `/<iso2>` (`src/pages/[country].astro`) — Country-specific chapter pages serving live GeoHive chapter coordinators, MapLibre GL locator map, upcoming chapter schedule, chapter outreach links, and `custom_html` showcase (e.g. `/ca` embeds *Geological Sites of Canada* from GeoHive D1; sanitized at this render sink by `src/lib/html-sanitize.ts`, including its chapter-scoped case-by-case JS/iframe allowlist — see `CUSTOM_HTML_ALLOWLIST` there).
+  - `/<iso2>` (`src/pages/[country].astro`) — Country-specific chapter pages serving live GeoHive chapter coordinators, MapLibre GL locator map, upcoming chapter schedule, chapter outreach links, `custom_html` showcase (e.g. `/ca` embeds *Geological Sites of Canada* from GeoHive D1; sanitized at this render sink by `src/lib/html-sanitize.ts`, including its chapter-scoped case-by-case JS/iframe allowlist — see `CUSTOM_HTML_ALLOWLIST` there), and the common chapter GeoMap (`#geo-map` from GeoHive `geo_map` summaries + `/api/public/chapters/<code>/geo-map`) for every chapter **except `ca`**, which retains its bespoke atlas on this page by operator-directed exception (Canada sites still appear in the homepage global map).
   - `/members/<slug>` (`src/pages/members/[slug].astro`) — Individual Youth Leader profile pages from GeoHive.
   - `/events`, `/events/outreach`, `/events/past`, `/events/past/<slug>` — Live GeoHive-backed upcoming schedule, outreach stories with B2 galleries, and dynamic past-event archives.
 - **Dynamic Edge Redirects:** `src/middleware.ts` enforces `301` redirects from GeoHive's `igymweb.redirects` config (`/api/public/config`, e.g. `/uk` → `/gb`, `/usa` → `/us`, `/korea` → `/kr`).

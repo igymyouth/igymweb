@@ -404,6 +404,32 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
       );
       return;
     }
+    if (reqUrl.pathname === "/api/public/geo-map") {
+      res.end(
+        JSON.stringify({
+          chapters: [
+            { code: "ca", name: "Canada", title: "Geological Sites of Canada", summary: "", centerLat: 56.13, centerLng: -106.35, zoom: 3, attribution: "", featureCount: 1, updatedAt: "2026-12-12T00:00:00.000Z" },
+            { code: "in", name: "India", title: "India Geo Sites", summary: "", centerLat: 21.1458, centerLng: 79.0882, zoom: 6, attribution: "", featureCount: 1, updatedAt: "2026-12-12T00:00:00.000Z" },
+          ],
+          geojson: {
+            type: "FeatureCollection",
+            features: [
+              {
+                type: "Feature",
+                geometry: { type: "Point", coordinates: [-116.4889, 51.3958] },
+                properties: { name: "Burgess Shale", category: "Fossil site", region: "British Columbia", description: "Cambrian fossils.", chapterCode: "ca", chapterName: "Canada" },
+              },
+              {
+                type: "Feature",
+                geometry: { type: "Point", coordinates: [79.0882, 21.1458] },
+                properties: { name: "Nagpur Site", category: "Fossil site", region: "Maharashtra", description: "Test locality", chapterCode: "in", chapterName: "India" },
+              },
+            ],
+          },
+        }),
+      );
+      return;
+    }
     if (reqUrl.pathname === "/api/public/chapters") {
       res.end(
         JSON.stringify({
@@ -416,6 +442,17 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
               lng: -106.34,
               custom_html:
                 '<div class="custom-header"><h2>Geological Sites of Canada</h2></div><script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>',
+              geo_map: {
+                title: "Geological Sites of Canada",
+                summary: "",
+                center_lat: 56.13,
+                center_lng: -106.35,
+                zoom: 3,
+                attribution: "",
+                feature_count: 1,
+                sites: [{ name: "Burgess Shale", lat: 51.3958, lng: -116.4889, category: "Fossil site", region: "British Columbia" }],
+                updated_at: "2026-12-12T00:00:00.000Z",
+              },
               members: 1,
               memberList: [
                 { id: "mem_ca_1", slug: "ca-maya-lin", name: "Maya Lin", role: "Chapter Lead", institution: "UBC" },
@@ -428,6 +465,17 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
               lat: 20.59,
               lng: 78.96,
               custom_html: "",
+              geo_map: {
+                title: "India Geo Sites",
+                summary: "Test map",
+                center_lat: 21.1458,
+                center_lng: 79.0882,
+                zoom: 6,
+                attribution: "",
+                feature_count: 1,
+                sites: [{ name: "Nagpur Site", lat: 21.1458, lng: 79.0882, category: "Fossil site", region: "Maharashtra" }],
+                updated_at: "2026-12-12T00:00:00.000Z",
+              },
               members: 1,
               memberList: [
                 { id: "mem_in_1", slug: "in-aarav-sharma", name: "Aarav Sharma", role: "Youth Leader", institution: "IISER Pune" },
@@ -761,6 +809,9 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
     assert.match(caHtml, /Maya Lin/);
     // Canada has a case-by-case allowlist entry for its pinned D3 script.
     assert.match(caHtml, /cdnjs\.cloudflare\.com\/ajax\/libs\/d3\/7\.9\.0\/d3\.min\.js/);
+    // Canada exception: even with geo_map data present, /ca keeps its bespoke
+    // atlas (custom_html) and does NOT render the common GeoMap section.
+    assert.doesNotMatch(caHtml, /id="geo-map"/);
 
     // 2c. Second fetch is an edge-cache HIT, and an arbitrary query string
     // cannot bust the cache (pathname-only cache keys).
@@ -794,6 +845,9 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
     assert.match(inHtml, /\/members\/in-aarav-sharma/);
     assert.match(inHtml, /I-GYM 2026 Global Townhall/);
     assert.match(inHtml, /Bringing Earth Science to Rural Communities/);
+    // Common GeoMap renders for chapters other than Canada (SSR fallback list).
+    assert.match(inHtml, /id="geo-map"/);
+    assert.match(inHtml, /Nagpur Site/);
 
     // 4. Unknown country returns 404
     const zzRes = await worker.fetch("http://igymweb.local/zz");
@@ -904,6 +958,11 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
     // Mock fixture totals 2 members: the <10 counter branch must render the
     // exact count "2" (no suffix), never a misleading "0+".
     assert.match(homeHtml, /data-count="2"[^>]*>2<\/strong>/);
+    // Global GeoMap section: Canada sites are included via the merged feed
+    // even though /ca itself keeps the bespoke atlas.
+    assert.match(homeHtml, /id="global-geo-map"/);
+    assert.match(homeHtml, /Burgess Shale/);
+    assert.match(homeHtml, /Nagpur Site/);
     // Home entry scripts must dynamically reference the split globe chunk.
     const homeEntryScripts = [...new Set(homeHtml.match(/\/_astro\/[^"'\s)>]+\.js/g) ?? [])];
     assert.ok(homeEntryScripts.length >= 1, "Expected module script entry on SSR home");
