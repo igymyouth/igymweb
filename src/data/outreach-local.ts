@@ -9,15 +9,15 @@ export const localOutreach: GeoHiveOutreachItem[] = [
     "id": "earth-edit-fergusson-college",
     "slug": "earth-edit-fergusson-college",
     "chapter_code": "in",
-    "title": "EARTH EDIT: Geoscience Experimental Sessions Begin at Fergusson College",
-    "summary": "EARTH EDIT, a new series of Geoscience Experimental Sessions at the Department of Geology, Fergusson College, Pune, opened with an icebreaker that used games and teamwork to show students how Earth's systems connect.",
+    "title": "EARTH EDIT – Session 1: Icebreaker",
+    "summary": "12 December 2026 marked the beginning of EARTH EDIT – Geoscience Experimental Sessions at the Department of Geology, Fergusson College, Pune, with our very first icebreaker session.",
     "date_label": "12 December 2026",
     "event_url": "",
     "kicker": "India · Fergusson College, Pune",
     "byline_text": "An I-GYM outreach initiative hosted by",
     "byline_name": "I-GYM Coordinator Aswatha Biju and Youth Leader Apurva Patil",
-    "lede": "What happens when the interconnected world of Earth systems comes into a classroom through games, curiosity and collaboration? Learning comes alive. On 12 December 2026, EARTH EDIT – Geoscience Experimental Sessions began at the Department of Geology, Fergusson College, Pune, with an icebreaker session hosted by I-GYM Coordinator Aswatha Biju and Youth Leader Apurva Patil.",
-    "body_md": "The first session introduced students to the International Geoscience Youth Movement (I-GYM) and to the principles of Inquiry-Based Learning and Spiral Learning.\n\nThrough Dumb Charades, Chinese Whispers, Pictionary and Blindfold Drawing, students practised observation, communication, interpretation, critical thinking and teamwork, and discovered how different elements and processes connect within the Earth system.\n\nStudents also formed four teams, each named after a mineral: Amethyst, Malachite, Garnet and Citrine.\n\n## What's next: taking learning outdoors\n\nOn 19 December 2026, the sessions move beyond the classroom to a nearby geological outcrop. Students will observe geological features, record their questions and investigate the landscape, then bring their observations back to the laboratory for experiments, discussion and shared exploration.\n\nAt EARTH EDIT, the aim is not simply to teach geology, but to give students the chance to think, question and explore like geoscientists.",
+    "lede": "12 December 2026 marked the beginning of EARTH EDIT – Geoscience Experimental Sessions at the Department of Geology, Fergusson College, Pune, with our very first icebreaker session, hosted by I-GYM Coordinator Aswatha Biju and Youth Leader Apurva Patil.",
+    "body_md": "What happens when we bring the interconnected world of Earth systems into a classroom through games, curiosity and collaboration? Learning comes alive!\n\nOur first session introduced students to the International Geoscience Youth Movement (I-GYM) and the principles of Inquiry-Based Learning and Spiral Learning. Through Dumb Charades, Chinese Whispers, Pictionary and Blindfold Drawing, students explored observation, communication, interpretation, critical thinking and teamwork – discovering how different elements and processes connect within our Earth system.\n\nAdding to the excitement, students formed four teams named after beautiful minerals: Amethyst, Malachite, Garnet and Citrine!\n\n## What’s next? Taking learning outdoors!\n\nOn 19 December 2026, we take our curiosity beyond the classroom to a nearby geological outcrop! Students will observe geological features, document their questions and investigate the landscape before bringing their observations into the laboratory for experimentation, discussion and collaborative exploration.\n\nFrom observing to questioning, investigating and discovering; this is Spiral Learning in action!\n\nAt EARTH EDIT, we aren’t simply teaching Geology; we are creating opportunities for students to think, question and explore like geoscientists.",
     "steps": [
       {
         "title": "Observe",
@@ -64,7 +64,7 @@ export const localOutreach: GeoHiveOutreachItem[] = [
     ],
     "acknowledgements": [],
     "afterword": "",
-    "closing": "Because the Earth isn't just something to read about in textbooks. It is something to be explored.",
+    "closing": "Because the Earth isn’t just something to read about in textbooks. It is something to be explored!",
     "images": [
       {
         "url": "https://geohive.i-gymyouth.org/api/media/public/public/sl/2026-12/0ad7f70be334-whatsapp-image-2026-12-14-at-01-14-07.jpeg",
