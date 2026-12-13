@@ -2,3 +2,298 @@ Photo credits: Geological Sites of Austria
 I-GYM Austrian Chapter
 
 Every photo is from Wikimedia Commons. Each is used under the licence shown.
+
+Lake Neusiedl
+  Photographer: NASA World Wind
+  Licence: Public domain
+  Source: https://commons.wikimedia.org/wiki/File:Neusiedler_Lake_satellite.png
+
+Leitha Mountains
+  Photographer: Stanislav Doronenko
+  Licence: CC BY 3.0 (https://creativecommons.org/licenses/by/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:Leithagebirge.jpg
+
+St. Margarethen Quarry
+  Photographer: Anteros01
+  Licence: CC BY 3.0 (https://creativecommons.org/licenses/by/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:St._Margarethen_farbig_001q.jpg
+
+Rust
+  Photographer: Jacquesverlaeken
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:P1010163_Rust.jpg
+
+Bernstein
+  Photographer: Steindy
+  Licence: CC BY-SA 2.0 de (https://creativecommons.org/licenses/by-sa/2.0/de/deed.en)
+  Source: https://commons.wikimedia.org/wiki/File:Bernstein_Edelserpentin-Skulptur.jpg
+
+Karawanks
+  Photographer: Matija Podhraški
+  Licence: CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/)
+  Source: https://commons.wikimedia.org/wiki/File:Karavanke1.jpg
+
+Obir Dripstone Caves
+  Photographer: Uoaei1
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Obir-Tropfsteinh%C3%B6hle_Haifischmaul_Sintersee_01.jpg
+
+Mount Peca (Petzen)
+  Photographer: Tschax
+  Licence: CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/)
+  Source: https://commons.wikimedia.org/wiki/File:Petzen_Bergmassiv_VoelkermarkterStausee.jpg
+
+Bad Eisenkappel
+  Photographer: Johann Jaritz
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Bad_Eisenkappel_Ortskern_NW-Ansicht_07042022_2411.jpg
+
+Carnic Alps
+  Photographer: Tigerente
+  Licence: CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+  Source: https://commons.wikimedia.org/wiki/File:Kleine_und_Gro%C3%9Fe_Kinigat_Karnischer_Hauptkamm_20070706.jpg
+
+Gailtal Alps
+  Photographer: pja2
+  Licence: Public domain
+  Source: https://commons.wikimedia.org/wiki/File:Grosse_Sandspitze_1.jpg
+
+Lake Millstatt
+  Photographer: Carsten Steger
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Aerial_image_of_Millst%C3%A4tter_See_(view_from_the_south).jpg
+
+Dobratsch
+  Photographer: Johann Jaritz
+  Licence: CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/)
+  Source: https://commons.wikimedia.org/wiki/File:Hohenthurn_mit_Dobratsch_20052007_03.jpg
+
+Hohe Wand
+  Photographer: Michael Schmid
+  Licence: CC BY 2.5 (https://creativecommons.org/licenses/by/2.5)
+  Source: https://commons.wikimedia.org/wiki/File:Hohe_Wand-West_Pano.jpg
+
+Ötscher
+  Photographer: C.Stadler/Bwag
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Annaberg_-_%C3%96tscher,_Ostansicht.JPG
+
+Semmering
+  Photographer: C.Stadler/Bwag
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Breitenstein_-_Semmeringbahn,_Viadukt_Krausel-Klause.JPG
+
+Wachau Valley
+  Photographer: C.Stadler/Bwag
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Wachau_(2).JPG
+
+Vienna Basin
+  Photographer: Doronenko
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Wiener_Becken_bei_D%C3%BCrnkrut.jpg
+
+Seegrotte Hinterbrühl (Mödling)
+  Photographer: Petr Vilgus
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:Seegrotte_Austria_07.JPG
+
+Hallstatt Salt Mine
+  Photographer: C.Stadler/Bwag
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Hallstatt_-_Zentrum_.JPG
+
+Dachstein
+  Photographer: Ralph Deleja-Hotko
+  Licence: CC BY-SA 3.0 de (https://creativecommons.org/licenses/by-sa/3.0/de/deed.en)
+  Source: https://commons.wikimedia.org/wiki/File:Dachstein_Para.JPG
+
+Gosau
+  Photographer: Karelj
+  Licence: Public domain
+  Source: https://commons.wikimedia.org/wiki/File:Gosau_pohled_2.jpg
+
+Bad Ischl
+  Photographer: David McGregor
+  Licence: CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0)
+  Source: https://commons.wikimedia.org/wiki/File:Bad_Ischl_and_Traun_River.jpg
+
+Traunsee
+  Photographer: Carsten Steger
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Aerial_image_of_the_Traunsee_(view_from_the_south).jpg
+
+Grünau im Almtal
+  Photographer: Isiwal
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Almsee_Nordbucht-4224.jpg
+
+Hochkönig
+  Photographer: Aconcagua
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:Hochkoenig.jpg
+
+Werfen
+  Photographer: Matthias Kabel
+  Licence: CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/)
+  Source: https://commons.wikimedia.org/wiki/File:Werfen_from_castle_Hohenwerfen.jpg
+
+Eisriesenwelt
+  Photographer: Werckmeister, modified by Wildfeuer
+  Licence: CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/)
+  Source: https://commons.wikimedia.org/wiki/File:Eisriesenwelt_Werfen_Austria_02.jpg
+
+Hallein–Dürrnberg
+  Photographer: Halliartes
+  Licence: Public domain
+  Source: https://commons.wikimedia.org/wiki/File:D%C3%BCrrnberg.jpg
+
+Untersberg
+  Photographer: Arne Müseler
+  Licence: CC BY-SA 3.0 de (https://creativecommons.org/licenses/by-sa/3.0/de/deed.en)
+  Source: https://commons.wikimedia.org/wiki/File:Untersberg_Salzburg_Austria.jpg
+
+Golling Waterfall
+  Photographer: Martin Toedtling
+  Licence: CC BY-SA 3.0 at (https://creativecommons.org/licenses/by-sa/3.0/at/deed.en)
+  Source: https://commons.wikimedia.org/wiki/File:GollingWasserfall.jpg
+
+Lammerklamm (Lammeröfen)
+  Photographer: Roman Klementschitz
+  Licence: CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/)
+  Source: https://commons.wikimedia.org/wiki/File:Lammerklamm03.jpg
+
+Tennengebirge
+  Photographer: C.Stadler/Bwag
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Tennengebirge.JPG
+
+Übergossene Alm
+  Photographer: Doronenko
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:Hochk%C3%B6nig_from_Hiefler.jpg
+
+Styrian Eisenwurzen UNESCO Global Geopark
+  Photographer: Aushelfer
+  Licence: CC BY-SA 3.0 at (https://creativecommons.org/licenses/by-sa/3.0/at/deed.en)
+  Source: https://commons.wikimedia.org/wiki/File:Salza_Wildalpen_(1).JPG
+
+Gams Basin
+  Photographer: Christian Pirkl
+  Licence: CC BY-SA 3.0 at (https://creativecommons.org/licenses/by-sa/3.0/at/deed.en)
+  Source: https://commons.wikimedia.org/wiki/File:ID_924_Nothklamm_1.JPG
+
+Kraus Cave
+  Photographer: Marvin 101
+  Licence: CC BY-SA 3.0 de (https://creativecommons.org/licenses/by-sa/3.0/de/deed.en)
+  Source: https://commons.wikimedia.org/wiki/File:Kraush%C3%B6hle.JPG
+
+Wasserlochklamm, Palfau
+  Photographer: Clemens Stockner
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Palfauer_Wasserlochklamm_02.jpg
+
+Gesäuse National Park
+  Photographer: Carsten Steger
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Aerial_image_of_the_Ges%C3%A4use_National_Park_(view_from_the_west).jpg
+
+Hochschwab
+  Photographer: GT1976
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:2008-07-29_Hochschwab_von_Seewiesen,_Austria.jpg
+
+Erzberg
+  Photographer: Ralf Roletschek
+  Licence: GFDL 1.2 (http://www.gnu.org/licenses/old-licenses/fdl-1.2.html)
+  Source: https://commons.wikimedia.org/wiki/File:18-08-08-Erzberg_RRK6017.jpg
+
+Bad Gleichenberg
+  Photographer: Zeitblick
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:Gleicheberger-Kogel.JPG
+
+Ötztal Alps
+  Photographer: Kogo
+  Licence: GFDL (http://www.gnu.org/copyleft/fdl.html)
+  Source: https://commons.wikimedia.org/wiki/File:Hintere_Schwaerze.jpg
+
+Nordkette
+  Photographer: Tirolerbergwelten
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:Mandlspitze.jpg
+
+Karwendel
+  Photographer: Bernd Reuschenberg
+  Licence: CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/)
+  Source: https://commons.wikimedia.org/wiki/File:Karwendel.JPG
+
+Achensee
+  Photographer: Adrian Michael
+  Licence: CC BY 2.5 (https://creativecommons.org/licenses/by/2.5)
+  Source: https://commons.wikimedia.org/wiki/File:Achensee.jpg
+
+Stubai Alps
+  Photographer: William M. Connolley
+  Licence: CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/)
+  Source: https://commons.wikimedia.org/wiki/File:Stubai_Alps2.jpg
+
+Kaunertal
+  Photographer: aachim3
+  Licence: CC BY 3.0 (https://creativecommons.org/licenses/by/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:Schade,_dass_die_Gletscher_so_sehr_abnehmen_-_panoramio.jpg
+
+Zillertal Alps
+  Photographer: kallerna
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Zillertal_Alps_aerial.jpg
+
+Tauern Window
+  Photographer: Kotu
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:Grossglockner_and_Pasterze_glacier.jpg
+
+Rätikon
+  Photographer: Giac01
+  Licence: Public domain
+  Source: https://commons.wikimedia.org/wiki/File:Schesaplana01.jpg
+
+Brandnertal
+  Photographer: Jörg Braukmann
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Schesaplana_-_Tiefblick_Brandnertal.jpg
+
+Bregenz Forest
+  Photographer: böhringer friedrich
+  Licence: CC BY-SA 2.5 (https://creativecommons.org/licenses/by-sa/2.5)
+  Source: https://commons.wikimedia.org/wiki/File:Dam%C3%BClserMittagspitze3.JPG
+
+Kanisfluh
+  Photographer: Carsten Steger
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Aerial_image_of_Kanisfluh_(view_from_the_northwest).jpg
+
+Lünersee
+  Photographer: böhringer friedrich
+  Licence: CC BY-SA 2.5 (https://creativecommons.org/licenses/by-sa/2.5)
+  Source: https://commons.wikimedia.org/wiki/File:L%C3%BCnersee_vom_Saulakopf_1.JPG
+
+Lechquellen Mountains
+  Photographer: Arent
+  Licence: CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/)
+  Source: https://commons.wikimedia.org/wiki/File:Lechquellengebirge-1.jpg
+
+Kahlenberg
+  Photographer: C.Stadler/Bwag
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:D%C3%B6bling_(Wien)_-_Kahlenberg_(2).JPG
+
+Leopoldsberg
+  Photographer: C.Stadler/Bwag
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:D%C3%B6bling_(Wien)_-_Leopoldsberg_(2).JPG
+
+Bisamberg
+  Photographer: Sepb26
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Bisamberg_aus_der_Ferne.jpg

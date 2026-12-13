@@ -2,3 +2,348 @@ Photo credits: Geological Sites of Australia
 I-GYM Australian Chapter
 
 Every photo is from Wikimedia Commons. Each is used under the licence shown.
+
+Jack Hills
+  Photographer: Gretarsson
+  Licence: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Jack_Hills,_Western_Australia_(Landsat_5_TM,_2009-07-14,_detail).jpg
+
+Pilbara Craton
+  Photographer: Graeme Churchard
+  Licence: CC BY 2.0 (https://creativecommons.org/licenses/by/2.0)
+  Source: https://commons.wikimedia.org/wiki/File:Banded_Chert_near_Marble_Bar_in_Western_Australia.jpg
+
+Strelley Pool Formation
+  Photographer: James St. John
+  Licence: CC BY 2.0 (https://creativecommons.org/licenses/by/2.0)
+  Source: https://commons.wikimedia.org/wiki/File:Stromatolite_(Strelley_Pool_Formation,_Paleoarchean,_3.35-3.46_Ga;_East_Strelley_Greenstone_Belt,_Pilbara_Craton,_Western_Australia)_3_(16750046154).jpg
+
+Karijini National Park
+  Photographer: Graeme Churchard
+  Licence: CC BY 2.0 (https://creativecommons.org/licenses/by/2.0)
+  Source: https://commons.wikimedia.org/wiki/File:Dales_Gorge,_WA.jpg
+
+Wolfe Creek Crater
+  Photographer: Kookaburra
+  Licence: Public domain
+  Source: https://commons.wikimedia.org/wiki/File:Wolfe_creek_crater.jpg
+
+Dalgaranga Crater
+  Photographer: Andy Childs
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:Meteor_impact_cracter_-_panoramio.jpg
+
+Veevers Crater
+  Photographer: G. Winterflood
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:Veevers_crater_August_2011.jpg
+
+Bungle Bungle Range
+  Photographer: Nichollas Harrison
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Bungle_Bungles.jpg
+
+Wave Rock
+  Photographer: Kaliumfredrik
+  Licence: CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/)
+  Source: https://commons.wikimedia.org/wiki/File:Wave_rock_(2005).jpg
+
+Ningaloo Reef
+  Photographer: Eugene Regis
+  Licence: CC BY 2.0 (https://creativecommons.org/licenses/by/2.0)
+  Source: https://commons.wikimedia.org/wiki/File:Ningaloo.jpg
+
+Cape Range
+  Photographer: Summi
+  Licence: CC BY 2.5 (https://creativecommons.org/licenses/by/2.5)
+  Source: https://commons.wikimedia.org/wiki/File:Exmouth_caperange_landscapee.jpg
+
+Hamersley Range
+  Photographer: KeresH
+  Licence: CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/)
+  Source: https://commons.wikimedia.org/wiki/File:Road_from_Paraburdoo.jpg
+
+Hamelin Pool
+  Photographer: Paul Harrison
+  Licence: CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/)
+  Source: https://commons.wikimedia.org/wiki/File:Stromatolites_in_Sharkbay.jpg
+
+Flinders Ranges
+  Photographer: Matthew Summerton
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:Flinders_Ranges_SA_5434,_Australia_-_panoramio_(21).jpg
+
+Nilpena Ediacara National Park
+  Photographer: Citronnel
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Dickinsonia_observed_in_situ_at_Nilpena_Ediacara_National_Park.jpg
+
+Hallett Cove
+  Photographer: Sunil Savur
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:The_Sugarloaf_Hallett_Cove.jpg
+
+Naracoorte Caves
+  Photographer: Karora
+  Licence: Public domain
+  Source: https://commons.wikimedia.org/wiki/File:Thylacoleo_skeleton_in_Naracoorte_Caves.jpg
+
+Mount Gambier
+  Photographer: Roo72
+  Licence: CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/)
+  Source: https://commons.wikimedia.org/wiki/File:Mount_Gambier_Blue_Lake.jpg
+
+Umpherston Sinkhole
+  Photographer: Satellizer
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Umpherston_Sinkhole,_Mount_Gambier,_November_2018.jpg
+
+Kati Thanda–Lake Eyre
+  Photographer: NASA Goddard Space Flight Center Landsat Team
+  Licence: Public domain
+  Source: https://commons.wikimedia.org/wiki/File:NEO_lake_eyre_big.jpg
+
+Coober Pedy
+  Photographer: qwesy qwesy
+  Licence: CC BY 3.0 (https://creativecommons.org/licenses/by/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:Coober_Pedy_-_panoramio_(4).jpg
+
+Ikara–Wilpena Pound
+  Photographer: Adusix
+  Licence: CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/)
+  Source: https://commons.wikimedia.org/wiki/File:Wilpena_Pound,_South_Australia,_St._Mary%27s_Peak.JPG
+
+Burra
+  Photographer: Rabogna
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Burra_Monster_Mine,_Burra,_South_Australia.jpg
+
+Kanawinka Region
+  Photographer: Roo72
+  Licence: CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/)
+  Source: https://commons.wikimedia.org/wiki/File:Mount_Schank_viewed_from_Mount_Gambier.jpg
+
+Riversleigh
+  Photographer: Huygens
+  Licence: CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0)
+  Source: https://commons.wikimedia.org/wiki/File:Riversleigh.jpg
+
+Glass House Mountains
+  Photographer: Newretreads
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Mount_Tibrogargan_1.jpg
+
+Undara Lava Tubes
+  Photographer: Lobster1
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:Undara_Lava_Tubes_-_panoramio_(11).jpg
+
+Great Barrier Reef
+  Photographer: NASA/Kjell Lindgren
+  Licence: Public domain
+  Source: https://commons.wikimedia.org/wiki/File:ISS-45_StoryOfWater,_Great_Barrier_Reef,_Australia.jpg
+
+Bunya Mountains
+  Photographer: MagpieShooter
+  Licence: CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/)
+  Source: https://commons.wikimedia.org/wiki/File:BunyaMtns-Creek.jpg
+
+Chillagoe Caves
+  Photographer: Les Isdale
+  Licence: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Chillagoe_Caves,_Chillagoe.jpg
+
+Carnarvon Gorge
+  Photographer: Dhum Dhum
+  Licence: CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/)
+  Source: https://commons.wikimedia.org/wiki/File:CarnarvonGorge.jpg
+
+Mount Isa
+  Photographer: Lobster1
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:Mount_Isa_Mine_-_panoramio.jpg
+
+Bowen Basin
+  Photographer: Sansumaria
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:P%26H_4100XPB_Shovel-4.jpg
+
+Jenolan Caves
+  Photographer: The bellman
+  Licence: Public domain
+  Source: https://commons.wikimedia.org/wiki/File:Large_stalagmite_with_straws.jpg
+
+Greater Blue Mountains
+  Photographer: Diliff
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:Jamison_Valley,_Blue_Mountains,_Australia_-_Nov_2008.jpg
+
+Warrumbungle National Park
+  Photographer: Hjkraus
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:The_Breadknife_as_seen_from_Grand_High_Tops_track.jpg
+
+Lightning Ridge
+  Photographer: Kdliss
+  Licence: CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/)
+  Source: https://commons.wikimedia.org/wiki/File:LightningRidgeMines.jpg
+
+Willandra Lakes and Lake Mungo
+  Photographer: MrActiniuM
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Red_Top_Lookout,_2_Oct_2024.jpg
+
+Burragorang Valley
+  Photographer: Sardaka
+  Licence: CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/)
+  Source: https://commons.wikimedia.org/wiki/File:Dusk_Lake_Burragorang.jpg
+
+Broken Hill
+  Photographer: Calistemon
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Broken_Hill_panorama_from_Line_of_Lode_lookout,_July_2026_03.jpg
+
+Twelve Apostles
+  Photographer: Michael J Fromholtz
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:The_Twelve_Apostles_2011.jpg
+
+Buchan Caves
+  Photographer: Unknown photographer (possibly F. Magnus Kiel)
+  Licence: Public domain
+  Source: https://commons.wikimedia.org/wiki/File:FairyCave_BuchanVictoria.jpg
+
+Tower Hill
+  Photographer: Peter Neaum
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:Tower-Hill-volcano-panorama.jpg
+
+Otway Ranges
+  Photographer: Faj2323
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:160514-006_Lake_Elizabeth.jpg
+
+Grampians (Gariwerd)
+  Photographer: Joe Ritson
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:Grampians.jpg
+
+Wilsons Promontory
+  Photographer: Cfitzart
+  Licence: CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/)
+  Source: https://commons.wikimedia.org/wiki/File:Wilsons_prom_3.jpg
+
+Bendigo Goldfields
+  Photographer: BenCellini
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Central_Deborah_Gold_Mine,_Bendigo.jpg
+
+Macedon Ranges (Hanging Rock)
+  Photographer: Andrew Katsis
+  Licence: Public domain
+  Source: https://commons.wikimedia.org/wiki/File:Rock_Formations_-_Hanging_Rock,_Victoria,_Australia.JPG
+
+Bacchus Marsh
+  Photographer: Travellers travel photobook
+  Licence: CC BY 2.0 (https://creativecommons.org/licenses/by/2.0)
+  Source: https://commons.wikimedia.org/wiki/File:Werribee_Gorge_State_Park_(37326556544).jpg
+
+kunanyi / Mount Wellington
+  Photographer: tubagooba
+  Licence: CC BY 2.0 (https://creativecommons.org/licenses/by/2.0)
+  Source: https://commons.wikimedia.org/wiki/File:Mount_Wellington.jpg
+
+Freycinet National Park
+  Photographer: Jane6592
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Wineglass_Bay_view_from_the_Beach.jpg
+
+Mole Creek Karst National Park
+  Photographer: Diego Delso
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:Marakoopa_Cave-Tasmania-Australia01.JPG
+
+Marakoopa Cave
+  Photographer: SplutterBug
+  Licence: CC BY 2.0 (https://creativecommons.org/licenses/by/2.0)
+  Source: https://commons.wikimedia.org/wiki/File:Marakoopa_Cave,_Mole_Creek_Tasmania.jpg
+
+Mount Field National Park
+  Photographer: Noodle snacks
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:Russell_Falls_2.jpg
+
+Queenstown
+  Photographer: Armistej
+  Licence: Public domain
+  Source: https://commons.wikimedia.org/wiki/File:Queenstown_minesite_area_1984.jpg
+
+Tasman Peninsula
+  Photographer: JJ Harrison
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:The_Totem_Pole,_Cape_Huay.jpg
+
+Lake St Clair
+  Photographer: MeiQuong
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Echo_Point_-_Lake_St_Clair_-_Dawn_02.jpg
+
+Uluru
+  Photographer: Ek2030372672
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:ULURU.jpg
+
+Kata Tjuta
+  Photographer: Tourism NT
+  Licence: Attribution
+  Source: https://commons.wikimedia.org/wiki/File:Aerial_Kata_Tjuta_olgas4799.jpg
+
+Kakadu National Park
+  Photographer: Tourism NT
+  Licence: Attribution
+  Source: https://commons.wikimedia.org/wiki/File:Kakadu_2431.jpg
+
+Karlu Karlu / Devils Marbles
+  Photographer: Iain Whyte
+  Licence: CC BY-SA 2.5 (https://creativecommons.org/licenses/by-sa/2.5)
+  Source: https://commons.wikimedia.org/wiki/File:Devils_Marbles.jpg
+
+Larapinta Trail
+  Photographer: Felix Dance
+  Licence: Public domain
+  Source: https://commons.wikimedia.org/wiki/File:Larapinta_Trail.JPG
+
+MacDonnell Ranges
+  Photographer: Felix Dance
+  Licence: CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/)
+  Source: https://commons.wikimedia.org/wiki/File:Ormiston_pound_panorama.jpg
+
+Litchfield National Park
+  Photographer: Bäras
+  Licence: CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/)
+  Source: https://commons.wikimedia.org/wiki/File:Litchfield2.jpg
+
+Tennant Creek
+  Photographer: Tenniscourtisland
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Battery_Hill_05.jpg
+
+Arltunga
+  Photographer: Robin Smith Collection, Northern Territory Library
+  Licence: Public domain
+  Source: https://commons.wikimedia.org/wiki/File:Arltunga_Gaol,_Central_Australia_(PH780-0017).jpg
+
+Namadgi National Park
+  Photographer: Dfrg.msc
+  Licence: Public domain
+  Source: https://commons.wikimedia.org/wiki/File:Mount_Ginini_-_Namadgi_National_Park_-_2.jpg
+
+Mount Ainslie
+  Photographer: Bidgee
+  Licence: CC BY 3.0 (https://creativecommons.org/licenses/by/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:Mount_Ainslie.jpg
+
+Black Mountain
+  Photographer: Bidgee
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:Black_Mountain_and_Black_Mountain_Tower.jpg
