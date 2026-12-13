@@ -62,10 +62,44 @@ const SRI_LANKA_SHOWCASE_FALLBACK_HTML = `<div class="custom-header">
   <iframe src="/lk/geological-sites-of-sri-lanka.html" title="Geological Sites of Sri Lanka — I-GYM Sri Lankan Chapter" class="custom-frame" loading="lazy"></iframe>
 </div>`;
 
+const AUSTRIA_SHOWCASE_FALLBACK_HTML = `<div class="custom-header">
+  <div>
+    <p class="eyebrow">Chapter showcase</p>
+    <h2>Geological Sites of Austria</h2>
+    <p class="custom-copy">An interactive atlas from the I-GYM Austrian Chapter featuring 63 fossil sites, rock and mineral localities, landforms, and a geopark across all 9 federal states.</p>
+  </div>
+  <div class="custom-actions">
+    <a href="/at/geological-sites-of-austria.html" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Open full-screen <span aria-hidden="true">&#8599;</span></a>
+    <a href="/at/geological-sites-of-austria.csv" download="geological-sites-of-austria.csv" class="btn btn-ghost">Download CSV</a>
+    <a href="/at/photo-credits.txt" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Photo credits <span aria-hidden="true">&#8599;</span></a>
+  </div>
+</div>
+<div class="card custom-shell">
+  <iframe src="/at/geological-sites-of-austria.html" title="Geological Sites of Austria — I-GYM Austrian Chapter" class="custom-frame" loading="lazy"></iframe>
+</div>`;
+
+const AUSTRALIA_SHOWCASE_FALLBACK_HTML = `<div class="custom-header">
+  <div>
+    <p class="eyebrow">Chapter showcase</p>
+    <h2>Geological Sites of Australia</h2>
+    <p class="custom-copy">An interactive atlas from the I-GYM Australian Chapter featuring 79 fossil sites, rock and mineral localities, and landforms across all 6 states and 2 mainland territories.</p>
+  </div>
+  <div class="custom-actions">
+    <a href="/au/geological-sites-of-australia.html" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Open full-screen <span aria-hidden="true">&#8599;</span></a>
+    <a href="/au/geological-sites-of-australia.csv" download="geological-sites-of-australia.csv" class="btn btn-ghost">Download CSV</a>
+    <a href="/au/photo-credits.txt" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Photo credits <span aria-hidden="true">&#8599;</span></a>
+  </div>
+</div>
+<div class="card custom-shell">
+  <iframe src="/au/geological-sites-of-australia.html" title="Geological Sites of Australia — I-GYM Australian Chapter" class="custom-frame" loading="lazy"></iframe>
+</div>`;
+
 /** Built-in chapter showcases, used when GeoHive has no custom_html for the chapter. */
 const SHOWCASE_FALLBACK_HTML: Record<string, string> = {
   ca: CANADA_SHOWCASE_FALLBACK_HTML,
   lk: SRI_LANKA_SHOWCASE_FALLBACK_HTML,
+  at: AUSTRIA_SHOWCASE_FALLBACK_HTML,
+  au: AUSTRALIA_SHOWCASE_FALLBACK_HTML,
 };
 
 /** Convert a two-character regional indicator flag emoji to a lowercase ISO 3166-1 alpha-2 code. */

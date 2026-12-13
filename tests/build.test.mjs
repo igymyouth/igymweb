@@ -180,6 +180,22 @@ test("Cloudflare _headers, middleware CSP, and firestore.rules stay aligned with
   assert.doesNotMatch(lkAtlas, /<script>/);
   assert.doesNotMatch(lkAtlas, /photos-upload/);
   assert.ok(fs.existsSync(path.join(root, "public/scripts/lk-atlas-app.js")));
+  // Austria and Australia atlases use the same template, CSP allowance and external-script split.
+  for (const [code, slug] of [
+    ["at", "geological-sites-of-austria"],
+    ["au", "geological-sites-of-australia"],
+  ]) {
+    assert.match(
+      headersRaw,
+      new RegExp(`/${code}/\\*[\\s\\S]*?Content-Security-Policy:[^\\n]*https://cdnjs\\.cloudflare\\.com`),
+    );
+    const atlas = fs.readFileSync(path.join(root, `public/${code}/${slug}.html`), "utf8");
+    assert.match(atlas, /<script id="site-data" type="application\/json">\[/);
+    assert.ok(atlas.includes(`<script src="/scripts/${code}-atlas-app.js" defer></script>`));
+    assert.doesNotMatch(atlas, /<script>/);
+    assert.doesNotMatch(atlas, /photos-upload/);
+    assert.ok(fs.existsSync(path.join(root, `public/scripts/${code}-atlas-app.js`)));
+  }
   assert.match(headersRaw, /Strict-Transport-Security:\s*max-age=31536000/);
   assert.match(middlewareSrc, /Strict-Transport-Security/);
 
