@@ -150,7 +150,7 @@ function imgsByLayout(images: GeoHiveOutreachImage[] | undefined, layout: GeoHiv
                 </div>
 
                 {story.steps && story.steps.length > 0 && (
-                  <ol class="steps" aria-label="Learning approach">
+                  <ol class="steps" aria-label="Learning approach" style={`--step-cols: ${Math.min(story.steps.length, 4)}`}>
                     {story.steps.map((st, i) => (
                       <li>
                         <span class="step-num">{String(i + 1).padStart(2, "0")}</span>
@@ -356,7 +356,7 @@ function imgsByLayout(images: GeoHiveOutreachImage[] | undefined, layout: GeoHiv
     margin: 0 0 clamp(2.5rem, 6vw, 3.5rem);
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--step-cols, 3), minmax(0, 1fr));
     border-top: 1px solid var(--line);
     border-bottom: 1px solid var(--line);
   }

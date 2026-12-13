@@ -12,6 +12,7 @@
 - [x] Restored `src/data/outreach-local.ts` so outreach stories can be added from this repo as well as from the GeoHive CMS. `/events/outreach` merges GeoHive's published stories with the local ones (GeoHive wins on a matching slug), sorted by `sort_order`. This partly reverses `4cf79a8`, at the user's request.
 - [x] First local story: *EARTH EDIT – Session 1: Icebreaker* (text as written by the chapter) (`earth-edit-fergusson-college`, chapter `in`, `sort_order` 0, 6 photos from GeoHive B2 public media). The SSR test asserts that it renders before the GeoHive stories.
 - [x] Fixed PR previews: every `pr-<N>-igymweb…workers.dev` link returned Cloudflare error 1042 after the custom-domain `routes` entry (`6256826`) reached production with the PR #29 merge. `wrangler.jsonc` now sets `workers_dev: false` + `preview_urls: true`; previews come back after the next production deploy (merge to `master`).
+- [x] EARTH EDIT layout now matches the Chitradurga story. The group photo is the lead and four landscape photos sit in an equal-size 2×2 `wide` grid with corrected captions. The portrait photo is left out because it can't match the others' size without heavy cropping. `.steps` uses one column per step (max 4, `--step-cols`), so 4 steps fit in one row.
 - [ ] Optional: copy the story into GeoHive's CMS later. The GeoHive copy then replaces the local one automatically, and the local entry can be deleted.
 
 ---
