@@ -839,6 +839,9 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
     const outreachHtml = await outreachRes.text();
     assert.match(outreachHtml, /Apurva Patil/);
     assert.match(outreachHtml, new RegExp(`${mockBase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/api/media/public/outreach/in/lead\\.webp`));
+    // Site-kept stories (src/data/outreach-local.ts) render alongside GeoHive's, first by sort order.
+    assert.match(outreachHtml, /EARTH EDIT/);
+    assert.ok(outreachHtml.indexOf("EARTH EDIT") < outreachHtml.indexOf("Apurva Patil"));
 
     const pastRes = await worker.fetch("http://igymweb.local/events/past");
     assert.equal(pastRes.status, 200);

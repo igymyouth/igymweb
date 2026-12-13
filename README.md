@@ -40,7 +40,7 @@ Website for the **International Geoscience Youth Movement (I-GYM)**, built with 
 │   ├── data/
 │   │   ├── countries.geojson              # Natural Earth country geometries for globe & outlines
 │   │   ├── countries-detail.geojson       # Natural Earth 1:10m shapes for small chapters (SG, HK)
-│   │   ├── outreach-local.ts              # Local rich outreach story fallbacks merged until GeoHive publishes matching slugs
+│   │   ├── outreach-local.ts              # Outreach stories kept in the site, shown alongside GeoHive's (GeoHive wins on a matching slug)
 │   │   └── outline-art.js                 # Custom SVG card outlines (e.g. Singapore)
 │   ├── layouts/
 │   │   └── Layout.astro                   # Base HTML shell, metadata, and Google Fonts
@@ -140,7 +140,7 @@ npm run preview     # Runs local Wrangler dev server
 
 - **Automatic CI/CD (`.github/workflows/ci.yml`):**
   - Runs `npm run lint:style` (zero-dependency style/hygiene lint) before `cf-typegen`, `check`, `typecheck`, `build`, and `test`, with `contents: read` + `pull-requests: write` (preview comments) permissions. Deploy-capable events (push to `master` / `workflow_dispatch`) fail loudly if `CLOUDFLARE_API_TOKEN`, the `PUBLIC_FIREBASE_APP_CHECK_SITE_KEY` variable, or (on GeoHive dispatch) `GEOHIVE_DEPLOY_TOKEN` is missing; PR events warn only.
-  - Same-repo pull requests run verification + upload an isolated Worker preview (`wrangler versions upload --preview-alias pr-<N>`) and comment the preview URL on the PR.
+  - Same-repo pull requests run verification + upload an isolated Worker preview (`wrangler versions upload --preview-alias pr-<N>`) and comment the preview URL on the PR. `wrangler.jsonc` sets `"workers_dev": false` (production is only on the `i-gymyouth.org` custom domain) and `"preview_urls": true`. The preview flag is needed because declaring `routes` otherwise turns preview URLs off as well (Cloudflare error 1042). The flag is applied by the production `wrangler deploy`.
   - Pushes to `master` verify, build, test, and deploy to Cloudflare Workers (`igymweb` → `https://i-gymyouth.org`).
   - GeoHive's dashboard **Dispatch Build** button dispatches this same workflow manually (`workflow_dispatch` on `master` with the deploy `job_id`); GeoHive allowlists dispatch to `ci.yml`@default-branch only and the workflow reports completion back to GeoHive's `/api/deploy/callback`. (The former attested-patch `geohive-deploy.yml` was retired 2026-12-11: it had never run, and patch-based deploys are no longer supported — deploy code changes via git push.)
 - **Execution & Documentation Standards ([AGENTS.md](./AGENTS.md), [TODO.md](./TODO.md)):** Every work turn must update `TODO.md`, `README.md` (if structure/routes/commands change), parent `PROJECT_CONTEXT.md` & `EXPANSION_CONTEXT.md`, and `/privacy` (if data handling changes), run verification checks before code changes, and commit repository changes before finishing.
