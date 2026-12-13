@@ -40,7 +40,7 @@ Website for the **International Geoscience Youth Movement (I-GYM)**, built with 
 │   ├── data/
 │   │   ├── countries.geojson              # Natural Earth country geometries for globe & outlines
 │   │   ├── countries-detail.geojson       # Natural Earth 1:10m shapes for small chapters (SG, HK)
-│   │   ├── outreach-local.ts              # Local rich outreach story fallbacks merged until GeoHive publishes matching slugs
+│   │   ├── outreach-local.ts              # Outreach stories kept in the site, shown alongside GeoHive's (GeoHive wins on a matching slug)
 │   │   └── outline-art.js                 # Custom SVG card outlines (e.g. Singapore)
 │   ├── layouts/
 │   │   └── Layout.astro                   # Base HTML shell, metadata, and Google Fonts

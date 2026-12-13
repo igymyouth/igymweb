@@ -8,6 +8,13 @@
 
 ---
 
+## Outreach: site-kept stories alongside GeoHive (2026-12-14)
+- [x] Restored `src/data/outreach-local.ts` so outreach stories can be added from this repo as well as from the GeoHive CMS. `/events/outreach` merges GeoHive's published stories with the local ones (GeoHive wins on a matching slug), sorted by `sort_order`. This partly reverses `4cf79a8`, at the user's request.
+- [x] First local story: *EARTH EDIT: Geoscience Experimental Sessions Begin at Fergusson College* (`earth-edit-fergusson-college`, chapter `in`, `sort_order` 0, 6 photos from GeoHive B2 public media). The SSR test asserts that it renders before the GeoHive stories.
+- [ ] Optional: copy the story into GeoHive's CMS later. The GeoHive copy then replaces the local one automatically, and the local entry can be deleted.
+
+---
+
 ## Tooling & CI (2026-12-10)
 - [x] Added repo-local zero-dependency style/hygiene lint (`scripts/lint.mjs`) with `npm run lint:style` / `npm run lint` scripts, plus `.editorconfig` + `.prettierrc.json`.
 - [x] Wired `npm run lint:style` into `.github/workflows/ci.yml` and `.github/workflows/geohive-deploy.yml` ahead of `cf-typegen`/`check`/`typecheck`/`build`/`test`.

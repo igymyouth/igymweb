@@ -9,9 +9,20 @@ import {
   resolveGeoHiveUrl,
   type GeoHiveOutreachImage,
 } from "../../lib/geohive";
+import { localOutreach } from "../../data/outreach-local";
+
 const runtimeEnv = await getRuntimeEnv();
 const bundle = await fetchGeoHiveChaptersBundle(runtimeEnv);
-const outreach = bundle?.outreach ?? [];
+const remoteOutreach = bundle?.outreach ?? [];
+// Stories kept in the site show alongside GeoHive's; GeoHive wins on a matching slug.
+const remoteSlugs = new Set(remoteOutreach.map((o) => o.slug || o.id));
+const outreach = [
+  ...remoteOutreach,
+  ...localOutreach.filter((o) => !remoteSlugs.has(o.slug || o.id)),
+]
+  .map((o, i) => ({ o, i }))
+  .sort((a, b) => (a.o.sort_order ?? 1e9) - (b.o.sort_order ?? 1e9) || a.i - b.i)
+  .map(({ o }) => o);
 
 Astro.response.headers.set(
   "Cache-Control",
