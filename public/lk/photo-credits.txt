@@ -43,6 +43,11 @@ Dambulla Rock
   Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
   Source: https://commons.wikimedia.org/wiki/File:Dambulla-Rocher_(2).jpg
 
+Ritigala
+  Photographer: Kamilmkm
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Ritigala_Mountain.jpg
+
 Ethagala
   Photographer: A.Savin
   Licence: FAL (http://artlibre.org/licence/lal/en)
