@@ -94,7 +94,7 @@ export const localOutreach: GeoHiveOutreachItem[] = [
         "url": "https://geohive.i-gymyouth.org/api/media/public/public/sl/2026-12/1645eede642b-whatsapp-image-2026-12-14-at-01-14-07-2.webp",
         "layout": "wide",
         "alt": "Two hosts pointing at a screen showing a glaciated mountain landscape",
-        "caption": "Reading a glaciated landscape together.",
+        "caption": "Analyzing Earth systems.",
         "width": 1280,
         "height": 960
       },
