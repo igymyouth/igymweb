@@ -67,40 +67,44 @@ export const localOutreach: GeoHiveOutreachItem[] = [
     "closing": "Because the Earth isn’t just something to read about in textbooks. It is something to be explored!",
     "images": [
       {
-        "url": "https://geohive.i-gymyouth.org/api/media/public/public/sl/2026-12/0ad7f70be334-whatsapp-image-2026-12-14-at-01-14-07.jpeg",
+        "url": "https://geohive.i-gymyouth.org/api/media/public/public/sl/2026-12/c1e206e970b2-whatsapp-image-2026-12-14-at-01-14-09-2.webp",
         "layout": "lead",
-        "alt": "Students and the two hosts standing together in a lecture room in front of a blackboard",
-        "caption": "Students and hosts after the first EARTH EDIT session at the Department of Geology, Fergusson College, Pune."
+        "alt": "Students and the two hosts standing together in front of a blackboard",
+        "caption": "Students and hosts after the first EARTH EDIT session at the Department of Geology, Fergusson College, Pune.",
+        "width": 1600,
+        "height": 1200
       },
       {
-        "url": "https://geohive.i-gymyouth.org/api/media/public/public/sl/2026-12/859089621d61-whatsapp-image-2026-12-14-at-01-14-07-1.jpeg",
-        "layout": "tall",
-        "alt": "A host beside a screen showing photos of Earth materials and landscapes",
-        "caption": "Opening the session with images of the Earth system."
-      },
-      {
-        "url": "https://geohive.i-gymyouth.org/api/media/public/public/sl/2026-12/1645eede642b-whatsapp-image-2026-12-14-at-01-14-07-2.webp",
+        "url": "https://geohive.i-gymyouth.org/api/media/public/public/sl/2026-12/0ad7f70be334-whatsapp-image-2026-12-14-at-01-14-07.jpeg",
         "layout": "wide",
         "alt": "Students seated in a tiered lecture hall",
-        "caption": "Students settling in for the icebreaker."
+        "caption": "Students settling in for the icebreaker.",
+        "width": 1280,
+        "height": 582
       },
       {
         "url": "https://geohive.i-gymyouth.org/api/media/public/public/sl/2026-12/a9d1acee7c80-whatsapp-image-2026-12-14-at-01-14-09-1.webp",
         "layout": "wide",
         "alt": "A host presenting a slide titled Teaching the rock cycle through spiral learning",
-        "caption": "Introducing Spiral Learning through the rock cycle."
+        "caption": "Introducing Spiral Learning through the rock cycle.",
+        "width": 1600,
+        "height": 728
       },
       {
-        "url": "https://geohive.i-gymyouth.org/api/media/public/public/sl/2026-12/c1e206e970b2-whatsapp-image-2026-12-14-at-01-14-09-2.webp",
-        "layout": "more",
+        "url": "https://geohive.i-gymyouth.org/api/media/public/public/sl/2026-12/1645eede642b-whatsapp-image-2026-12-14-at-01-14-07-2.webp",
+        "layout": "wide",
         "alt": "Two hosts pointing at a screen showing a glaciated mountain landscape",
-        "caption": "Reading a glaciated landscape together."
+        "caption": "Reading a glaciated landscape together.",
+        "width": 1280,
+        "height": 960
       },
       {
         "url": "https://geohive.i-gymyouth.org/api/media/public/public/sl/2026-12/31bfee90e505-whatsapp-image-2026-12-14-at-01-14-09.webp",
-        "layout": "more",
+        "layout": "wide",
         "alt": "A host presenting a slide titled How we turn curiosity into Earth science",
-        "caption": "How curiosity becomes Earth science: the session's learning approach."
+        "caption": "How curiosity becomes Earth science: the session's learning approach.",
+        "width": 1600,
+        "height": 1200
       }
     ],
     "sort_order": 0
