@@ -168,10 +168,20 @@ Carnarvon Gorge
   Licence: CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/)
   Source: https://commons.wikimedia.org/wiki/File:CarnarvonGorge.jpg
 
+Laura Basin
+  Photographer: Ianpwhite
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Split_rock_panorama.jpg
+
 Mount Isa
   Photographer: Lobster1
   Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
   Source: https://commons.wikimedia.org/wiki/File:Mount_Isa_Mine_-_panoramio.jpg
+
+Georgetown Inlier
+  Photographer: State Library of Queensland
+  Licence: Public domain
+  Source: https://commons.wikimedia.org/wiki/File:StateLibQld_2_131719_Miners_at_the_Merry_Widow_Mine,_Kidston,_1909.jpg
 
 Bowen Basin
   Photographer: Sansumaria
