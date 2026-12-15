@@ -180,10 +180,12 @@ test("Cloudflare _headers, middleware CSP, and firestore.rules stay aligned with
   assert.doesNotMatch(lkAtlas, /<script>/);
   assert.doesNotMatch(lkAtlas, /photos-upload/);
   assert.ok(fs.existsSync(path.join(root, "public/scripts/lk-atlas-app.js")));
-  // Austria and Australia atlases use the same template, CSP allowance and external-script split.
+  // Austria, Australia, Germany and France atlases use the same template, CSP allowance and external-script split.
   for (const [code, slug] of [
     ["at", "geological-sites-of-austria"],
     ["au", "geological-sites-of-australia"],
+    ["de", "geological-sites-of-germany"],
+    ["fr", "geological-sites-of-france"],
   ]) {
     assert.match(
       headersRaw,

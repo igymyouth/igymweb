@@ -68,6 +68,11 @@ Dobratsch
   Licence: CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/)
   Source: https://commons.wikimedia.org/wiki/File:Hohenthurn_mit_Dobratsch_20052007_03.jpg
 
+Krappfeld
+  Photographer: Streunerich
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Haidkirchen_Gemeinde_Kappel_am_Krappfeld_-_OSO_Ansicht.jpg
+
 Hohe Wand
   Photographer: Michael Schmid
   Licence: CC BY 2.5 (https://creativecommons.org/licenses/by/2.5)
@@ -87,6 +92,11 @@ Wachau Valley
   Photographer: C.Stadler/Bwag
   Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
   Source: https://commons.wikimedia.org/wiki/File:Wachau_(2).JPG
+
+Dunkelsteinerwald
+  Photographer: Haeferl
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Rossatz-Arnsdorf_-_Dunkelsteinerwald_-_3.jpg
 
 Vienna Basin
   Photographer: Doronenko
@@ -212,6 +222,11 @@ Bad Gleichenberg
   Photographer: Zeitblick
   Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
   Source: https://commons.wikimedia.org/wiki/File:Gleicheberger-Kogel.JPG
+
+Stübing
+  Photographer: Clemens Stockner
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Eggenberg_Gratkorn_05.jpg
 
 Ötztal Alps
   Photographer: Kogo
