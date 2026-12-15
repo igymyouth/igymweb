@@ -95,11 +95,45 @@ const AUSTRALIA_SHOWCASE_FALLBACK_HTML = `<div class="custom-header">
 </div>`;
 
 /** Built-in chapter showcases, used when GeoHive has no custom_html for the chapter. */
+const GERMANY_SHOWCASE_FALLBACK_HTML = `<div class="custom-header">
+  <div>
+    <p class="eyebrow">Chapter showcase</p>
+    <h2>Geological Sites of Germany</h2>
+    <p class="custom-copy">An interactive atlas from the I-GYM German Chapter featuring 45 fossil sites, rock and mineral localities, landforms, and museums, from the North Sea coast to the Alps.</p>
+  </div>
+  <div class="custom-actions">
+    <a href="/de/geological-sites-of-germany.html" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Open full-screen <span aria-hidden="true">&#8599;</span></a>
+    <a href="/de/geological-sites-of-germany.csv" download="geological-sites-of-germany.csv" class="btn btn-ghost">Download CSV</a>
+    <a href="/de/photo-credits.txt" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Photo credits <span aria-hidden="true">&#8599;</span></a>
+  </div>
+</div>
+<div class="card custom-shell">
+  <iframe src="/de/geological-sites-of-germany.html" title="Geological Sites of Germany — I-GYM German Chapter" class="custom-frame" loading="lazy"></iframe>
+</div>`;
+
+const FRANCE_SHOWCASE_FALLBACK_HTML = `<div class="custom-header">
+  <div>
+    <p class="eyebrow">Chapter showcase</p>
+    <h2>Geological Sites of France</h2>
+    <p class="custom-copy">An interactive atlas from the I-GYM French Chapter featuring 41 fossil sites, rock and mineral localities, landforms, and museums across the 13 regions of metropolitan France.</p>
+  </div>
+  <div class="custom-actions">
+    <a href="/fr/geological-sites-of-france.html" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Open full-screen <span aria-hidden="true">&#8599;</span></a>
+    <a href="/fr/geological-sites-of-france.csv" download="geological-sites-of-france.csv" class="btn btn-ghost">Download CSV</a>
+    <a href="/fr/photo-credits.txt" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Photo credits <span aria-hidden="true">&#8599;</span></a>
+  </div>
+</div>
+<div class="card custom-shell">
+  <iframe src="/fr/geological-sites-of-france.html" title="Geological Sites of France — I-GYM French Chapter" class="custom-frame" loading="lazy"></iframe>
+</div>`;
+
 const SHOWCASE_FALLBACK_HTML: Record<string, string> = {
   ca: CANADA_SHOWCASE_FALLBACK_HTML,
   lk: SRI_LANKA_SHOWCASE_FALLBACK_HTML,
   at: AUSTRIA_SHOWCASE_FALLBACK_HTML,
   au: AUSTRALIA_SHOWCASE_FALLBACK_HTML,
+  de: GERMANY_SHOWCASE_FALLBACK_HTML,
+  fr: FRANCE_SHOWCASE_FALLBACK_HTML,
 };
 
 /** Convert a two-character regional indicator flag emoji to a lowercase ISO 3166-1 alpha-2 code. */

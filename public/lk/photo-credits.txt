@@ -8,6 +8,16 @@ Fa-Hien Lena
   Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
   Source: https://commons.wikimedia.org/wiki/File:Pahiyangala.JPG
 
+Batadombalena
+  Photographer: Rapa123
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:Batadombalena.JPG
+
+Jaffna Limestone
+  Photographer: Yercaud-elango
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Keerimalai_beach-9-jaffna-Sri_Lanka.jpg
+
 Ratnapura Gem Fields
   Photographer: Ilyes Makria / Joalys
   Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
@@ -22,6 +32,11 @@ Kahatagaha Graphite Mine
   Photographer: Ra'ike
   Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
   Source: https://commons.wikimedia.org/wiki/File:Graphit_-_Kahatagana.jpg
+
+Pulmoddai Mineral Sands
+  Photographer: Wijenayake
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Arisimale_Beach.jpg
 
 Ussangoda
   Photographer: A.Savin
@@ -118,6 +133,11 @@ Kanniya Hot Springs
   Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
   Source: https://commons.wikimedia.org/wiki/File:Kanniya_hot_springs.jpg
 
+Maha Oya Hot Springs
+  Photographer: L Manju
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Maha_oya_Hot_water_springs.jpg
+
 Pigeon Island
   Photographer: AntanO
   Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
@@ -137,6 +157,11 @@ Adam's Bridge
   Photographer: This Image was created by User:PlaneMad. If you are using the image under the creative commons share alike license please credit the photo CC-by-sa PlaneMad/Wikimedia and include a link to this page. No explicit permission is needed from me, but id appreciate an email if my work has been of help to you. If you dont want to release your work under a creative commons license, please mail me at arun.planemad@gmail.com or catch me at my Website to negotiate a custom license as per your needs.
   Licence: CC BY-SA 2.5 (https://creativecommons.org/licenses/by-sa/2.5)
   Source: https://commons.wikimedia.org/wiki/File:Adams_Bridge_aerial.jpg
+
+Manalkadu Dunes
+  Photographer: Eleleleven from Bielefeld, Deutschland
+  Licence: CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0)
+  Source: https://commons.wikimedia.org/wiki/File:Ruine_im_Sand_(25368633355).jpg
 
 Keerimalai Springs
   Photographer: Gane Kumaraswamy

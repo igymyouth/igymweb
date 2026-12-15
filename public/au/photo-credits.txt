@@ -108,6 +108,11 @@ Coober Pedy
   Licence: CC BY 3.0 (https://creativecommons.org/licenses/by/3.0)
   Source: https://commons.wikimedia.org/wiki/File:Coober_Pedy_-_panoramio_(4).jpg
 
+Gawler Craton
+  Photographer: James St. John
+  Licence: CC BY 2.0 (https://creativecommons.org/licenses/by/2.0)
+  Source: https://commons.wikimedia.org/wiki/File:Banded_iron_formation_(BIF)_(Lower_Middleback_Iron-Formation,_Paleoproterozoic,_1.81_or_1.859-1.945_Ga;_hillslope_3_km_west_of_Iron_Duke_Mine,_South_Middleback_Range,_Eyre_Peninsula,_South_Australia)_2_(15059380105).jpg
+
 Ikara–Wilpena Pound
   Photographer: Adusix
   Licence: CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/)
@@ -147,6 +152,11 @@ Bunya Mountains
   Photographer: MagpieShooter
   Licence: CC BY-SA 3.0 (http://creativecommons.org/licenses/by-sa/3.0/)
   Source: https://commons.wikimedia.org/wiki/File:BunyaMtns-Creek.jpg
+
+Talaroo Hot Springs
+  Photographer: Ian Cochrane
+  Licence: CC BY 2.0 (https://creativecommons.org/licenses/by/2.0)
+  Source: https://commons.wikimedia.org/wiki/File:Talaroo_Hot_Springs,_2023_05.jpg
 
 Chillagoe Caves
   Photographer: Les Isdale
@@ -203,6 +213,11 @@ Broken Hill
   Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
   Source: https://commons.wikimedia.org/wiki/File:Broken_Hill_panorama_from_Line_of_Lode_lookout,_July_2026_03.jpg
 
+New England Fold Belt
+  Photographer: Cgoodwin
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:Cathedral_Rock_NP.JPG
+
 Twelve Apostles
   Photographer: Michael J Fromholtz
   Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
@@ -237,6 +252,11 @@ Bendigo Goldfields
   Photographer: BenCellini
   Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
   Source: https://commons.wikimedia.org/wiki/File:Central_Deborah_Gold_Mine,_Bendigo.jpg
+
+Budj Bim
+  Photographer: Dhx1
+  Licence: CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+  Source: https://commons.wikimedia.org/wiki/File:Budj_Bim_%E2%80%90_Mt_Eccles_National_Park,_Victoria,_Australia_17.jpg
 
 Macedon Ranges (Hanging Rock)
   Photographer: Andrew Katsis
@@ -277,6 +297,11 @@ Queenstown
   Photographer: Armistej
   Licence: Public domain
   Source: https://commons.wikimedia.org/wiki/File:Queenstown_minesite_area_1984.jpg
+
+Mount Read Volcanics
+  Photographer: Bluedawe
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Source: https://commons.wikimedia.org/wiki/File:Mine_Buildings_Rosebery_Tasmania.JPG
 
 Tasman Peninsula
   Photographer: JJ Harrison
@@ -332,6 +357,11 @@ Arltunga
   Photographer: Robin Smith Collection, Northern Territory Library
   Licence: Public domain
   Source: https://commons.wikimedia.org/wiki/File:Arltunga_Gaol,_Central_Australia_(PH780-0017).jpg
+
+Tidbinbilla Nature Reserve
+  Photographer: Deliriaau
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Source: https://commons.wikimedia.org/wiki/File:Tidbinbilla_Nature_Reserve.jpg
 
 Namadgi National Park
   Photographer: Dfrg.msc
