@@ -820,7 +820,7 @@
       if (!p || p[0] < 0 || p[0] > right || p[1] < 0 || p[1] > height) { hideTip(); return; }
       var tip = els.tip;
       tip.replaceChildren(
-        d.photo ? el('img', { src: d.photo.thumb, alt: '', width: '120', height: '80' }) : '',
+        d.photo ? el('img', { src: d.photo.src, alt: '', width: '168', height: '96' }) : '',
         el('span', { 'class': 't-kind' }, d.suggested ? 'Suggestion · ' + KINDS[d.cat].one : kindText(d)), d.name);
       tip.hidden = false;
       var w = tip.offsetWidth, h = tip.offsetHeight;
