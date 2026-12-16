@@ -127,6 +127,38 @@ const FRANCE_SHOWCASE_FALLBACK_HTML = `<div class="custom-header">
   <iframe src="/fr/geological-sites-of-france.html" title="Geological Sites of France — I-GYM French Chapter" class="custom-frame" loading="lazy"></iframe>
 </div>`;
 
+const ITALY_SHOWCASE_FALLBACK_HTML = `<div class="custom-header">
+  <div>
+    <p class="eyebrow">Chapter showcase</p>
+    <h2>Geological Sites of Italy</h2>
+    <p class="custom-copy">An interactive atlas from the I-GYM Italian Chapter featuring 46 fossil sites, rock and mineral localities, landforms, and museums across the 20 regions of Italy.</p>
+  </div>
+  <div class="custom-actions">
+    <a href="/it/geological-sites-of-italy.html" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Open full-screen <span aria-hidden="true">&#8599;</span></a>
+    <a href="/it/geological-sites-of-italy.csv" download="geological-sites-of-italy.csv" class="btn btn-ghost">Download CSV</a>
+    <a href="/it/photo-credits.txt" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Photo credits <span aria-hidden="true">&#8599;</span></a>
+  </div>
+</div>
+<div class="card custom-shell">
+  <iframe src="/it/geological-sites-of-italy.html" title="Geological Sites of Italy — I-GYM Italian Chapter" class="custom-frame" loading="lazy"></iframe>
+</div>`;
+
+const SPAIN_SHOWCASE_FALLBACK_HTML = `<div class="custom-header">
+  <div>
+    <p class="eyebrow">Chapter showcase</p>
+    <h2>Geological Sites of Spain</h2>
+    <p class="custom-copy">An interactive atlas from the I-GYM Spanish Chapter featuring 44 fossil sites, rock and mineral localities, landforms, and museums across mainland Spain and the Balearic Islands.</p>
+  </div>
+  <div class="custom-actions">
+    <a href="/es/geological-sites-of-spain.html" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Open full-screen <span aria-hidden="true">&#8599;</span></a>
+    <a href="/es/geological-sites-of-spain.csv" download="geological-sites-of-spain.csv" class="btn btn-ghost">Download CSV</a>
+    <a href="/es/photo-credits.txt" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Photo credits <span aria-hidden="true">&#8599;</span></a>
+  </div>
+</div>
+<div class="card custom-shell">
+  <iframe src="/es/geological-sites-of-spain.html" title="Geological Sites of Spain — I-GYM Spanish Chapter" class="custom-frame" loading="lazy"></iframe>
+</div>`;
+
 const SHOWCASE_FALLBACK_HTML: Record<string, string> = {
   ca: CANADA_SHOWCASE_FALLBACK_HTML,
   lk: SRI_LANKA_SHOWCASE_FALLBACK_HTML,
@@ -134,6 +166,8 @@ const SHOWCASE_FALLBACK_HTML: Record<string, string> = {
   au: AUSTRALIA_SHOWCASE_FALLBACK_HTML,
   de: GERMANY_SHOWCASE_FALLBACK_HTML,
   fr: FRANCE_SHOWCASE_FALLBACK_HTML,
+  it: ITALY_SHOWCASE_FALLBACK_HTML,
+  es: SPAIN_SHOWCASE_FALLBACK_HTML,
 };
 
 /** Convert a two-character regional indicator flag emoji to a lowercase ISO 3166-1 alpha-2 code. */

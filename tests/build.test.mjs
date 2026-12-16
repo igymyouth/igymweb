@@ -186,6 +186,8 @@ test("Cloudflare _headers, middleware CSP, and firestore.rules stay aligned with
     ["au", "geological-sites-of-australia"],
     ["de", "geological-sites-of-germany"],
     ["fr", "geological-sites-of-france"],
+    ["it", "geological-sites-of-italy"],
+    ["es", "geological-sites-of-spain"],
   ]) {
     assert.match(
       headersRaw,
