@@ -60,7 +60,7 @@
 - [x] **More atlas photos (2026-12-15, PR #32):** Plagne Dinosaur Trackway (France, now 41 of 41), Laura Basin (Split Rock Quinkan rock art) and Georgetown Inlier (Merry Widow Mine, Kidston, 1909) (Australia, now 77 of 79). 8 sites still have no free photo that shows the place: Sri Lanka Belilena Cave, Tabbowa, Eppawala, Bar Reef, Ratnapura museum; Austria Schlier Region; Australia Murchison Goldfields, Glen Innes. Chapter members' own photos would fill these.
 - [ ] **Remaining chapter atlases:** Italy, Spain, UK, Czech Republic, Hungary next; then Brazil, Chile, Estonia, Finland, Indonesia, Lithuania, Malaysia, Mongolia, North Macedonia, Romania, Singapore, USA. India, China, Hong Kong, Israel, Iran, South Korea and Belarus wait for a decision on how disputed borders are drawn (Natural Earth default view).
 - [ ] Further chapters: reuse the same pipeline per country (sites research, `basemap.py` ISO code + province mapping, `config.json`).
-- [ ] PR #28 (common GeoMap with a Canada exception) may need the same exception for `lk`, `at` and `au`.
+- [x] PR #28 common-GeoMap bespoke-atlas exception extended (2026-12-17, while syncing the PR branch with master): `BESPOKE_ATLAS_CHAPTER_CODES` in `src/lib/chapters.ts` is derived from `SHOWCASE_FALLBACK_HTML` keys (`ca`, `lk`, `at`, `au`, `de`, `fr`), and `/[country]` skips the common GeoMap for those chapters so their bespoke atlases are not duplicated. Their sites still appear in the homepage global map.
 
 ## Recently Completed (2026-12-12 remediation — merged via PR #23)
 
@@ -151,9 +151,9 @@
 - [x] **Dynamic CMS Pages Route (`/p/[slug]`) — done 2026-12-12 (ships with signed previews):**
   - *Touches:* `igymweb/src/pages/p/[slug].astro`, `igymweb/src/lib/geohive.ts`
   - Allow new `cms_pages` created in GeoHive's Normal Pages CMS panel to render on `i-gymyouth.org` without adding new `.astro` files (strictly guarding against collisions with `/[country]`, `/events`, `/about`, etc.).
-- [ ] **Chapter Geo Maps Integration (Future, Paired with GeoHive Geo Maps Panel):**
-  - *Touches:* `igymweb/src/pages/[country].astro`, `igymweb/src/scripts/chapter-locator.ts`
-  - Keep `/ca` `custom_html` served from GeoHive D1; as multi-chapter geological atlases are built in GeoHive, render structured GeoJSON/B2 layers directly inside `/[country].astro` via MapLibre GL instead of static `public/<iso2>/` bundles.
+- [ ] **Chapter Geo Maps Integration — implemented in PR #28 (`feat/chapter-geo-maps`, GeoHive side deployed 2026-12-12; branch synced with master 2026-12-17 — merge `a787517` (PRs #29–#32) + bespoke-atlas exception fix `12a9d8c`, local gate green (lint 0 errors, build, test 10/10); merge-ready, this item closes when the operator merges the PR — do not merge without explicit operator approval):**
+  - *Touches:* `igymweb/src/pages/[country].astro`, `igymweb/src/pages/index.astro`, `igymweb/src/components/GeoMap.astro`, `igymweb/src/scripts/geo-map.ts`, `igymweb/src/lib/geohive.ts`, `igymweb/src/lib/chapters.ts`
+  - Common GeoMap engine reusing the Canadian chapter's atlas app (`public/scripts/geo-map-app.js`, adapted from `ca-atlas-app.js` + vendored `d3.v7.min.js` — the exact D3 build the Canada page loads; CSS prefixed under `.geo-map-app`): glyph markers by kind, legend toggles, search, chapter + region filters, grouped index/detail pane with photo+credits/deep-time/visiting/designations, CSV download, suggest-a-site (localStorage, outlined marker). Rendered per chapter at `#geo-map`, globally on the homepage, and on the standalone `/geo-map` page (`?chapter=` preselect; linked from navbar/embeds/footer) from GeoHive `/api/public/geo-map`. **Canada exception (operator-directed):** `/ca` keeps its bespoke atlas via `custom_html`; Canada's 73 sites are seeded in GeoHive (full atlas fields incl. numeric age + photo credits) and appear in the global map. No CSP changes (same-origin scripts, GeoHive origin already allowed for data).
 
 ---
 
