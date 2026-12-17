@@ -1,5 +1,9 @@
 ---
 import countriesUrl from "../data/countries.geojson?url";
+import {
+  chapterGeoMapClientConfig,
+  type ChapterGeoMapConfig,
+} from "../lib/chapter-geomaps";
 
 interface GeoMapSite {
   name: string;
@@ -23,9 +27,16 @@ interface Props {
   chapters?: Array<{ code: string; name: string; featureCount?: number }>;
   /** True on the standalone /geo-map page itself (hides the self-link). */
   standalone?: boolean;
+  /**
+   * Hardcoded per-chapter bespoke-atlas parameters (basemap, projection,
+   * labels, hero, highlights, footer) from `src/lib/chapter-geomaps.ts`.
+   * GeoHive carries site data only; when present, the chapter embed matches
+   * the bespoke standalone atlas page feature-for-feature.
+   */
+  config?: ChapterGeoMapConfig;
 }
 
-const { mode, code, chapterName, geohiveBase, eyebrow, title, summary, sites, chapters, standalone } = Astro.props as Props;
+const { mode, code, chapterName, geohiveBase, eyebrow, title, summary, sites, chapters, standalone, config } = Astro.props as Props;
 
 const groups = new Map<string, GeoMapSite[]>();
 for (const site of sites) {
@@ -39,7 +50,11 @@ const siteCount = sites.length;
 
 {/* Common GeoMap: the Canadian chapter's atlas app (public/scripts/geo-map-app.js,
     adapted from ca-atlas-app.js) rendered in-page with GeoHive chapter data.
-    Canada's own chapter page keeps its bespoke atlas instead (see [country].astro). */}
+    With a chapter config (src/lib/chapter-geomaps.ts) it reproduces the bespoke
+    standalone atlas feature-for-feature (admin-1 basemap, tuned projection,
+    labels, hero, highlights, footer); without one it uses the Mercator +
+    country-outline basemap. Chapters with a bespoke atlas keep that instead
+    of the common embed until migrated (see [country].astro). */}
 <section id={mode === "global" ? "global-geo-map" : "geo-map"} class="geo-map-section">
   {/* On the standalone page the page itself provides the H1 header, so the
       component heading block is suppressed there (map follows the intro). */}
@@ -50,10 +65,12 @@ const siteCount = sites.length;
       {summary && <p class="geo-map-lede">{summary}</p>}
     </>
   )}
-  <p class="geo-map-stats mono">
-    {siteCount} site{siteCount === 1 ? "" : "s"}
-    {mode === "global" && chapters?.length ? ` · ${chapters.length} chapter${chapters.length === 1 ? "" : "s"} with maps` : ""}
-  </p>
+  {!config?.hero && (
+    <p class="geo-map-stats mono">
+      {siteCount} site{siteCount === 1 ? "" : "s"}
+      {mode === "global" && chapters?.length ? ` · ${chapters.length} chapter${chapters.length === 1 ? "" : "s"} with maps` : ""}
+    </p>
+  )}
 
   <div
     class="geo-map-app"
@@ -62,22 +79,52 @@ const siteCount = sites.length;
     data-chapter-name={chapterName || ""}
     data-geohive-base={geohiveBase}
     data-countries-url={countriesUrl}
+    data-geomap-config={config ? encodeURIComponent(JSON.stringify(chapterGeoMapClientConfig(config))) : ""}
   >
     <section class="stage" id="stage" aria-label="Map of geological sites">
       <header class="nav gutter" id="nav">
         <div class="brand">
           <svg class="brand-mark" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M2 21L12 3L22 21Z"/><path d="M6.5 14H17.5M4.5 17.5H19.5"/></svg>
           <span class="brand-name">I-GYM</span>
-          <span class="brand-sub">{mode === "global" ? "Global Geo Map" : (chapterName || "Chapter Geo Map")}</span>
+          <span class="brand-sub">{config?.brandSub || (mode === "global" ? "Global Geo Map" : (chapterName || "Chapter Geo Map"))}</span>
         </div>
         <nav class="nav-links" aria-label="Map">
           <button type="button" class="nav-link" id="btn-index" aria-controls="panel" aria-expanded="false">Index</button>
+          {config && config.highlights.length > 0 && (
+            <button type="button" class="nav-link" id="nav-highlights">Highlights</button>
+          )}
         </nav>
         <div class="nav-actions">
           <button type="button" class="btn btn-sm" id="btn-csv"><span class="long">Download CSV</span><span class="short">CSV</span></button>
           <button type="button" class="btn btn-sm btn-solid" id="btn-suggest"><span class="long">Suggest a site</span><span class="short">Suggest</span></button>
         </div>
       </header>
+
+      {config?.hero && (
+        <>
+          <div class="hero-shade" aria-hidden="true"></div>
+          <div class="hero gutter" id="hero">
+            <h1>{config.hero.title}</h1>
+            <p class="lede">{config.hero.lede}</p>
+            <div class="stats">
+              {config.hero.stats.map((s) => (
+                <p class="stat">
+                  <span class="stat-num" id={s.id}>{s.num}</span>
+                  <span class="stat-label">{s.label}</span>
+                </p>
+              ))}
+            </div>
+            <div class="hero-actions">
+              <button type="button" class="btn" id="hero-index">Browse all sites</button>
+              {config.highlights.length > 0 && (
+                <button type="button" class="btn" id="hero-highlights">
+                  Highlights<svg class="icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M10 3V16M4.5 10.5L10 16L15.5 10.5"/></svg>
+                </button>
+              )}
+            </div>
+          </div>
+        </>
+      )}
 
       <div class="map-pane" id="map-pane" aria-label="Map">
         <svg id="geo-map-svg" role="img" aria-label={mode === "global" ? "Global map of I-GYM chapter geo sites. The index lists every site." : `Map of ${title}. The index lists every site.`}></svg>
@@ -89,7 +136,7 @@ const siteCount = sites.length;
         </div>
         <div class="hud" aria-hidden="true">
           <div class="scale"><span class="scale-bar" id="scale-bar"><i></i><i></i><i></i><i></i></span><span id="scale-label">500 km</span></div>
-          <p class="hud-line">Mercator · Natural Earth</p>
+          <p class="hud-line">{config?.projectionLabel || "Mercator · Natural Earth"}</p>
           <p class="hud-line hud-ll" id="cursor-ll"></p>
         </div>
         <div class="pick-banner" id="pick-banner" hidden>
@@ -196,9 +243,59 @@ const siteCount = sites.length;
       </aside>
     </section>
     <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    {config && config.highlights.length > 0 && (
+      <section class="highlights" id="highlights" aria-labelledby="hl-title">
+        <div class="hl-intro gutter">
+          <h2 id="hl-title">{config.highlightsIntro.title}</h2>
+          <p>{config.highlightsIntro.text}</p>
+        </div>
+        {config.highlights.map((h) => (
+          <article class="feature" aria-labelledby={`ft-${h.siteId}`}>
+            <img class="f-img" src={h.img} alt={h.alt} loading="lazy" decoding="async" width={h.imgWidth} height={h.imgHeight} />
+            <div class="f-body gutter">
+              <p class="eyebrow">{h.eyebrow}</p>
+              <h3 class="f-title" id={`ft-${h.siteId}`}>{h.title}</h3>
+              <p class="f-text">{h.text}</p>
+              <p class="f-stat">
+                <span class="f-num">{h.statNum}</span><span class="f-unit">{h.statUnit}</span><span class="f-label">{h.statLabel}</span>
+              </p>
+              <button type="button" class="btn" data-goto={h.siteId}>View on map</button>
+            </div>
+            <p class="f-credit" data-credit={h.creditSiteId}></p>
+          </article>
+        ))}
+      </section>
+    )}
+
+    {config && config.footerSections.length > 0 && (
+      <footer class="site-foot">
+        <div class="foot-inner gutter">
+          <div class="foot-grid">
+            {config.footerSections.map((s) => (
+              <section>
+                <h2>{s.heading}</h2>
+                <p>{s.text}</p>
+              </section>
+            ))}
+          </div>
+          <div class="foot-base">
+            <span>{config.brandSub}</span>
+            {config.hasToTop && (
+              <button type="button" class="nav-link" id="to-top">{config.toTopLabel}</button>
+            )}
+          </div>
+        </div>
+      </footer>
+    )}
   </div>
 
-  {mode === "chapter" && (
+  {mode === "chapter" && config?.standalonePath && (
+    <p class="geo-map-open mono">
+      <a href={config.standalonePath}>Open full-screen &#8599;</a>
+    </p>
+  )}
+  {mode === "chapter" && !config?.standalonePath && (
     <p class="geo-map-open mono">
       <a href={`/geo-map?chapter=${encodeURIComponent(code || "")}`}>Open in the Global Geo Map &#8599;</a>
     </p>

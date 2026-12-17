@@ -2,10 +2,14 @@
 // atlas app (public/ca/geological-sites-of-canada.html + ca-atlas-app.js),
 // reused verbatim for chapter embeds and the homepage/standalone global map.
 // Differences from the Canada original: data comes from GeoHive public
-// geo-map endpoints instead of embedded #site-data, the basemap is the
-// same-origin Natural Earth countries asset instead of Canada provinces,
-// suggestions persist in localStorage (no Firebase caps in this context),
-// and a chapter filter (global mode) joins the region/kind/search filters.
+// geo-map endpoints instead of embedded #site-data, suggestions persist in
+// localStorage (no Firebase caps in this context), and a chapter filter
+// (global mode) joins the region/kind/search filters. With a chapter
+// config (`data-geomap-config`, hardcoded igymweb params — see
+// src/lib/chapter-geomaps.ts) the basemap, projection, labels, region
+// highlight/zoom/pick and hero/highlights all match the bespoke chapter
+// atlas; without one the basemap is the same-origin Natural Earth
+// countries asset on a Mercator projection.
 (() => {
 
 (function () {
@@ -25,6 +29,28 @@
     : GEO_BASE + '/api/public/chapters/' + encodeURIComponent((ROOT && ROOT.dataset.code) || '') + '/geo-map';
   var COUNTRIES_URL = ROOT ? ROOT.dataset.countriesUrl : '';
   var CHAPTERS_META = [];
+  var CONFIG = null;
+  try { CONFIG = ROOT && ROOT.dataset.geomapConfig ? JSON.parse(decodeURIComponent(ROOT.dataset.geomapConfig)) : null; } catch (e) { CONFIG = null; }
+  var PROV_CODE_TO_NAME = {};
+  var PROV_NAME_TO_CODE = {};
+  if (CONFIG && Array.isArray(CONFIG.provinces)) {
+    CONFIG.provinces.forEach(function (p) {
+      if (p && p[0] && p[1]) { PROV_CODE_TO_NAME[p[0]] = p[1]; PROV_NAME_TO_CODE[p[1]] = p[0]; }
+    });
+  }
+  var hasChapterBasemap = false;
+  function buildProjection(d3) {
+    var cfg = CONFIG && CONFIG.projection ? CONFIG.projection : null;
+    if (!cfg || !cfg.type || cfg.type === 'geoMercator') return d3.geoMercator();
+    var proj = null;
+    if (cfg.type === 'geoConicConformal') proj = d3.geoConicConformal();
+    else if (cfg.type === 'geoConicEqualArea') proj = d3.geoConicEqualArea();
+    else if (cfg.type === 'geoTransverseMercator') proj = d3.geoTransverseMercator();
+    else return d3.geoMercator();
+    if (Array.isArray(cfg.parallels) && proj.parallels) proj.parallels(cfg.parallels);
+    if (Array.isArray(cfg.rotate)) proj.rotate(cfg.rotate);
+    return proj;
+  }
 
   var KINDS = {
     fossils: { label: 'Fossil sites', short: 'Fossils', one: 'Fossil site', shape: 'circle' },
@@ -566,10 +592,13 @@
     });
     var scaleBar = $('#scale-bar'), scaleLabel = $('#scale-label');
 
-    var projection = d3.geoMercator();
+    var projection = buildProjection(d3);
     var geo = d3.geoPath(projection);
     var canada = BASEMAP.fitObject || { type: 'FeatureCollection', features: BASEMAP.provinces.features };
-    var graticule = d3.geoGraticule().extent([[-180, -85], [180, 85]]).step([10, 10])();
+    var gratCfg = CONFIG && CONFIG.graticule ? CONFIG.graticule : null;
+    var graticule = gratCfg
+      ? d3.geoGraticule().extent(gratCfg.extent).step(gratCfg.step)()
+      : d3.geoGraticule().extent([[-180, -85], [180, 85]]).step([10, 10])();
     var width = 0, height = 0, t = d3.zoomIdentity, ms = 1;
     var cb = [[0, 0], [1, 1]];
     var userMoved = false;
@@ -649,7 +678,12 @@
         .text(function (c) { return c.name; });
     }
 
-    var labelData = []; // common map: no fixed place labels; site labels are placed dynamically
+    var labelData = []; // chapter-config maps: curated place labels; site labels are placed dynamically
+    if (CONFIG && CONFIG.labels) {
+      (CONFIG.labels.provinces || []).forEach(function (p) { labelData.push({ type: 'prov', code: p[0], lon: p[1], lat: p[2], min: p[3] || 0 }); });
+      (CONFIG.labels.water || []).forEach(function (w) { labelData.push({ type: 'water', text: w[0], lon: w[1], lat: w[2], min: w[3] || 0, lake: !!w[4] }); });
+      (CONFIG.labels.nation || []).forEach(function (n) { labelData.push({ type: 'nation', text: n[0], lon: n[1], lat: n[2], min: 0 }); });
+    }
     var labels = gL.selectAll('text').data(labelData).join('text')
       .attr('class', function (d) { return d.type === 'prov' ? 'lbl-prov' : d.type === 'water' ? 'lbl-water' + (d.lake ? ' is-lake' : '') : 'lbl-nation'; })
       .text(function (d) { return d.text || d.code; });
@@ -795,7 +829,7 @@
         var p = t.apply(projection([d.lon, d.lat]));
         var text = d.text;
         if (d.type === 'prov') {
-          text = fullNames ? PROV_NAME[d.code] : d.code;
+          text = fullNames ? (PROV_CODE_TO_NAME[d.code] || PROV_NAME[d.code] || d.code) : d.code;
           if (this.textContent !== text) this.textContent = text;
         }
         var box = mapLabelBox(d, p[0], p[1], text);
@@ -854,7 +888,7 @@
       if (!p || p[0] < 0 || p[0] > right || p[1] < 0 || p[1] > height) { hideTip(); return; }
       var tip = els.tip;
       tip.replaceChildren(
-        d.photo ? el('img', { src: d.photo.thumb, alt: '', width: '120', height: '80' }) : '',
+        d.photo ? el('img', { src: d.photo.src, alt: '', width: '168', height: '96' }) : '',
         el('span', { 'class': 't-kind' }, d.suggested ? 'Suggestion · ' + KINDS[d.cat].one : kindText(d)), d.name);
       tip.hidden = false;
       var w = tip.offsetWidth, h = tip.offsetHeight;
@@ -926,6 +960,18 @@
     function zoomToSite(s) { centreOn(s, Math.max(t.k, 5)); }
     function panToSite(s) { centreOn(s, t.k); }
     function zoomToProvince(code) {
+      if (hasChapterBasemap) {
+        var bc = PROV_NAME_TO_CODE[code] || '';
+        var bf = bc ? BASEMAP.provinces.features.find(function (x) { return x.properties && x.properties.code === bc; }) : null;
+        if (!bf) return;
+        var bb = geo.bounds(bf), bv = visibleBox();
+        var bk = Math.min(60, 0.9 / Math.max((bb[1][0] - bb[0][0]) / (bv[1][0] - bv[0][0]), (bb[1][1] - bb[0][1]) / (bv[1][1] - bv[0][1])));
+        userMoved = true;
+        var bt = d3.zoomIdentity.translate((bv[0][0] + bv[1][0]) / 2, (bv[0][1] + bv[1][1]) / 2).scale(Math.max(0.6, bk))
+          .translate(-(bb[0][0] + bb[1][0]) / 2, -(bb[0][1] + bb[1][1]) / 2);
+        svg.transition().duration(dur()).call(zoom.transform, bt);
+        return;
+      }
       var pts = { type: 'FeatureCollection', features: allSites().filter(function (s) { return s.prov === code; }).map(function (s) { return { type: 'Feature', geometry: { type: 'Point', coordinates: [s.lon, s.lat] }, properties: {} }; }) };
       if (!pts.features.length) return;
       var b = geo.bounds(pts), v = visibleBox();
@@ -937,12 +983,20 @@
     }
     function fit() { goHome(true); }
     function highlightProvince(code) {
+      if (hasChapterBasemap) {
+        var bc = PROV_NAME_TO_CODE[code] || '';
+        gP.selectAll('path').classed('is-dim', function (d) { return !!bc && d.properties.code !== bc; });
+        return;
+      }
       // Common map: basemap countries stay undimmed; the region filter is
       // carried by markers/list (province polygons do not exist here).
       void code;
     }
     function provinceAt(ll) {
-      void ll;
+      if (hasChapterBasemap) {
+        var f = BASEMAP.provinces.features.find(function (x) { return d3.geoContains(x, ll); });
+        return f ? (PROV_CODE_TO_NAME[f.properties.code] || '') : '';
+      }
       return '';
     }
     $('#zoom-in').addEventListener('click', function () { userMoved = true; svg.transition().duration(dur() / 2).call(zoom.scaleBy, 1.8); });
@@ -1200,11 +1254,13 @@
       if (!r.ok) throw new Error('geo-map HTTP ' + r.status);
       return r.json();
     });
-    var countriesPromise = COUNTRIES_URL
-      ? fetch(COUNTRIES_URL).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
-      : Promise.resolve(null);
-    return Promise.all([dataPromise, countriesPromise]).then(function (results) {
-      var data = results[0], countries = results[1];
+    var basemapPromise = CONFIG && CONFIG.basemapUrl
+      ? fetch(CONFIG.basemapUrl).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+      : (COUNTRIES_URL
+        ? fetch(COUNTRIES_URL).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+        : Promise.resolve(null));
+    return Promise.all([dataPromise, basemapPromise]).then(function (results) {
+      var data = results[0], basemapData = results[1];
       if (MODE === 'global') {
         CHAPTERS_META = Array.isArray(data.chapters) ? data.chapters : [];
         SITES = normalizeGeoFeatures((data.geojson && data.geojson.features) || [], null);
@@ -1215,12 +1271,34 @@
       }
       var counts = {};
       SITES.forEach(function (s) { if (s.prov) counts[s.prov] = (counts[s.prov] || 0) + 1; });
-      PROVINCES = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; }).map(function (r) { return [r, r]; });
+      if (CONFIG && Array.isArray(CONFIG.provinces) && CONFIG.provinces.length) {
+        // Chapter config: bespoke geographic region order (incl. regions with
+        // zero sites), then any unexpected site regions by count.
+        var ordered = [];
+        CONFIG.provinces.forEach(function (p) { if (p && p[1] && ordered.indexOf(p[1]) < 0) ordered.push(p[1]); });
+        Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; }).forEach(function (r) {
+          if (ordered.indexOf(r) < 0) ordered.push(r);
+        });
+        PROVINCES = ordered.map(function (r) { return [r, r]; });
+      } else {
+        PROVINCES = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; }).map(function (r) { return [r, r]; });
+      }
       buildProvinceMeta();
       KIND_ORDER.forEach(function (k) { state.kinds.add(k); });
-      var countryFeatures = countries && Array.isArray(countries.features) ? countries.features : [];
-      BASEMAP.provinces = { type: 'FeatureCollection', features: countryFeatures };
-      BASEMAP.fitObject = fitObjectFor(countries, SITES);
+      if (CONFIG && CONFIG.basemapUrl && basemapData && basemapData.provinces && Array.isArray(basemapData.provinces.features)) {
+        hasChapterBasemap = true;
+        BASEMAP.provinces = basemapData.provinces;
+        BASEMAP.neighbors = basemapData.neighbors && Array.isArray(basemapData.neighbors.features)
+          ? basemapData.neighbors : { type: 'FeatureCollection', features: [] };
+        BASEMAP.waterline = basemapData.waterline || null;
+        BASEMAP.borders = basemapData.borders || null;
+        BASEMAP.coast = basemapData.coast || null;
+        BASEMAP.fitObject = basemapData.provinces;
+      } else {
+        var countryFeatures = basemapData && Array.isArray(basemapData.features) ? basemapData.features : [];
+        BASEMAP.provinces = { type: 'FeatureCollection', features: countryFeatures };
+        BASEMAP.fitObject = fitObjectFor(basemapData, SITES);
+      }
       caps.downloads = {
         save: function (args) {
           return Promise.resolve().then(function () {

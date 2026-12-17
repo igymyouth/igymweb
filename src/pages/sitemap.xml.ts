@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { getRuntimeEnv } from "../lib/cf-env";
+import { getChapterGeoMapConfig } from "../lib/chapter-geomaps";
 import { getChapters } from "../lib/chapters";
 import { fetchGeoHiveChaptersBundle } from "../lib/geohive";
 
@@ -43,6 +44,11 @@ export const GET: APIRoute = async () => {
     if (!bundle) degraded = true;
     for (const chapter of chapters) {
       if (chapter.code) paths.add(`/${chapter.code}`);
+      // Standalone chapter atlas page exists only with a hardcoded config
+      // and a published GeoHive geo map.
+      if (chapter.code && chapter.geoMap && getChapterGeoMapConfig(chapter.code)) {
+        paths.add(`/${chapter.code}/geological-sites`);
+      }
       for (const member of chapter.members) {
         if (member.slug) paths.add(`/members/${encodeURIComponent(member.slug)}`);
       }

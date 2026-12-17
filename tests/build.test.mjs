@@ -405,6 +405,15 @@ test("built worker bundle excludes GeoJSON payloads and stays within size budget
     const size = fs.statSync(asset).size;
     assert.ok(size < 1_800_000, `countries.geojson client asset too large: ${asset} is ${size} bytes (budget 1,800,000)`);
   }
+  // Chapter admin-1 basemap assets (hardcoded bespoke-atlas params) ship as
+  // same-origin static JSON fetched by the common GeoMap engine.
+  for (const code of ["ca", "lk", "at", "au", "de", "fr"]) {
+    const basemapAsset = path.join(clientDir, "geomaps", `${code}-basemap.json`);
+    assert.ok(fs.existsSync(basemapAsset), `Expected chapter basemap asset in dist/client/: ${basemapAsset}`);
+    const parsed = JSON.parse(fs.readFileSync(basemapAsset, "utf8"));
+    assert.ok(Array.isArray(parsed.provinces?.features) && parsed.provinces.features.length > 0, `Basemap ${code} must carry admin-1 province features`);
+    assert.ok(parsed.provinces.features.every((f) => typeof f?.properties?.code === "string"), `Basemap ${code} province features must carry properties.code`);
+  }
   const clientJsBytes = clientAssets
     .filter((f) => path.dirname(f) === path.join(clientDir, "_astro") && f.endsWith(".js"))
     .reduce((sum, f) => sum + fs.statSync(f).size, 0);
@@ -951,6 +960,10 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
     const sitemapBody = await sitemapRes.text();
     assert.match(sitemapBody, /<loc>https:\/\/i-gymyouth\.org\/ca<\/loc>/);
     assert.match(sitemapBody, /<loc>https:\/\/i-gymyouth\.org\/geo-map<\/loc>/);
+    // Standalone chapter atlas page is listed only for chapters with a
+    // hardcoded config AND a published geo map (mock: ca yes, in no config).
+    assert.match(sitemapBody, /<loc>https:\/\/i-gymyouth\.org\/ca\/geological-sites<\/loc>/);
+    assert.doesNotMatch(sitemapBody, /<loc>https:\/\/i-gymyouth\.org\/in\/geological-sites<\/loc>/);
     assert.match(sitemapBody, /<loc>https:\/\/i-gymyouth\.org\/members\/in-aarav-sharma<\/loc>/);
     assert.match(sitemapBody, /<loc>https:\/\/i-gymyouth\.org\/events\/past\/igym-2026<\/loc>/);
 
@@ -1013,6 +1026,38 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
     const geoMapChapterRes = await worker.fetch("http://igymweb.local/geo-map?chapter=in");
     assert.equal(geoMapChapterRes.status, 200);
     assert.match(await geoMapChapterRes.text(), /Nagpur Site/);
+
+    // Standalone per-chapter atlas page: mock Canada has a published geo_map
+    // plus a hardcoded config, so /ca/geological-sites renders the common
+    // engine in standalone mode WITH the bespoke chrome restored (hero,
+    // highlights, footer, tuned-projection HUD label, URL-encoded client
+    // config pointing at the admin-1 basemap asset).
+    const caAtlasRes = await worker.fetch("http://igymweb.local/ca/geological-sites");
+    assert.equal(caAtlasRes.status, 200);
+    assert.match(caAtlasRes.headers.get("cache-control") || "", /s-maxage=300/);
+    const caAtlasHtml = await caAtlasRes.text();
+    assert.match(caAtlasHtml, /id="geo-map"/);
+    assert.match(caAtlasHtml, /id="hero"/);
+    assert.match(caAtlasHtml, /Geological Sites of Canada/);
+    assert.match(caAtlasHtml, /id="stat-provs"/);
+    assert.match(caAtlasHtml, /id="stat-oldest"/);
+    assert.match(caAtlasHtml, /Lambert conformal conic/);
+    assert.match(caAtlasHtml, /data-geomap-config="[^"]*%2Fgeomaps%2Fca-basemap\.json[^"]*"/);
+    assert.match(caAtlasHtml, /geoConicConformal/);
+    assert.match(caAtlasHtml, /id="highlights"/);
+    assert.match(caAtlasHtml, /Torngat Mountains/);
+    assert.match(caAtlasHtml, /data-goto="torngat-mountains"/);
+    assert.match(caAtlasHtml, /id="to-top"/);
+    assert.match(caAtlasHtml, /Burgess Shale/);
+    // Chapters without a hardcoded config get no standalone atlas page (and
+    // no client config on their chapter-page embed), even with a geo map.
+    const inAtlasRes = await worker.fetch("http://igymweb.local/in/geological-sites");
+    assert.equal(inAtlasRes.status, 404);
+    // Configured chapter without a published geo map (mock has no lk row):
+    // a real 404, never a phantom atlas.
+    const lkAtlasRes = await worker.fetch("http://igymweb.local/lk/geological-sites");
+    assert.equal(lkAtlasRes.status, 404);
+    assert.doesNotMatch(inHtml, /data-geomap-config="[^"]+[a-z]/);
     // Home entry scripts must dynamically reference the split globe chunk.
     const homeEntryScripts = [...new Set(homeHtml.match(/\/_astro\/[^"'\s)>]+\.js/g) ?? [])];
     assert.ok(homeEntryScripts.length >= 1, "Expected module script entry on SSR home");

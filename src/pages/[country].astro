@@ -12,6 +12,7 @@ import {
   isCspAllowedPhotoUrl,
   type Chapter,
 } from "../lib/chapters";
+import { getChapterGeoMapConfig } from "../lib/chapter-geomaps";
 import { getRuntimeEnv } from "../lib/cf-env";
 import {
   fetchGeoHiveChaptersBundle,
@@ -57,6 +58,11 @@ const chapterOutreach = chapter && bundle
   : [];
 
 const geohiveBase = getGeoHiveBaseUrl(runtimeEnv);
+// Hardcoded bespoke-atlas parameters for this chapter (basemap/projection/
+// labels/hero/highlights live in igymweb only; GeoHive carries site data).
+// Passed to the common GeoMap so configured chapters match their bespoke
+// standalone atlas feature-for-feature once migrated (see BESPOKE guard below).
+const chapterGeoMapConfig = chapter ? getChapterGeoMapConfig(chapter.code) : undefined;
 const members = chapter ? chapter.members : [];
 const hasMembers = members.length > 0;
 const memberLabel = members.length === 1 ? "Youth Leader" : "Youth Leaders";
@@ -252,6 +258,7 @@ function formatEventStart(startsAt: string, tz: string): string {
             summary={chapter.geoMap.summary || undefined}
             attribution={chapter.geoMap.attribution || undefined}
             sites={chapter.geoMap.sites}
+            config={chapterGeoMapConfig}
           />
         )}
 
