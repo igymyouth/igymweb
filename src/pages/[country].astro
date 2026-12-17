@@ -4,6 +4,7 @@ import Layout from "../layouts/Layout.astro";
 import FaultLine from "../components/FaultLine.astro";
 import GeoMap from "../components/GeoMap.astro";
 import {
+  BESPOKE_ATLAS_CHAPTER_CODES,
   chaptersFromBundle,
   flagSrc,
   formatCoordinates,
@@ -234,11 +235,13 @@ function formatEventStart(startsAt: string, tz: string): string {
           <div class="custom-section" set:html={chapter.customHtml} />
         )}
 
-        {/* Canada exception (operator-directed 2026-12-12): the ca chapter page
-            keeps its bespoke Geological Sites atlas above (via custom_html);
-            every other chapter renders the common GeoMap here instead. Canada's
-            sites still appear in the homepage global map via GeoHive. */}
-        {chapter.geoMap && chapter.code !== "ca" && (
+        {/* Bespoke-atlas exception (Canada operator-directed 2026-12-12; extended
+            2026-12-17 to lk/at/au/de/fr when PR #28 was synced with master):
+            chapters with a bespoke Geological Sites atlas above (custom_html or
+            the SHOWCASE_FALLBACK_HTML fallback) keep that instead of the common
+            GeoMap, so the atlas is not duplicated. Their sites still appear in
+            the homepage global map via GeoHive. */}
+        {chapter.geoMap && !BESPOKE_ATLAS_CHAPTER_CODES.has(chapter.code) && (
           <GeoMap
             mode="chapter"
             code={chapter.code ?? undefined}

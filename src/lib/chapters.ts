@@ -183,6 +183,15 @@ const SHOWCASE_FALLBACK_HTML: Record<string, string> = {
   fr: FRANCE_SHOWCASE_FALLBACK_HTML,
 };
 
+/**
+ * Chapters with a bespoke showcase atlas (GeoHive `custom_html` or the fallback
+ * above). The common GeoMap is skipped on their pages so the atlas is not
+ * duplicated; their sites still appear in the homepage global map.
+ */
+export const BESPOKE_ATLAS_CHAPTER_CODES: ReadonlySet<string> = new Set(
+  Object.keys(SHOWCASE_FALLBACK_HTML),
+);
+
 /** Convert a two-character regional indicator flag emoji to a lowercase ISO 3166-1 alpha-2 code. */
 export function flagToIsoCode(flag?: string): string | null {
   if (!flag) return null;
