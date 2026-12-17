@@ -23,6 +23,11 @@ Website for the **International Geoscience Youth Movement (I-GYM)**, built with 
 │   ├── _headers                           # Cloudflare Workers Static Assets security headers, CSP (incl. scoped /ca/* cdnjs allowance) & tiered cache rules
 │   ├── robots.txt                         # Allow: / + sitemap pointer
 │   ├── ca/                                # Canadian Chapter's Geological Sites of Canada atlas & assets
+│   ├── lk/                                # Sri Lankan Chapter's Geological Sites of Sri Lanka atlas (app: scripts/lk-atlas-app.js; photos in GeoHive B2)
+│   ├── at/                                # Austrian Chapter's Geological Sites of Austria atlas (app: scripts/at-atlas-app.js)
+│   ├── au/                                # Australian Chapter's Geological Sites of Australia atlas (app: scripts/au-atlas-app.js)
+│   ├── de/                                # German Chapter's Geological Sites of Germany atlas (app: scripts/de-atlas-app.js)
+│   ├── fr/                                # French Chapter's Geological Sites of France atlas (app: scripts/fr-atlas-app.js)
 │   │   ├── geological-sites-of-canada.html
 │   │   ├── geological-sites-of-canada.csv
 │   │   ├── photo-credits.txt
@@ -37,7 +42,7 @@ Website for the **International Geoscience Youth Movement (I-GYM)**, built with 
 │   ├── data/
 │   │   ├── countries.geojson              # Natural Earth country geometries for globe & outlines
 │   │   ├── countries-detail.geojson       # Natural Earth 1:10m shapes for small chapters (SG, HK)
-│   │   ├── outreach-local.ts              # Local rich outreach story fallbacks merged until GeoHive publishes matching slugs
+│   │   ├── outreach-local.ts              # Outreach stories kept in the site, shown alongside GeoHive's (GeoHive wins on a matching slug)
 │   │   └── outline-art.js                 # Custom SVG card outlines (e.g. Singapore)
 │   ├── layouts/
 │   │   └── Layout.astro                   # Base HTML shell, metadata, and Google Fonts
@@ -141,7 +146,7 @@ npm run preview     # Runs local Wrangler dev server
 
 - **Automatic CI/CD (`.github/workflows/ci.yml`):**
   - Runs `npm run lint:style` (zero-dependency style/hygiene lint) before `cf-typegen`, `check`, `typecheck`, `build`, and `test`, with `contents: read` + `pull-requests: write` (preview comments) permissions. Deploy-capable events (push to `master` / `workflow_dispatch`) fail loudly if `CLOUDFLARE_API_TOKEN`, the `PUBLIC_FIREBASE_APP_CHECK_SITE_KEY` variable, or (on GeoHive dispatch) `GEOHIVE_DEPLOY_TOKEN` is missing; PR events warn only.
-  - Same-repo pull requests run verification + upload an isolated Worker preview (`wrangler versions upload --preview-alias pr-<N>`) and comment the preview URL on the PR.
+  - Same-repo pull requests run verification + upload an isolated Worker preview (`wrangler versions upload --preview-alias pr-<N>`) and comment the preview URL on the PR. `wrangler.jsonc` sets `"workers_dev": false` (production is only on the `i-gymyouth.org` custom domain) and `"preview_urls": true`. The preview flag is needed because declaring `routes` otherwise turns preview URLs off as well (Cloudflare error 1042). The flag is applied by the production `wrangler deploy`.
   - Pushes to `master` verify, build, test, and deploy to Cloudflare Workers (`igymweb` → `https://i-gymyouth.org`).
   - GeoHive's dashboard **Dispatch Build** button dispatches this same workflow manually (`workflow_dispatch` on `master` with the deploy `job_id`); GeoHive allowlists dispatch to `ci.yml`@default-branch only and the workflow reports completion back to GeoHive's `/api/deploy/callback`. (The former attested-patch `geohive-deploy.yml` was retired 2026-12-11: it had never run, and patch-based deploys are no longer supported — deploy code changes via git push.)
 - **Execution & Documentation Standards ([AGENTS.md](./AGENTS.md), [TODO.md](./TODO.md)):** Every work turn must update `TODO.md`, `README.md` (if structure/routes/commands change), parent `PROJECT_CONTEXT.md` & `EXPANSION_CONTEXT.md`, and `/privacy` (if data handling changes), run verification checks before code changes, and commit repository changes before finishing.
@@ -150,8 +155,8 @@ npm run preview     # Runs local Wrangler dev server
 
 This repository uses **split (dual) licensing** depending on the type of material:
 
-- **Source code** — All application source code, scripts, components, templates, stylesheets, configuration, and tests (including `src/components/`, `src/layouts/`, `src/lib/`, `src/pages/`, `src/scripts/`, `src/styles/`, `tests/`, `.github/workflows/`, `astro.config.mjs`, `wrangler.jsonc`, `firebase.json`, `firestore.rules`, `package.json`, `tsconfig.json`, and interactive HTML/JS/CSS code in `public/ca/geological-sites-of-canada.html`):
+- **Source code** — All application source code, scripts, components, templates, stylesheets, configuration, and tests (including `src/components/`, `src/layouts/`, `src/lib/`, `src/pages/`, `src/scripts/`, `src/styles/`, `tests/`, `.github/workflows/`, `astro.config.mjs`, `wrangler.jsonc`, `firebase.json`, `firestore.rules`, `package.json`, `tsconfig.json`, and interactive HTML/JS/CSS code in `public/ca/geological-sites-of-canada.html`, `public/lk/geological-sites-of-sri-lanka.html`, `public/at/geological-sites-of-austria.html`, `public/au/geological-sites-of-australia.html`, `public/de/geological-sites-of-germany.html` and `public/fr/geological-sites-of-france.html`):
   Licensed under the **GNU General Public License v3.0 (`GPL-3.0-only`)** — see [LICENSE-CODE](./LICENSE-CODE).
-- **Content, documentation & media** — Editorial text, educational write-ups, `README.md`, `src/data/` content and datasets, and static text/data assets under `public/` (including `public/ca/` datasets and text files). Raster media itself is hosted in GeoHive B2 public media (served via `geohive.i-gymyouth.org/api/media/public/...`) and referenced from `src/data/*-media` manifests — binaries under `src/media/` are rejected by `scripts/lint.mjs`:
+- **Content, documentation & media** — Editorial text, educational write-ups, `README.md`, `src/data/` content and datasets, and static text/data assets under `public/` (including `public/ca/`, `public/lk/`, `public/at/`, `public/au/`, `public/de/` and `public/fr/` datasets and text files). Raster media itself is hosted in GeoHive B2 public media (served via `geohive.i-gymyouth.org/api/media/public/...`) and referenced from `src/data/*-media` manifests — binaries under `src/media/` are rejected by `scripts/lint.mjs`:
   Licensed under **Creative Commons Attribution-ShareAlike 4.0 International (`CC BY-SA 4.0`)** — see [LICENSE-CONTENT](./LICENSE-CONTENT) or https://creativecommons.org/licenses/by-sa/4.0/.
 - **Third-party assets & trademarks** — Bundled third-party assets retain their respective upstream licenses and attributions (for example, Wikimedia Commons photographs documented in [public/ca/photo-credits.txt](./public/ca/photo-credits.txt) and Natural Earth public domain boundaries in `src/data/*.geojson`). Organization and partner logos (hosted in GeoHive B2, listed in `src/data/site-media.ts`) remain subject to their respective trademark and brand usage rights.

@@ -172,6 +172,32 @@ test("Cloudflare _headers, middleware CSP, and firestore.rules stay aligned with
   assert.doesNotMatch(middlewareSrc.slice(middlewareSrc.indexOf("const CSP_POLICY"), middlewareSrc.indexOf("].join", middlewareSrc.indexOf("const CSP_POLICY"))), /cdnjs/);
   assert.doesNotMatch(headersCsp, /cdnjs/);
   assert.match(headersRaw, /\/ca\/\*[\s\S]*?Content-Security-Policy:[^\n]*https:\/\/cdnjs\.cloudflare\.com/);
+  // The Sri Lanka atlas (/lk/*) is built from the same template and needs the same D3 allowance.
+  assert.match(headersRaw, /\/lk\/\*[\s\S]*?Content-Security-Policy:[^\n]*https:\/\/cdnjs\.cloudflare\.com/);
+  const lkAtlas = fs.readFileSync(path.join(root, "public/lk/geological-sites-of-sri-lanka.html"), "utf8");
+  assert.match(lkAtlas, /<script id="site-data" type="application\/json">\[/);
+  assert.match(lkAtlas, /<script src="\/scripts\/lk-atlas-app\.js" defer><\/script>/);
+  assert.doesNotMatch(lkAtlas, /<script>/);
+  assert.doesNotMatch(lkAtlas, /photos-upload/);
+  assert.ok(fs.existsSync(path.join(root, "public/scripts/lk-atlas-app.js")));
+  // Austria, Australia, Germany and France atlases use the same template, CSP allowance and external-script split.
+  for (const [code, slug] of [
+    ["at", "geological-sites-of-austria"],
+    ["au", "geological-sites-of-australia"],
+    ["de", "geological-sites-of-germany"],
+    ["fr", "geological-sites-of-france"],
+  ]) {
+    assert.match(
+      headersRaw,
+      new RegExp(`/${code}/\\*[\\s\\S]*?Content-Security-Policy:[^\\n]*https://cdnjs\\.cloudflare\\.com`),
+    );
+    const atlas = fs.readFileSync(path.join(root, `public/${code}/${slug}.html`), "utf8");
+    assert.match(atlas, /<script id="site-data" type="application\/json">\[/);
+    assert.ok(atlas.includes(`<script src="/scripts/${code}-atlas-app.js" defer></script>`));
+    assert.doesNotMatch(atlas, /<script>/);
+    assert.doesNotMatch(atlas, /photos-upload/);
+    assert.ok(fs.existsSync(path.join(root, `public/scripts/${code}-atlas-app.js`)));
+  }
   assert.match(headersRaw, /Strict-Transport-Security:\s*max-age=31536000/);
   assert.match(middlewareSrc, /Strict-Transport-Security/);
 
@@ -869,6 +895,9 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
     const outreachHtml = await outreachRes.text();
     assert.match(outreachHtml, /Apurva Patil/);
     assert.match(outreachHtml, new RegExp(`${mockBase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/api/media/public/outreach/in/lead\\.webp`));
+    // Site-kept stories (src/data/outreach-local.ts) render alongside GeoHive's, first by sort order.
+    assert.match(outreachHtml, /EARTH EDIT/);
+    assert.ok(outreachHtml.indexOf("EARTH EDIT") < outreachHtml.indexOf("Apurva Patil"));
 
     const pastRes = await worker.fetch("http://igymweb.local/events/past");
     assert.equal(pastRes.status, 200);

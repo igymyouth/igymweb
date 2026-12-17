@@ -8,6 +8,15 @@
 
 ---
 
+## Outreach: site-kept stories alongside GeoHive (2026-12-14)
+- [x] Restored `src/data/outreach-local.ts` so outreach stories can be added from this repo as well as from the GeoHive CMS. `/events/outreach` merges GeoHive's published stories with the local ones (GeoHive wins on a matching slug), sorted by `sort_order`. This partly reverses `4cf79a8`, at the user's request.
+- [x] First local story: *EARTH EDIT – Session 1: Icebreaker* (text as written by the chapter) (`earth-edit-fergusson-college`, chapter `in`, `sort_order` 0, 6 photos from GeoHive B2 public media). The SSR test asserts that it renders before the GeoHive stories.
+- [x] Fixed PR previews: every `pr-<N>-igymweb…workers.dev` link returned Cloudflare error 1042 after the custom-domain `routes` entry (`6256826`) reached production with the PR #29 merge. `wrangler.jsonc` now sets `workers_dev: false` + `preview_urls: true`; previews come back after the next production deploy (merge to `master`).
+- [x] EARTH EDIT layout now matches the Chitradurga story. The group photo is the lead and four landscape photos sit in an equal-size 2×2 `wide` grid with corrected captions. The portrait photo is left out because it can't match the others' size without heavy cropping. `.steps` uses one column per step (max 4, `--step-cols`), so 4 steps fit in one row.
+- [ ] Optional: copy the story into GeoHive's CMS later. The GeoHive copy then replaces the local one automatically, and the local entry can be deleted.
+
+---
+
 ## Tooling & CI (2026-12-10)
 - [x] Added repo-local zero-dependency style/hygiene lint (`scripts/lint.mjs`) with `npm run lint:style` / `npm run lint` scripts, plus `.editorconfig` + `.prettierrc.json`.
 - [x] Wired `npm run lint:style` into `.github/workflows/ci.yml` and `.github/workflows/geohive-deploy.yml` ahead of `cf-typegen`/`check`/`typecheck`/`build`/`test`.
@@ -35,6 +44,23 @@
   3. Add signed SSR draft preview verification (`PREVIEW_SIGNING_SECRET`) in `src/middleware.ts` & `src/lib/geohive.ts`.
   4. Precompute country outlines (`src/scripts/country-outlines.ts`) and convert `/youth-leaders`, `/`, `/about` to `prerender = false`.
   5. Migrate `igym-2025`/`2026`, `src/data/outreach-local.ts`, and `/i-gym-committee` to GeoHive D1/B2, then retire `src/lib/firestore-rest.js` build fallbacks.
+
+## Chapter Atlases (2026-12-13)
+
+- [x] **Sri Lanka atlas (`/lk`):** `public/lk/geological-sites-of-sri-lanka.html` (+ CSV, photo credits) and `public/scripts/lk-atlas-app.js`, generated from the Canada atlas page/app: 42 sites (5 fossil, 7 rocks & minerals, 28 landforms, 2 museums) in all 9 provinces, Natural Earth admin-1 districts dissolved to provinces, India context, Transverse Mercator. Shown on `/lk` via `SHOWCASE_FALLBACK_HTML.lk` in `src/lib/chapters.ts` (GeoHive `custom_html` still wins when set); `/lk/*` gets the same cdnjs-scoped CSP as `/ca/*` in `public/_headers`, asserted in `tests/build.test.mjs`. Build tooling and sources live outside the repo in `D:\igym\chapter-atlas\` (`_src/build_atlas.py`, `basemap.py`, `photos.py`; `lk/data/*.json`).
+- [x] **Sri Lanka atlas photos (2026-12-14):** 68 of 69 WebP files uploaded to GeoHive media (Public, chapter scope `sl`) and wired in from `chapter-atlas/lk/links.txt`: 31 site photos + 5 highlight images. `build_atlas.py` now skips (with a warning) any site whose uploaded link is missing.
+- [x] **Sri Lanka: Ritigala photo (2026-12-14):** uploaded and wired in; Sri Lanka now has all 32 picked photos.
+- [x] **Austria atlas (`/at`, 2026-12-14):** `public/at/geological-sites-of-austria.html` (+ CSV, photo credits) and `public/scripts/at-atlas-app.js`: 63 sites from the chapter's list (6 fossil, 18 rocks & minerals, 38 landforms, 1 geopark) in all 9 federal states, Lambert Conformal Conic, 8 neighbouring countries. "Vienna Basin" (listed under both Lower Austria and Vienna) appears once, under Lower Austria; "Geopark Tirol" was left out because no such geopark could be verified (Austria's UNESCO geoparks are Eisenwurzen, Karawanken, Carnic Alps and Erz der Alpen). `SHOWCASE_FALLBACK_HTML.at`, `/at/*` CSP block, test coverage.
+- [x] **Australia atlas (`/au`, 2026-12-14):** `public/au/geological-sites-of-australia.html` (+ CSV, photo credits) and `public/scripts/au-atlas-app.js`: 79 sites from the chapter's list (8 fossil, 23 rocks & minerals, 48 landforms) in all 6 states and 2 mainland territories (Jervis Bay and Macquarie Island dropped from the basemap), Albers Equal Area. `SHOWCASE_FALLBACK_HTML.au`, `/au/*` CSP block, test coverage.
+- [x] **Austria / Australia atlas photos (2026-12-14):** all files uploaded to GeoHive media (Austria 123, Australia 143; Public) and wired in from `chapter-atlas/{at,au}/links.txt`: Austria 59 site photos + 5 highlights, Australia 69 site photos + 5 highlights. Sites without a suitable free photo (Austria 4, Australia 10) ship without one.
+- [x] **Atlas hover card (2026-12-15, PR #32):** the map tooltip photo now spans the full card width (min 168px, 96px tall, full-size `src` instead of the 120px square thumb), so the margins are even on both sides; text stays on one line (`nowrap`). Applied to all six atlases (ca, lk, at, au, de, fr) and their apps.
+- [x] **Germany atlas (`/de`, 2026-12-15):** `public/de/geological-sites-of-germany.html` (+ CSV, photo credits) and `public/scripts/de-atlas-app.js`: 45 sites researched from Wikipedia (8 fossil, 8 rocks & minerals, 24 landforms, 5 museums) in 14 of 16 states, Lambert Conformal Conic, 45 photos + 5 highlights from GeoHive media. `SHOWCASE_FALLBACK_HTML.de`, `/de/*` CSP block, test coverage.
+- [x] **France atlas (`/fr`, 2026-12-15):** `public/fr/geological-sites-of-france.html` (+ CSV, photo credits) and `public/scripts/fr-atlas-app.js`: 41 sites researched from Wikipedia (9 fossil, 10 rocks & minerals, 19 landforms, 3 museums) in all 13 metropolitan regions (overseas regions not mapped), Lambert Conformal Conic, 40 photos + 5 highlights. `SHOWCASE_FALLBACK_HTML.fr`, `/fr/*` CSP block, test coverage.
+- [x] **Missing atlas photos filled (2026-12-15):** Sri Lanka +5 (37 of 42), Austria +3 (62 of 63), Australia +6 (75 of 79). The remaining 10 sites have no free photo on Wikimedia Commons that actually shows the site.
+- [x] **More atlas photos (2026-12-15, PR #32):** Plagne Dinosaur Trackway (France, now 41 of 41), Laura Basin (Split Rock Quinkan rock art) and Georgetown Inlier (Merry Widow Mine, Kidston, 1909) (Australia, now 77 of 79). 8 sites still have no free photo that shows the place: Sri Lanka Belilena Cave, Tabbowa, Eppawala, Bar Reef, Ratnapura museum; Austria Schlier Region; Australia Murchison Goldfields, Glen Innes. Chapter members' own photos would fill these.
+- [ ] **Remaining chapter atlases:** Italy, Spain, UK, Czech Republic, Hungary next; then Brazil, Chile, Estonia, Finland, Indonesia, Lithuania, Malaysia, Mongolia, North Macedonia, Romania, Singapore, USA. India, China, Hong Kong, Israel, Iran, South Korea and Belarus wait for a decision on how disputed borders are drawn (Natural Earth default view).
+- [ ] Further chapters: reuse the same pipeline per country (sites research, `basemap.py` ISO code + province mapping, `config.json`).
+- [ ] PR #28 (common GeoMap with a Canada exception) may need the same exception for `lk`, `at` and `au`.
 
 ## Recently Completed (2026-12-12 remediation — merged via PR #23)
 
