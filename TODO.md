@@ -8,6 +8,15 @@
 
 ---
 
+## Youth leader pages + outreach planner (2026-12-17, branch `feat/leader-outreach`, not pushed)
+- [x] Consumes GeoHive's new public fields (GeoHive branch `feat/leader-pages-outreach`, migration `0023`): `GeoHivePublicMember.outreach {upcoming, stories}`, `upcomingOutreach` in the chapters bundle, and `leader_slug`/`leader_name` on outreach items (`src/lib/geohive.ts`, all optional so older GeoHive responses still render).
+- [x] `/members/<slug>`: new **Outreach led** section (upcoming list + story cards linking to `/events/outreach#<slug>`; images pass the same CSP host check as portraits). Leaders' self-uploaded portraits are GeoHive-hosted, so they render under the existing CSP.
+- [x] `/events/outreach`: **Coming up** list above the stories; story bylines link to the credited leader's page.
+- [x] Privacy §6 updated (coordinator review; what upcoming outreach shows publicly). Mock GeoHive server + assertions extended; `npm test` 10/10.
+- [ ] Merge order: GeoHive PR + production migration `0023` first (needs approval), then this PR. Until then the new sections simply stay hidden.
+
+---
+
 ## Outreach: site-kept stories alongside GeoHive (2026-12-14)
 - [x] Restored `src/data/outreach-local.ts` so outreach stories can be added from this repo as well as from the GeoHive CMS. `/events/outreach` merges GeoHive's published stories with the local ones (GeoHive wins on a matching slug), sorted by `sort_order`. This partly reverses `4cf79a8`, at the user's request.
 - [x] First local story: *EARTH EDIT – Session 1: Icebreaker* (text as written by the chapter) (`earth-edit-fergusson-college`, chapter `in`, `sort_order` 0, 6 photos from GeoHive B2 public media). The SSR test asserts that it renders before the GeoHive stories.

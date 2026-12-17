@@ -111,8 +111,8 @@ Website for the **International Geoscience Youth Movement (I-GYM)**, built with 
   - `/privacy` & `/404` — Privacy Policy and custom 404 page (`dist/client/404.html`).
 - **Dynamic SSR Routes (`s-maxage` + `caches.default` edge cache):**
   - `/<iso2>` (`src/pages/[country].astro`) — Country-specific chapter pages serving live GeoHive chapter coordinators, MapLibre GL locator map, upcoming chapter schedule, chapter outreach links, and `custom_html` showcase (e.g. `/ca` embeds *Geological Sites of Canada* from GeoHive D1; sanitized at this render sink by `src/lib/html-sanitize.ts`, including its chapter-scoped case-by-case JS/iframe allowlist — see `CUSTOM_HTML_ALLOWLIST` there).
-  - `/members/<slug>` (`src/pages/members/[slug].astro`) — Individual Youth Leader profile pages from GeoHive.
-  - `/events`, `/events/outreach`, `/events/past`, `/events/past/<slug>` — Live GeoHive-backed upcoming schedule, outreach stories with B2 galleries, and dynamic past-event archives.
+  - `/members/<slug>` (`src/pages/members/[slug].astro`) — Individual Youth Leader profile pages from GeoHive (edited by the leader in GeoHive's **My Personal Page**, coordinator-approved), with an **Outreach led** section (approved upcoming outreach + published stories credited to the leader, from `member.outreach`).
+  - `/events`, `/events/outreach`, `/events/past`, `/events/past/<slug>` — Live GeoHive-backed upcoming schedule, outreach stories with B2 galleries (leader bylines link to `/members/<slug>`; a **Coming up** list shows approved upcoming outreach from GeoHive's `upcomingOutreach` — title, date, town, leader only), and dynamic past-event archives.
 - **Dynamic Edge Redirects:** `src/middleware.ts` enforces `301` redirects from GeoHive's `igymweb.redirects` config (`/api/public/config`, e.g. `/uk` → `/gb`, `/usa` → `/us`, `/korea` → `/kr`).
 
 ## Security Architecture & Data
