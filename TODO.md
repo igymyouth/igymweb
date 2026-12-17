@@ -8,7 +8,7 @@
 
 ---
 
-## Youth leader pages + outreach planner (2026-12-17, branch `feat/leader-outreach`, not pushed)
+## Youth leader pages + outreach planner (2026-12-17, branch `feat/leader-outreach`, pushed 2026-12-17, PR pending)
 - [x] Consumes GeoHive's new public fields (GeoHive branch `feat/leader-pages-outreach`, migration `0023`): `GeoHivePublicMember.outreach {upcoming, stories}`, `upcomingOutreach` in the chapters bundle, and `leader_slug`/`leader_name` on outreach items (`src/lib/geohive.ts`, all optional so older GeoHive responses still render).
 - [x] `/members/<slug>`: new **Outreach led** section (upcoming list + story cards linking to `/events/outreach#<slug>`; images pass the same CSP host check as portraits). Leaders' self-uploaded portraits are GeoHive-hosted, so they render under the existing CSP.
 - [x] `/events/outreach`: **Coming up** list above the stories; story bylines link to the credited leader's page.
