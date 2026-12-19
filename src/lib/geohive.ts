@@ -61,6 +61,20 @@ export interface GeoHiveOutreachItem {
   images?: GeoHiveOutreachImage[];
   sort_order?: number;
   updated_at?: string;
+  /** Youth leader credited for the story (GeoHive outreach planner). */
+  leader_slug?: string | null;
+  leader_name?: string | null;
+}
+
+/** Approved upcoming outreach from the GeoHive planner: public fields only. */
+export interface GeoHiveUpcomingOutreach {
+  id: string;
+  chapter_code: string;
+  title: string;
+  starts_on: string;
+  place: string;
+  leader_slug?: string | null;
+  leader_name?: string | null;
 }
 
 export interface GeoHivePastEvent {
@@ -119,6 +133,10 @@ export interface GeoHivePublicMember {
   links: Partial<Record<"website" | "orcid" | "linkedin" | "github", string>>;
   isLead: boolean;
   updatedAt: string;
+  outreach?: {
+    upcoming: Array<{ id: string; title: string; startsOn: string; place: string }>;
+    stories: Array<{ slug: string | null; title: string; dateLabel: string; summary: string; image: string }>;
+  };
 }
 
 export interface GeoHiveCmsPage {
@@ -354,11 +372,13 @@ export async function fetchGeoHiveChaptersBundle(runtimeEnv?: Record<string, unk
   chapters: GeoHiveChapter[];
   outreach: GeoHiveOutreachItem[];
   pastEvents: GeoHivePastEvent[];
+  upcomingOutreach: GeoHiveUpcomingOutreach[];
 } | null> {
   const data = await fetchGeoHiveJson<{
     chapters?: GeoHiveChapter[];
     outreach?: GeoHiveOutreachItem[];
     pastEvents?: GeoHivePastEvent[];
+    upcomingOutreach?: GeoHiveUpcomingOutreach[];
   }>("/api/public/chapters", runtimeEnv, 30_000);
   if (!data || !Array.isArray(data.chapters)) return null;
   return {
@@ -381,6 +401,9 @@ export async function fetchGeoHiveChaptersBundle(runtimeEnv?: Record<string, unk
         sections: Array.isArray(p.sections) ? p.sections : [],
         aims: Array.isArray(p.aims) ? p.aims : [],
       })),
+    upcomingOutreach: (Array.isArray(data.upcomingOutreach) ? data.upcomingOutreach : []).filter(
+      (u) => Boolean(u) && typeof u === "object" && typeof u.title === "string" && typeof u.starts_on === "string",
+    ),
   };
 }
 
@@ -487,4 +510,17 @@ export async function fetchGeoHiveConfig(
       data?.featureFlags && typeof data.featureFlags === "object" ? data.featureFlags : {},
     redirects: data?.redirects && typeof data.redirects === "object" ? data.redirects : {},
   };
+}
+
+const OUTREACH_MONTHS = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+
+/** "2027-01-15" -> "15 January 2027" (anything else is returned unchanged). */
+export function formatOutreachDate(isoDate: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate || "");
+  if (!m) return isoDate;
+  const month = OUTREACH_MONTHS[Number(m[2]) - 1];
+  return month ? `${Number(m[3])} ${month} ${m[1]}` : isoDate;
 }
