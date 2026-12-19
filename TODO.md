@@ -13,7 +13,7 @@
 - [x] `/members/<slug>`: new **Outreach led** section (upcoming list + story cards linking to `/events/outreach#<slug>`; images pass the same CSP host check as portraits). Leaders' self-uploaded portraits are GeoHive-hosted, so they render under the existing CSP.
 - [x] `/events/outreach`: **Coming up** list above the stories; story bylines link to the credited leader's page.
 - [x] Privacy §6 updated (coordinator review; what upcoming outreach shows publicly). Mock GeoHive server + assertions extended; `npm test` 10/10.
-- [ ] Merge order: GeoHive PR + production migration `0023` first (needs approval), then this PR. Until then the new sections simply stay hidden.
+- [x] GeoHive side is live (GeoHive PR #3 merged 2026-12-19, migration `0023` applied by CI). This PR (#33) can merge now.
 
 ---
 
