@@ -8,10 +8,17 @@
 
 ---
 
-## Full safe Markdown for member bios (2026-12-20, committed locally on this branch, not pushed)
+## Full safe Markdown for member bios (2026-12-20, branch `feat/full-markdown-parsing`, PR #35)
 
 - [x] `src/lib/geohive.ts` `renderSafeMarkdown` upgraded from the line-only parser (only `##`/`###`/`-` lists; `**bold**`/links/`#`/quotes/code showed literally on `/members/[slug]`) to the shared escape-first full renderer (mirrored in geohive `formatSimpleMarkdown` + geolinks copy): ATX/setext headings with the historical demotion (`#`→h2, `##`→h3, `###`→h4, so existing bios/CMS bodies render unchanged), fenced code, blockquotes, hr, GFM tables, nested ordered/unordered/task lists, hard breaks, inline code/emphasis/strikethrough/links/images/autolinks. Raw HTML stays escaped text; link/image targets resolve only via `resolveGeoHiveUrl` (http/https or safe relative, `/api/…` pinned to GeoHive), unsafe schemes stay literal. Markdown images are emitted as `<img>` but remain subject to the existing CSP `img-src` host allowlist (no CSP change). Member-page prose CSS added in `src/pages/members/[slug].astro` (`.bio-md` headings/lists/quotes/code/tables/links). Applies to every `renderSafeMarkdown` consumer (member bios, CMS pages, past events, outreach stories, about).
 - [x] Tests: mock member bio now exercises strong/code/link/list rendering (asserted in the Workerd SSR suite); hostile member assertions extended (escaped `<script>`/`<img onerror>` text, no `javascript:` href/src). igymweb 10/10. Cross-repo: geohive prod member `in-tdivyajyotis` was reset to its default slug `in-tripathy-divyajyoti-senapati` with test `bio_md` cleared (see `../geohive/TODO.md`); new slug verified live 200.
+
+## Youth leader pages + outreach planner (2026-12-17, merged via PR #33)
+- [x] Consumes GeoHive's new public fields (GeoHive branch `feat/leader-pages-outreach`, migration `0023`): `GeoHivePublicMember.outreach {upcoming, stories}`, `upcomingOutreach` in the chapters bundle, and `leader_slug`/`leader_name` on outreach items (`src/lib/geohive.ts`, all optional so older GeoHive responses still render).
+- [x] `/members/<slug>`: new **Outreach led** section (upcoming list + story cards linking to `/events/outreach#<slug>`; images pass the same CSP host check as portraits). Leaders' self-uploaded portraits are GeoHive-hosted, so they render under the existing CSP.
+- [x] `/events/outreach`: **Coming up** list above the stories; story bylines link to the credited leader's page.
+- [x] Privacy §6 updated (coordinator review; what upcoming outreach shows publicly). Mock GeoHive server + assertions extended; `npm test` 10/10.
+- [x] GeoHive side is live (GeoHive PR #3 merged 2026-12-19, migration `0023` applied by CI). This PR (#33) can merge now.
 
 ---
 
