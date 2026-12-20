@@ -109,6 +109,7 @@
 - [x] **Coordinated Cache Purge (Replacing Unnecessary CI Rebuilds) — done 2026-12-12 (debounced Zone purge from GeoHive mutations; `CF_PURGE_API_TOKEN` provisioning is the remaining operator step, purge no-ops until set):**
   - *Touches:* `geohive/src/pages/api/cms/*`, `geohive/src/components/ChaptersPanel.tsx`, `geohive/wrangler.jsonc`
   - Add a debounced/explicit Cloudflare Zone Cache Purge call from GeoHive ("Publish Changes" button or 10–15s batched URL purge, staying well under Free plan's `5 req/min`, `100 URLs/call` cap) so CMS edits clear `i-gymyouth.org` edge caches immediately without a rebuild/redeploy.
+  - *Follow-up 2026-12-20 (GeoHive-side fix, `geohive/src/middleware.ts` + `cf-purge.ts`, local/unpushed at time of writing):* member slug renames via the self-service profile editor (`PUT /api/members/me`) queued no purge at all, and Member Sheet renames (`PATCH /api/chapters/<code>/members`) never prefetched the old slug — so the `/youth-leaders` roster kept linking to the old `/members/<slug>` until TTL expiry. Both paths now purge `/`, `/<code>`, `/youth-leaders` plus new/old member URLs (`igymwebMemberPurgeUrls`). No igymweb code change: `youth-leaders.astro` already renders from the live feed's `memberList[].slug`.
 
 ---
 
