@@ -637,7 +637,8 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
               institution: "IISER Pune",
               photoUrl: "",
               bio: "Student earth scientist.",
-              bioMd: "Researching monsoon sedimentology.",
+              bioMd:
+                "Researching monsoon sedimentology.\n\n**Bold fieldwork** with [notes](https://example.org/notes) and `core samples`.\n\n- First\n- Second",
               researchInterests: "Sedimentology",
               links: { website: "https://example.org" },
               isLead: true,
@@ -892,6 +893,12 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
     assert.equal(memberRes.status, 200);
     const memberHtml = await memberRes.text();
     assert.match(memberHtml, /Researching monsoon sedimentology/);
+    // Full safe markdown: inline emphasis/code/links and lists render as HTML.
+    assert.match(memberHtml, /<strong>Bold fieldwork<\/strong>/);
+    assert.match(memberHtml, /<code>core samples<\/code>/);
+    assert.match(memberHtml, /<a href="https:\/\/example\.org\/notes"[^>]*>notes<\/a>/);
+    assert.match(memberHtml, /<li>First<\/li>\s*<li>Second<\/li>/);
+    // Youth-leader outreach section (merged via PR #33).
     assert.match(memberHtml, /Outreach led/);
     assert.match(memberHtml, /15 January 2099/);
     assert.match(memberHtml, /href="\/events\/outreach#jalgaon-outreach"/);
@@ -904,6 +911,8 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
     const hostileMemberHtml = await hostileMemberRes.text();
     assert.match(hostileMemberHtml, /Safe start/);
     assert.doesNotMatch(hostileMemberHtml, /<script>alert|<img[^>]+onerror|href="javascript:|src="javascript:/i);
+    assert.match(hostileMemberHtml, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+    assert.match(hostileMemberHtml, /&lt;img src=x onerror=alert\(2\)&gt;/);
     assert.match(hostileMemberHtml, /href="https:\/\/github\.com\/example"/);
 
     // 7. Unknown member and past-event slugs are real 404s.

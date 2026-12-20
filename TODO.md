@@ -8,7 +8,12 @@
 
 ---
 
-## Youth leader pages + outreach planner (2026-12-17, branch `feat/leader-outreach`, pushed 2026-12-17, PR pending)
+## Full safe Markdown for member bios (2026-12-20, branch `feat/full-markdown-parsing`, PR #35)
+
+- [x] `src/lib/geohive.ts` `renderSafeMarkdown` upgraded from the line-only parser (only `##`/`###`/`-` lists; `**bold**`/links/`#`/quotes/code showed literally on `/members/[slug]`) to the shared escape-first full renderer (mirrored in geohive `formatSimpleMarkdown` + geolinks copy): ATX/setext headings with the historical demotion (`#`→h2, `##`→h3, `###`→h4, so existing bios/CMS bodies render unchanged), fenced code, blockquotes, hr, GFM tables, nested ordered/unordered/task lists, hard breaks, inline code/emphasis/strikethrough/links/images/autolinks. Raw HTML stays escaped text; link/image targets resolve only via `resolveGeoHiveUrl` (http/https or safe relative, `/api/…` pinned to GeoHive), unsafe schemes stay literal. Markdown images are emitted as `<img>` but remain subject to the existing CSP `img-src` host allowlist (no CSP change). Member-page prose CSS added in `src/pages/members/[slug].astro` (`.bio-md` headings/lists/quotes/code/tables/links). Applies to every `renderSafeMarkdown` consumer (member bios, CMS pages, past events, outreach stories, about).
+- [x] Tests: mock member bio now exercises strong/code/link/list rendering (asserted in the Workerd SSR suite); hostile member assertions extended (escaped `<script>`/`<img onerror>` text, no `javascript:` href/src). igymweb 10/10. Cross-repo: geohive prod member `in-tdivyajyotis` was reset to its default slug `in-tripathy-divyajyoti-senapati` with test `bio_md` cleared (see `../geohive/TODO.md`); new slug verified live 200.
+
+## Youth leader pages + outreach planner (2026-12-17, merged via PR #33)
 - [x] Consumes GeoHive's new public fields (GeoHive branch `feat/leader-pages-outreach`, migration `0023`): `GeoHivePublicMember.outreach {upcoming, stories}`, `upcomingOutreach` in the chapters bundle, and `leader_slug`/`leader_name` on outreach items (`src/lib/geohive.ts`, all optional so older GeoHive responses still render).
 - [x] `/members/<slug>`: new **Outreach led** section (upcoming list + story cards linking to `/events/outreach#<slug>`; images pass the same CSP host check as portraits). Leaders' self-uploaded portraits are GeoHive-hosted, so they render under the existing CSP.
 - [x] `/events/outreach`: **Coming up** list above the stories; story bylines link to the credited leader's page.
@@ -118,6 +123,7 @@
 - [x] **Coordinated Cache Purge (Replacing Unnecessary CI Rebuilds) — done 2026-12-12 (debounced Zone purge from GeoHive mutations; `CF_PURGE_API_TOKEN` provisioning is the remaining operator step, purge no-ops until set):**
   - *Touches:* `geohive/src/pages/api/cms/*`, `geohive/src/components/ChaptersPanel.tsx`, `geohive/wrangler.jsonc`
   - Add a debounced/explicit Cloudflare Zone Cache Purge call from GeoHive ("Publish Changes" button or 10–15s batched URL purge, staying well under Free plan's `5 req/min`, `100 URLs/call` cap) so CMS edits clear `i-gymyouth.org` edge caches immediately without a rebuild/redeploy.
+  - *Follow-up 2026-12-20 (GeoHive-side fix, `geohive/src/middleware.ts` + `cf-purge.ts`, local/unpushed at time of writing):* member slug renames via the self-service profile editor (`PUT /api/members/me`) queued no purge at all, and Member Sheet renames (`PATCH /api/chapters/<code>/members`) never prefetched the old slug — so the `/youth-leaders` roster kept linking to the old `/members/<slug>` until TTL expiry. Both paths now purge `/`, `/<code>`, `/youth-leaders` plus new/old member URLs (`igymwebMemberPurgeUrls`). No igymweb code change: `youth-leaders.astro` already renders from the live feed's `memberList[].slug`.
 
 ---
 
