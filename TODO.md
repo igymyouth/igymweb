@@ -8,6 +8,13 @@
 
 ---
 
+## Full safe Markdown for member bios (2026-12-20, committed locally on this branch, not pushed)
+
+- [x] `src/lib/geohive.ts` `renderSafeMarkdown` upgraded from the line-only parser (only `##`/`###`/`-` lists; `**bold**`/links/`#`/quotes/code showed literally on `/members/[slug]`) to the shared escape-first full renderer (mirrored in geohive `formatSimpleMarkdown` + geolinks copy): ATX/setext headings with the historical demotion (`#`→h2, `##`→h3, `###`→h4, so existing bios/CMS bodies render unchanged), fenced code, blockquotes, hr, GFM tables, nested ordered/unordered/task lists, hard breaks, inline code/emphasis/strikethrough/links/images/autolinks. Raw HTML stays escaped text; link/image targets resolve only via `resolveGeoHiveUrl` (http/https or safe relative, `/api/…` pinned to GeoHive), unsafe schemes stay literal. Markdown images are emitted as `<img>` but remain subject to the existing CSP `img-src` host allowlist (no CSP change). Member-page prose CSS added in `src/pages/members/[slug].astro` (`.bio-md` headings/lists/quotes/code/tables/links). Applies to every `renderSafeMarkdown` consumer (member bios, CMS pages, past events, outreach stories, about).
+- [x] Tests: mock member bio now exercises strong/code/link/list rendering (asserted in the Workerd SSR suite); hostile member assertions extended (escaped `<script>`/`<img onerror>` text, no `javascript:` href/src). igymweb 10/10. Cross-repo: geohive prod member `in-tdivyajyotis` was reset to its default slug `in-tripathy-divyajyoti-senapati` with test `bio_md` cleared (see `../geohive/TODO.md`); new slug verified live 200.
+
+---
+
 ## Outreach: site-kept stories alongside GeoHive (2026-12-14)
 - [x] Restored `src/data/outreach-local.ts` so outreach stories can be added from this repo as well as from the GeoHive CMS. `/events/outreach` merges GeoHive's published stories with the local ones (GeoHive wins on a matching slug), sorted by `sort_order`. This partly reverses `4cf79a8`, at the user's request.
 - [x] First local story: *EARTH EDIT – Session 1: Icebreaker* (text as written by the chapter) (`earth-edit-fergusson-college`, chapter `in`, `sort_order` 0, 6 photos from GeoHive B2 public media). The SSR test asserts that it renders before the GeoHive stories.
