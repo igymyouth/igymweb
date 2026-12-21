@@ -548,6 +548,19 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
               afterword: "",
               closing: "Grassroots outreach.",
               images: [{ url: "/api/media/public/outreach/in/lead.webp", layout: "lead", alt: "Reading session", caption: "Session" }],
+              leader_slug: "in-aarav-sharma",
+              leader_name: "Aarav Sharma",
+            },
+          ],
+          upcomingOutreach: [
+            {
+              id: "opl_1",
+              chapter_code: "in",
+              title: "Rocks Day at St. Mary's",
+              starts_on: "2099-01-15",
+              place: "Pune",
+              leader_slug: "in-aarav-sharma",
+              leader_name: "Aarav Sharma",
             },
           ],
           pastEvents: [
@@ -681,11 +694,24 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
               institution: "IISER Pune",
               photoUrl: "",
               bio: "Student earth scientist.",
-              bioMd: "Researching monsoon sedimentology.",
+              bioMd:
+                "Researching monsoon sedimentology.\n\n**Bold fieldwork** with [notes](https://example.org/notes) and `core samples`.\n\n- First\n- Second",
               researchInterests: "Sedimentology",
               links: { website: "https://example.org" },
               isLead: true,
               updatedAt: "2026-12-07T00:00:00Z",
+              outreach: {
+                upcoming: [{ id: "opl_1", title: "Rocks Day at St. Mary's", startsOn: "2099-01-15", place: "Pune" }],
+                stories: [
+                  {
+                    slug: "jalgaon-outreach",
+                    title: "Bringing Earth Science to Rural Communities",
+                    dateLabel: "May 2026",
+                    summary: "Community outreach across three villages.",
+                    image: "/api/media/public/outreach/in/lead.webp",
+                  },
+                ],
+              },
             },
           }),
         );
@@ -906,6 +932,11 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
     assert.match(outreachHtml, new RegExp(`${mockBase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/api/media/public/outreach/in/lead\\.webp`));
     // Site-kept stories (src/data/outreach-local.ts) render alongside GeoHive's, first by sort order.
     assert.match(outreachHtml, /EARTH EDIT/);
+    // Planner outreach: approved upcoming items and leader credit link to the member page.
+    assert.match(outreachHtml, /Coming up/);
+    assert.match(outreachHtml, /15 January 2099/);
+    assert.match(outreachHtml, /Rocks Day at St\. Mary(&#39;|')s/);
+    assert.match(outreachHtml, /href="\/members\/in-aarav-sharma"[^>]*><strong[^>]*>Apurva Patil<\/strong>/);
     assert.ok(outreachHtml.indexOf("EARTH EDIT") < outreachHtml.indexOf("Apurva Patil"));
 
     const pastRes = await worker.fetch("http://igymweb.local/events/past");
@@ -923,7 +954,17 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
 
     const memberRes = await worker.fetch("http://igymweb.local/members/in-aarav-sharma");
     assert.equal(memberRes.status, 200);
-    assert.match(await memberRes.text(), /Researching monsoon sedimentology/);
+    const memberHtml = await memberRes.text();
+    assert.match(memberHtml, /Researching monsoon sedimentology/);
+    // Full safe markdown: inline emphasis/code/links and lists render as HTML.
+    assert.match(memberHtml, /<strong>Bold fieldwork<\/strong>/);
+    assert.match(memberHtml, /<code>core samples<\/code>/);
+    assert.match(memberHtml, /<a href="https:\/\/example\.org\/notes"[^>]*>notes<\/a>/);
+    assert.match(memberHtml, /<li>First<\/li>\s*<li>Second<\/li>/);
+    // Youth-leader outreach section (merged via PR #33).
+    assert.match(memberHtml, /Outreach led/);
+    assert.match(memberHtml, /15 January 2099/);
+    assert.match(memberHtml, /href="\/events\/outreach#jalgaon-outreach"/);
 
     // 6. Hostile member payloads render inert: markdown is escaped, the
     // javascript: photo URL drops to the initials avatar, and javascript:
@@ -933,6 +974,8 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
     const hostileMemberHtml = await hostileMemberRes.text();
     assert.match(hostileMemberHtml, /Safe start/);
     assert.doesNotMatch(hostileMemberHtml, /<script>alert|<img[^>]+onerror|href="javascript:|src="javascript:/i);
+    assert.match(hostileMemberHtml, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+    assert.match(hostileMemberHtml, /&lt;img src=x onerror=alert\(2\)&gt;/);
     assert.match(hostileMemberHtml, /href="https:\/\/github\.com\/example"/);
 
     // 7. Unknown member and past-event slugs are real 404s.
