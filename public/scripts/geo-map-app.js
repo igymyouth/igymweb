@@ -1111,6 +1111,23 @@
     }).then(function () { btn.disabled = false; });
   }
   var LS_KEY = 'igym-geo-map-suggestions:' + MODE + ':' + ((ROOT && ROOT.dataset.code) || 'global');
+  // Restored 2026-12-21 (was called by loadLocalSuggestions but never defined
+  // in the common engine, so saved suggestions always loaded as []): adapted
+  // from ca-atlas-app.js cleanSuggestion to the common stored shape — cat is
+  // a KINDS key, prov is the full region name, coords use validate()'s ranges.
+  function cleanSuggestion(uid, itemId, it) {
+    if (!it || typeof it !== 'object') return null;
+    var str = function (v, max) { return typeof v === 'string' ? v.trim().slice(0, max) : ''; };
+    var name = str(it.name, 80), why = str(it.why, 400), lat = Number(it.lat), lon = Number(it.lon);
+    if (!name || !why || !KINDS[it.cat] || !str(it.prov, 120)) return null;
+    if (!isFinite(lat) || !isFinite(lon) || lat < -85 || lat > 85 || lon < -180 || lon > 180) return null;
+    var link = str(it.link, 300);
+    return {
+      id: 'sg-' + uid + '-' + itemId, uid: uid, itemId: itemId, suggested: true, name: name, cat: it.cat, prov: str(it.prov, 120),
+      lat: lat, lon: lon, why: why, visit: str(it.visit, 300), link: /^https:\/\/\S+$/i.test(link) ? link : null,
+      at: Number(it.at) || 0, tags: []
+    };
+  }
   function loadLocalSuggestions() {
     try {
       var raw = JSON.parse(localStorage.getItem(LS_KEY) || '[]');
