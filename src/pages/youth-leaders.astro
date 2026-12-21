@@ -13,8 +13,6 @@ import outlinesMedia from "../data/outlines-media.json";
 import featureMedia from "../data/feature-media.json";
 import { resolveGeoHiveUrl } from "../lib/geohive";
 
-// Each member optionally supports a bio field for chapters that want to add
-// short profiles later, e.g. { name: "...", bio: "..." }
 const runtimeEnv = await getRuntimeEnv();
 const bundle = await fetchGeoHiveChaptersBundle(runtimeEnv);
 if (!bundle) {
@@ -206,7 +204,6 @@ const chapterCards = chapters.map((c) => {
                     </h3>
                     {m.role && <p class="member-role">{m.role}</p>}
                     {m.institution && <p class="member-institution">{m.institution}</p>}
-                    {m.bio && <p class="member-bio">{m.bio}</p>}
                   </div>
                 </li>
               ))}
@@ -616,7 +613,6 @@ const chapterCards = chapters.map((c) => {
     color: var(--rust);
   }
   .member-institution { margin: 0.2rem 0 0; font-size: 0.85rem; color: var(--ink-soft); }
-  .member-bio { margin: 0.45rem 0 0; font-size: 0.85rem; line-height: 1.5; color: var(--ink-soft); }
   .dialog-summary { margin: 0; padding: 1.25rem 1.5rem 0; font-size: 0.95rem; color: var(--ink-soft); }
   .dialog-foot {
     padding: 0.75rem 1.5rem;

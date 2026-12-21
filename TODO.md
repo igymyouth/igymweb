@@ -8,6 +8,12 @@
 
 ---
 
+## Bio removed from Youth Leaders roster (2026-12-21, landed directly on master)
+
+- [x] `/youth-leaders` chapter-dialog member cards no longer render `m.bio` (the `{m.bio && <p class="member-bio">…}` line, its `.member-bio` CSS, and the stale optional-bio comment in `src/pages/youth-leaders.astro` removed). Display-only: the feed/`ChapterMember.bio` mapping stays, so bios still render where they belong — each leader's `/members/<slug>` page (and the `/[country]` roster). Mock chapter member in `tests/build.test.mjs` now carries a bio and the SSR youth-leaders assertion checks it (and `member-bio`) is absent from the page. Cherry-picked onto a clean checkout of `origin/master` (`47e73ca`) so it lands independently of PR #28, which is left untouched. Verified: cf-typegen, lint (style + check 0 errors + tsc), build green, `npm test` 10/10.
+
+---
+
 ## Full safe Markdown for member bios (2026-12-20, branch `feat/full-markdown-parsing`, PR #35)
 
 - [x] `src/lib/geohive.ts` `renderSafeMarkdown` upgraded from the line-only parser (only `##`/`###`/`-` lists; `**bold**`/links/`#`/quotes/code showed literally on `/members/[slug]`) to the shared escape-first full renderer (mirrored in geohive `formatSimpleMarkdown` + geolinks copy): ATX/setext headings with the historical demotion (`#`→h2, `##`→h3, `###`→h4, so existing bios/CMS bodies render unchanged), fenced code, blockquotes, hr, GFM tables, nested ordered/unordered/task lists, hard breaks, inline code/emphasis/strikethrough/links/images/autolinks. Raw HTML stays escaped text; link/image targets resolve only via `resolveGeoHiveUrl` (http/https or safe relative, `/api/…` pinned to GeoHive), unsafe schemes stay literal. Markdown images are emitted as `<img>` but remain subject to the existing CSP `img-src` host allowlist (no CSP change). Member-page prose CSS added in `src/pages/members/[slug].astro` (`.bio-md` headings/lists/quotes/code/tables/links). Applies to every `renderSafeMarkdown` consumer (member bios, CMS pages, past events, outreach stories, about).
