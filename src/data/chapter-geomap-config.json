@@ -1,0 +1,1932 @@
+{
+  "ca": {
+    "code": "ca",
+    "basemapUrl": "/geomaps/ca-basemap.json",
+    "legacyHtml": "/ca/geological-sites-of-canada.html",
+    "legacyCsv": "/ca/geological-sites-of-canada.csv",
+    "legacyCredits": "/ca/photo-credits.txt",
+    "standalonePath": "/ca/geological-sites",
+    "projection": {
+      "type": "geoConicConformal",
+      "parallels": [
+        49.0,
+        77.0
+      ],
+      "rotate": [
+        91.87,
+        0.0
+      ]
+    },
+    "graticule": {
+      "extent": [
+        [
+          -180.0,
+          20.0
+        ],
+        [
+          180.0,
+          80.0001
+        ]
+      ],
+      "step": [
+        10.0,
+        10.0
+      ]
+    },
+    "projectionLabel": "Lambert conformal conic · Natural Earth",
+    "brandSub": "Canadian Chapter",
+    "provinces": [
+      [
+        "BC",
+        "British Columbia"
+      ],
+      [
+        "AB",
+        "Alberta"
+      ],
+      [
+        "SK",
+        "Saskatchewan"
+      ],
+      [
+        "MB",
+        "Manitoba"
+      ],
+      [
+        "ON",
+        "Ontario"
+      ],
+      [
+        "QC",
+        "Quebec"
+      ],
+      [
+        "NB",
+        "New Brunswick"
+      ],
+      [
+        "NS",
+        "Nova Scotia"
+      ],
+      [
+        "PE",
+        "Prince Edward Island"
+      ],
+      [
+        "NL",
+        "Newfoundland and Labrador"
+      ],
+      [
+        "YT",
+        "Yukon"
+      ],
+      [
+        "NT",
+        "Northwest Territories"
+      ],
+      [
+        "NU",
+        "Nunavut"
+      ]
+    ],
+    "labels": {
+      "provinces": [
+        [
+          "BC",
+          -124.6,
+          54.4,
+          0
+        ],
+        [
+          "AB",
+          -114.6,
+          55.0,
+          0
+        ],
+        [
+          "SK",
+          -105.9,
+          54.6,
+          0
+        ],
+        [
+          "MB",
+          -97.6,
+          55.6,
+          0
+        ],
+        [
+          "ON",
+          -86.3,
+          50.4,
+          0
+        ],
+        [
+          "QC",
+          -72.4,
+          52.4,
+          0
+        ],
+        [
+          "NL",
+          -62.2,
+          53.8,
+          0
+        ],
+        [
+          "NB",
+          -66.4,
+          46.6,
+          3.2
+        ],
+        [
+          "NS",
+          -63.4,
+          45.1,
+          3.2
+        ],
+        [
+          "PE",
+          -63.2,
+          46.45,
+          3.2
+        ],
+        [
+          "YT",
+          -135.6,
+          63.6,
+          0
+        ],
+        [
+          "NT",
+          -119.5,
+          64.6,
+          0
+        ],
+        [
+          "NU",
+          -99.0,
+          65.5,
+          0
+        ]
+      ],
+      "water": [
+        [
+          "Pacific Ocean",
+          -133.5,
+          48.5,
+          0
+        ],
+        [
+          "Atlantic Ocean",
+          -55.5,
+          43.8,
+          0
+        ],
+        [
+          "Hudson Bay",
+          -86.5,
+          59.0,
+          0
+        ],
+        [
+          "Beaufort Sea",
+          -137.5,
+          71.5,
+          0
+        ],
+        [
+          "Labrador Sea",
+          -56.0,
+          57.5,
+          0
+        ],
+        [
+          "Baffin Bay",
+          -67.0,
+          73.5,
+          1.4
+        ],
+        [
+          "Gulf of St. Lawrence",
+          -61.6,
+          48.4,
+          3
+        ],
+        [
+          "Great Bear Lake",
+          -121.3,
+          66.0,
+          3,
+          true
+        ],
+        [
+          "Great Slave Lake",
+          -114.6,
+          61.6,
+          3,
+          true
+        ],
+        [
+          "Lake Winnipeg",
+          -97.9,
+          52.6,
+          3.5,
+          true
+        ],
+        [
+          "Lake Superior",
+          -87.5,
+          47.6,
+          2.5,
+          true
+        ]
+      ],
+      "nation": [
+        [
+          "United States",
+          -101.0,
+          44.2
+        ],
+        [
+          "Greenland",
+          -48.0,
+          74.5
+        ]
+      ]
+    },
+    "hero": {
+      "title": "Geological Sites of Canada",
+      "lede": "Fossil sites, rock and mineral sites, landforms and museums in every province and territory. Select a site on the map or open the index to read why it matters and how to visit.",
+      "stats": [
+        {
+          "num": "73",
+          "label": "Sites"
+        },
+        {
+          "num": "13",
+          "label": "Provinces & territories",
+          "id": "stat-provs"
+        },
+        {
+          "num": "4.0",
+          "label": "Oldest rock (billion years)",
+          "id": "stat-oldest"
+        }
+      ]
+    },
+    "highlightsIntro": {
+      "title": "Highlights",
+      "text": "Five sites from the map, ordered by geologic age, oldest first."
+    },
+    "hasToTop": true,
+    "toTopLabel": "Back to the map",
+    "footerSections": [
+      {
+        "heading": "Visiting",
+        "text": "Fossil sites are pinned at a nearby town, park or visitor centre, never at the fossil beds. Many sites are protected or sacred. Check the rules before you visit, and never collect without permission."
+      },
+      {
+        "heading": "Sources",
+        "text": "Facts checked in October 2026 against Wikipedia, and visiting details against official park, museum and UNESCO pages. Boundaries from Natural Earth. Period colours follow the International Chronostratigraphic Chart."
+      },
+      {
+        "heading": "Photos",
+        "text": "Every photo comes from Wikimedia Commons under a free licence, and each one is credited where it appears."
+      }
+    ],
+    "highlights": [
+      {
+        "siteId": "torngat-mountains",
+        "img": "https://geohive.i-gymyouth.org/api/media/public/public/global/2026-12/5b27623fe51d-feature-torngat-mountains.webp",
+        "alt": "Nachvak Fjord in the Torngat Mountains, Labrador",
+        "imgWidth": 1920,
+        "imgHeight": 1440,
+        "eyebrow": "Newfoundland and Labrador · Rocks & minerals",
+        "title": "Torngat Mountains",
+        "text": "These are the highest mountains in mainland Canada east of the Rockies. Glaciers cut them into peaks and fjords, and some of their rocks are among the oldest on Earth. The name comes from the Inuktitut word Tongait, meaning place of spirits.",
+        "statNum": "3.9",
+        "statUnit": "billion years",
+        "statLabel": "Age of the oldest rocks",
+        "creditSiteId": "torngat-mountains"
+      },
+      {
+        "siteId": "manicouagan",
+        "img": "https://geohive.i-gymyouth.org/api/media/public/public/global/2026-12/8576a8f8739d-feature-manicouagan.webp",
+        "alt": "Satellite image of the ring-shaped Manicouagan Reservoir",
+        "imgWidth": 1920,
+        "imgHeight": 1957,
+        "eyebrow": "Quebec · Impact crater",
+        "title": "Manicouagan Crater",
+        "text": "A meteorite about 5 km wide struck here in the Late Triassic. The ring-shaped reservoir that now fills the crater is easy to see from space and is known as the Eye of Quebec.",
+        "statNum": "214",
+        "statUnit": "million years",
+        "statLabel": "Time since the impact",
+        "creditSiteId": "manicouagan"
+      },
+      {
+        "siteId": "mount-thor",
+        "img": "https://geohive.i-gymyouth.org/api/media/public/public/global/2026-12/f9ccdfe6ec6e-feature-mount-thor.webp",
+        "alt": "The sheer granite face of Mount Thor in Akshayuk Pass, Baffin Island",
+        "imgWidth": 1920,
+        "imgHeight": 1440,
+        "eyebrow": "Nunavut · Landform",
+        "title": "Mount Thor",
+        "text": "Its granite face on Baffin Island has the greatest vertical drop on Earth. Glaciers carved the cliff, which overhangs at an average angle of 105 degrees.",
+        "statNum": "1,250",
+        "statUnit": "m",
+        "statLabel": "Vertical drop",
+        "creditSiteId": "mount-thor"
+      },
+      {
+        "siteId": "athabasca-glacier",
+        "img": "https://geohive.i-gymyouth.org/api/media/public/public/global/2026-12/ee5b3a977c31-feature-athabasca-glacier.webp",
+        "alt": "Athabasca Glacier seen from the valley floor in Jasper National Park",
+        "imgWidth": 1920,
+        "imgHeight": 874,
+        "eyebrow": "Alberta · Landform",
+        "title": "Athabasca Glacier",
+        "text": "The most visited glacier in North America flows from the Columbia Icefield. It has lost over half its volume in about 125 years.",
+        "statNum": "1.5+",
+        "statUnit": "km",
+        "statLabel": "Retreat in about 125 years",
+        "creditSiteId": "athabasca-glacier"
+      },
+      {
+        "siteId": "hopewell-rocks",
+        "img": "https://geohive.i-gymyouth.org/api/media/public/public/global/2026-12/6ba583fa76fe-feature-hopewell-rocks.webp",
+        "alt": "Flowerpot-shaped sea stacks at Hopewell Rocks",
+        "imgWidth": 1920,
+        "imgHeight": 1280,
+        "eyebrow": "New Brunswick · Landform",
+        "title": "Hopewell Rocks",
+        "text": "The Bay of Fundy has the highest tides in the world. They shaped these sea stacks like flowerpots, and at low tide you can walk around their bases.",
+        "statNum": "12–21",
+        "statUnit": "m",
+        "statLabel": "Height of the sea stacks",
+        "creditSiteId": "hopewell-rocks"
+      }
+    ]
+  },
+  "lk": {
+    "code": "lk",
+    "basemapUrl": "/geomaps/lk-basemap.json",
+    "legacyHtml": "/lk/geological-sites-of-sri-lanka.html",
+    "legacyCsv": "/lk/geological-sites-of-sri-lanka.csv",
+    "legacyCredits": "/lk/photo-credits.txt",
+    "standalonePath": "/lk/geological-sites",
+    "projection": {
+      "type": "geoTransverseMercator",
+      "rotate": [
+        -80.7,
+        -7.9
+      ]
+    },
+    "graticule": {
+      "extent": [
+        [
+          76.0,
+          4.0
+        ],
+        [
+          86.0,
+          12.0001
+        ]
+      ],
+      "step": [
+        1.0,
+        1.0
+      ]
+    },
+    "projectionLabel": "Transverse Mercator · Natural Earth",
+    "brandSub": "Sri Lankan Chapter",
+    "provinces": [
+      [
+        "NP",
+        "Northern"
+      ],
+      [
+        "NC",
+        "North Central"
+      ],
+      [
+        "NW",
+        "North Western"
+      ],
+      [
+        "EP",
+        "Eastern"
+      ],
+      [
+        "CP",
+        "Central"
+      ],
+      [
+        "WP",
+        "Western"
+      ],
+      [
+        "SG",
+        "Sabaragamuwa"
+      ],
+      [
+        "UP",
+        "Uva"
+      ],
+      [
+        "SP",
+        "Southern"
+      ]
+    ],
+    "labels": {
+      "provinces": [
+        [
+          "NP",
+          80.42,
+          9.2,
+          0
+        ],
+        [
+          "NC",
+          80.62,
+          8.3,
+          0
+        ],
+        [
+          "NW",
+          80.1,
+          7.85,
+          0
+        ],
+        [
+          "EP",
+          81.45,
+          7.6,
+          0
+        ],
+        [
+          "CP",
+          80.72,
+          7.33,
+          0
+        ],
+        [
+          "WP",
+          80.05,
+          6.85,
+          0
+        ],
+        [
+          "SG",
+          80.4,
+          6.8,
+          0
+        ],
+        [
+          "UP",
+          81.22,
+          6.9,
+          0
+        ],
+        [
+          "SP",
+          80.62,
+          6.2,
+          0
+        ]
+      ],
+      "water": [
+        [
+          "Indian Ocean",
+          80.9,
+          5.35,
+          0
+        ],
+        [
+          "Bay of Bengal",
+          82.25,
+          9.0,
+          0
+        ],
+        [
+          "Gulf of Mannar",
+          79.05,
+          8.15,
+          0
+        ],
+        [
+          "Palk Strait",
+          79.75,
+          10.05,
+          1.6
+        ]
+      ],
+      "nation": [
+        [
+          "India",
+          78.75,
+          10.25
+        ]
+      ]
+    },
+    "hero": {
+      "title": "Geological Sites of Sri Lanka",
+      "lede": "Fossil sites, rock and mineral sites, landforms and museums in all nine provinces. Select a site on the map or open the index to read why it matters and how to visit.",
+      "stats": [
+        {
+          "num": "42",
+          "label": "Sites"
+        },
+        {
+          "num": "13",
+          "label": "Provinces",
+          "id": "stat-provs"
+        },
+        {
+          "num": "2,524",
+          "label": "Highest peak (m)"
+        }
+      ]
+    },
+    "highlightsIntro": {
+      "title": "Highlights",
+      "text": "Five sites from the map, from the high plateau to the southern coast."
+    },
+    "hasToTop": true,
+    "toTopLabel": "Back to the map",
+    "footerSections": [
+      {
+        "heading": "Visiting",
+        "text": "Fossil sites are pinned at a nearby town, park or visitor centre, never at the fossil beds. Many sites are protected or sacred. Check the rules before you visit, and never collect without permission."
+      },
+      {
+        "heading": "Sources",
+        "text": "Facts checked in December 2026 against Wikipedia. Boundaries from Natural Earth. Period colours follow the International Chronostratigraphic Chart. Opening times and rules change, so check locally before you visit."
+      },
+      {
+        "heading": "Photos",
+        "text": "Every photo comes from Wikimedia Commons under a free licence, and each one is credited where it appears."
+      }
+    ],
+    "highlights": [
+      {
+        "siteId": "horton-plains",
+        "img": "https://geohive.i-gymyouth.org/api/media/public/public/sl/2026-12/46f8ce90d604-lk-feature-horton-plains.webp",
+        "alt": "View from World's End over the hills below Horton Plains",
+        "imgWidth": 1600,
+        "imgHeight": 1200,
+        "eyebrow": "Central Province · Landform",
+        "title": "Horton Plains and World's End",
+        "text": "The high plateau of Horton Plains ends suddenly at World's End, a sheer cliff. On a clear morning the view reaches far across the southern lowlands.",
+        "statNum": "870",
+        "statUnit": "m",
+        "statLabel": "Drop at World's End",
+        "creditSiteId": "horton-plains"
+      },
+      {
+        "siteId": "adams-peak",
+        "img": "https://geohive.i-gymyouth.org/api/media/public/public/sl/2026-12/a3931055db2b-lk-feature-adams-peak.webp",
+        "alt": "The cone of Adam's Peak rising above forest",
+        "imgWidth": 1600,
+        "imgHeight": 1200,
+        "eyebrow": "Sabaragamuwa Province · Mountain",
+        "title": "Adam's Peak",
+        "text": "Its steep cone rises above the ridges of the central highlands. Pilgrims of four religions climb thousands of steps by night to reach the sacred footprint on the summit by sunrise.",
+        "statNum": "2,243",
+        "statUnit": "m",
+        "statLabel": "Height",
+        "creditSiteId": "adams-peak"
+      },
+      {
+        "siteId": "sigiriya",
+        "img": "https://geohive.i-gymyouth.org/api/media/public/public/sl/2026-12/47400cb11f51-lk-feature-sigiriya.webp",
+        "alt": "Sigiriya rock seen across its water gardens",
+        "imgWidth": 1600,
+        "imgHeight": 1066,
+        "eyebrow": "Central Province · Inselberg",
+        "title": "Sigiriya",
+        "text": "A column of ancient crystalline rock, left standing as the land around it wore away. King Kashyapa built his palace on the summit in the 5th century.",
+        "statNum": "180",
+        "statUnit": "m",
+        "statLabel": "Height of the rock",
+        "creditSiteId": "sigiriya"
+      },
+      {
+        "siteId": "bambarakanda",
+        "img": "https://geohive.i-gymyouth.org/api/media/public/public/sl/2026-12/94a975579fd8-lk-feature-bambarakanda.webp",
+        "alt": "Bambarakanda Falls dropping down a cliff of dark rock",
+        "imgWidth": 1600,
+        "imgHeight": 903,
+        "eyebrow": "Uva Province · Waterfall",
+        "title": "Bambarakanda Falls",
+        "text": "Sri Lanka's tallest waterfall, where the Kuda Oya drops over the edge of the highlands on its way to the Walawe River.",
+        "statNum": "263",
+        "statUnit": "m",
+        "statLabel": "Height of the falls",
+        "creditSiteId": "bambarakanda"
+      },
+      {
+        "siteId": "hambantota-salterns",
+        "img": "https://geohive.i-gymyouth.org/api/media/public/public/sl/2026-12/3e3b8aadf72d-lk-feature-hambantota-salterns.webp",
+        "alt": "Aerial view of salt pans beside the sea at Hambantota",
+        "imgWidth": 1600,
+        "imgHeight": 1200,
+        "eyebrow": "Southern Province · Rocks & minerals",
+        "title": "Hambantota Salterns",
+        "text": "In the dry south-east, seawater let into shallow pans evaporates in the sun and wind, leaving a crust of salt to be raked up.",
+        "statNum": "",
+        "statUnit": "",
+        "statLabel": "",
+        "creditSiteId": "hambantota-salterns"
+      }
+    ]
+  },
+  "at": {
+    "code": "at",
+    "basemapUrl": "/geomaps/at-basemap.json",
+    "legacyHtml": "/at/geological-sites-of-austria.html",
+    "legacyCsv": "/at/geological-sites-of-austria.csv",
+    "legacyCredits": "/at/photo-credits.txt",
+    "standalonePath": "/at/geological-sites",
+    "projection": {
+      "type": "geoConicConformal",
+      "parallels": [
+        46.0,
+        49.0
+      ],
+      "rotate": [
+        -13.3,
+        0.0
+      ]
+    },
+    "graticule": {
+      "extent": [
+        [
+          8.0,
+          45.0
+        ],
+        [
+          19.0,
+          50.0001
+        ]
+      ],
+      "step": [
+        1.0,
+        1.0
+      ]
+    },
+    "projectionLabel": "Lambert Conformal Conic · Natural Earth",
+    "brandSub": "Austrian Chapter",
+    "provinces": [
+      [
+        "V",
+        "Vorarlberg"
+      ],
+      [
+        "T",
+        "Tyrol"
+      ],
+      [
+        "S",
+        "Salzburg"
+      ],
+      [
+        "K",
+        "Carinthia"
+      ],
+      [
+        "OÖ",
+        "Upper Austria"
+      ],
+      [
+        "St",
+        "Styria"
+      ],
+      [
+        "NÖ",
+        "Lower Austria"
+      ],
+      [
+        "W",
+        "Vienna"
+      ],
+      [
+        "B",
+        "Burgenland"
+      ]
+    ],
+    "labels": {
+      "provinces": [
+        [
+          "V",
+          9.9,
+          47.22,
+          0
+        ],
+        [
+          "T",
+          11.0,
+          47.2,
+          0
+        ],
+        [
+          "S",
+          13.15,
+          47.4,
+          0
+        ],
+        [
+          "K",
+          13.98,
+          46.76,
+          0
+        ],
+        [
+          "OÖ",
+          13.85,
+          48.1,
+          0
+        ],
+        [
+          "St",
+          14.97,
+          47.25,
+          0
+        ],
+        [
+          "NÖ",
+          15.55,
+          48.4,
+          0
+        ],
+        [
+          "W",
+          16.37,
+          48.21,
+          3.2
+        ],
+        [
+          "B",
+          16.45,
+          47.45,
+          0
+        ]
+      ],
+      "water": [],
+      "nation": [
+        [
+          "Germany",
+          11.4,
+          48.55
+        ],
+        [
+          "Czechia",
+          14.9,
+          49.35
+        ],
+        [
+          "Slovakia",
+          17.75,
+          48.6
+        ],
+        [
+          "Hungary",
+          17.55,
+          47.15
+        ],
+        [
+          "Slovenia",
+          14.9,
+          46.2
+        ],
+        [
+          "Italy",
+          12.2,
+          46.15
+        ],
+        [
+          "Switzerland",
+          9.1,
+          46.7
+        ]
+      ]
+    },
+    "hero": {
+      "title": "Geological Sites of Austria",
+      "lede": "Fossil sites, rock and mineral sites, landforms and museums in all nine federal states. Select a site on the map or open the index to read why it matters and how to visit.",
+      "stats": [
+        {
+          "num": "63",
+          "label": "Sites"
+        },
+        {
+          "num": "13",
+          "label": "States",
+          "id": "stat-provs"
+        },
+        {
+          "num": "3,798",
+          "label": "Highest peak (m)"
+        }
+      ]
+    },
+    "highlightsIntro": {
+      "title": "Highlights",
+      "text": "Five sites from the map, from ice caves to an iron mountain."
+    },
+    "hasToTop": true,
+    "toTopLabel": "Back to the map",
+    "footerSections": [
+      {
+        "heading": "Visiting",
+        "text": "Fossil sites are pinned at a nearby town, park or visitor centre, never at the fossil beds. Many sites are protected or sacred. Check the rules before you visit, and never collect without permission."
+      },
+      {
+        "heading": "Sources",
+        "text": "Facts checked in December 2026 against Wikipedia. Boundaries from Natural Earth. Period colours follow the International Chronostratigraphic Chart. Opening times and rules change, so check locally before you visit."
+      },
+      {
+        "heading": "Photos",
+        "text": "Every photo comes from Wikimedia Commons under a free licence, and each one is credited where it appears."
+      }
+    ],
+    "highlights": [
+      {
+        "siteId": "eisriesenwelt",
+        "img": "https://geohive.i-gymyouth.org/api/media/public/public/sl/2026-12/ce578f784ede-at-feature-eisriesenwelt.webp",
+        "alt": "A visitor with a lamp in a passage of blue-white ice inside the Eisriesenwelt",
+        "imgWidth": 1600,
+        "imgHeight": 1200,
+        "eyebrow": "Salzburg · Ice cave",
+        "title": "Eisriesenwelt",
+        "text": "Cold winter air sinks into the cave and freezes the spring meltwater, so the first kilometre stays icy all year. Beyond the ice, the cave runs on for kilometres through the Tennengebirge.",
+        "statNum": "42",
+        "statUnit": "km",
+        "statLabel": "Known length",
+        "creditSiteId": "eisriesenwelt"
+      },
+      {
+        "siteId": "hallstatt",
+        "img": "https://geohive.i-gymyouth.org/api/media/public/public/sl/2026-12/dcf6ad855a5b-at-feature-hallstatt.webp",
+        "alt": "Hallstatt village on the lakeshore below steep wooded mountains",
+        "imgWidth": 1600,
+        "imgHeight": 1104,
+        "eyebrow": "Upper Austria · Salt mine",
+        "title": "Hallstatt Salt Mine",
+        "text": "Salt from a dried-out Permian sea has been mined in the mountain above the village for about 7,000 years. An Iron Age culture is named after Hallstatt.",
+        "statNum": "7,000",
+        "statUnit": "years",
+        "statLabel": "Of salt mining",
+        "creditSiteId": "hallstatt"
+      },
+      {
+        "siteId": "erzberg",
+        "img": "https://geohive.i-gymyouth.org/api/media/public/public/sl/2026-12/495de6957785-at-feature-erzberg.webp",
+        "alt": "The stepped open-pit terraces of the Erzberg above the town of Eisenerz",
+        "imgWidth": 1600,
+        "imgHeight": 1046,
+        "eyebrow": "Styria · Iron ore",
+        "title": "Erzberg",
+        "text": "Terraces cut into the mountain give the Erzberg its stepped shape. It is the world's largest known deposit of siderite, an iron carbonate, and is still being mined.",
+        "statNum": "",
+        "statUnit": "",
+        "statLabel": "",
+        "creditSiteId": "erzberg"
+      },
+      {
+        "siteId": "golling-waterfall",
+        "img": "https://geohive.i-gymyouth.org/api/media/public/public/sl/2026-12/ac5c550d17d8-at-feature-golling-waterfall.webp",
+        "alt": "The Golling Waterfall pouring over rocks in a forest",
+        "imgWidth": 1600,
+        "imgHeight": 1067,
+        "eyebrow": "Salzburg · Waterfall",
+        "title": "Golling Waterfall",
+        "text": "The Schwarzbach comes out of a karst spring in the cliff and falls about 100 m in two steps on its way to the Salzach.",
+        "statNum": "100",
+        "statUnit": "m",
+        "statLabel": "Height of the falls",
+        "creditSiteId": "golling-waterfall"
+      },
+      {
+        "siteId": "tauern-window",
+        "img": "https://geohive.i-gymyouth.org/api/media/public/public/sl/2026-12/d1fdfaaf68ef-at-feature-tauern-window.webp",
+        "alt": "The Grossglockner and the Pasterze glacier",
+        "imgWidth": 1600,
+        "imgHeight": 785,
+        "eyebrow": "Tyrol · Tectonic window",
+        "title": "Tauern Window",
+        "text": "Erosion has cut a hole through the upper layer of the Alps, showing deeper rocks from an old ocean floor underneath. The Grossglockner, Austria's highest mountain, is in this window.",
+        "statNum": "3,798",
+        "statUnit": "m",
+        "statLabel": "Grossglockner",
+        "creditSiteId": "tauern-window"
+      }
+    ]
+  },
+  "au": {
+    "code": "au",
+    "basemapUrl": "/geomaps/au-basemap.json",
+    "legacyHtml": "/au/geological-sites-of-australia.html",
+    "legacyCsv": "/au/geological-sites-of-australia.csv",
+    "legacyCredits": "/au/photo-credits.txt",
+    "standalonePath": "/au/geological-sites",
+    "projection": {
+      "type": "geoConicEqualArea",
+      "parallels": [
+        -18.0,
+        -36.0
+      ],
+      "rotate": [
+        -134.0,
+        0.0
+      ]
+    },
+    "graticule": {
+      "extent": [
+        [
+          105.0,
+          -50.0
+        ],
+        [
+          165.0,
+          -5.9999
+        ]
+      ],
+      "step": [
+        5.0,
+        5.0
+      ]
+    },
+    "projectionLabel": "Albers Equal Area Conic · Natural Earth",
+    "brandSub": "Australian Chapter",
+    "provinces": [
+      [
+        "WA",
+        "Western Australia"
+      ],
+      [
+        "NT",
+        "Northern Territory"
+      ],
+      [
+        "SA",
+        "South Australia"
+      ],
+      [
+        "QLD",
+        "Queensland"
+      ],
+      [
+        "NSW",
+        "New South Wales"
+      ],
+      [
+        "ACT",
+        "Australian Capital Territory"
+      ],
+      [
+        "VIC",
+        "Victoria"
+      ],
+      [
+        "TAS",
+        "Tasmania"
+      ]
+    ],
+    "labels": {
+      "provinces": [
+        [
+          "WA",
+          121.2,
+          -25.5,
+          0
+        ],
+        [
+          "NT",
+          133.4,
+          -19.5,
+          0
+        ],
+        [
+          "SA",
+          135.2,
+          -29.5,
+          0
+        ],
+        [
+          "QLD",
+          144.5,
+          -22.5,
+          0
+        ],
+        [
+          "NSW",
+          146.4,
+          -32.4,
+          0
+        ],
+        [
+          "ACT",
+          149.0,
+          -35.5,
+          3.2
+        ],
+        [
+          "VIC",
+          144.0,
+          -36.9,
+          0
+        ],
+        [
+          "TAS",
+          146.6,
+          -42.1,
+          0
+        ]
+      ],
+      "water": [
+        [
+          "Indian Ocean",
+          108.5,
+          -28,
+          0
+        ],
+        [
+          "Coral Sea",
+          155,
+          -17,
+          0
+        ],
+        [
+          "Tasman Sea",
+          157,
+          -38,
+          0
+        ],
+        [
+          "Southern Ocean",
+          132,
+          -41.5,
+          0
+        ],
+        [
+          "Timor Sea",
+          126,
+          -11.2,
+          0
+        ],
+        [
+          "Gulf of Carpentaria",
+          139.6,
+          -14.6,
+          0
+        ],
+        [
+          "Great Australian Bight",
+          130.5,
+          -35.5,
+          0
+        ]
+      ],
+      "nation": [
+        [
+          "Indonesia",
+          117,
+          -7.6
+        ],
+        [
+          "Papua New Guinea",
+          145,
+          -6.8
+        ],
+        [
+          "Timor-Leste",
+          125.9,
+          -8.55
+        ]
+      ]
+    },
+    "hero": {
+      "title": "Geological Sites of Australia",
+      "lede": "Fossil sites, rock and mineral sites, landforms and museums in all six states and two mainland territories. Select a site on the map or open the index to read why it matters and how to visit.",
+      "stats": [
+        {
+          "num": "79",
+          "label": "Sites"
+        },
+        {
+          "num": "13",
+          "label": "States & territories",
+          "id": "stat-provs"
+        },
+        {
+          "num": "4.4",
+          "label": "Billion years: oldest zircon"
+        }
+      ]
+    },
+    "highlightsIntro": {
+      "title": "Highlights",
+      "text": "Five sites from the map, from the red centre to the southern coast."
+    },
+    "hasToTop": true,
+    "toTopLabel": "Back to the map",
+    "footerSections": [
+      {
+        "heading": "Visiting",
+        "text": "Fossil sites are pinned at a nearby town, park or visitor centre, never at the fossil beds. Many sites are protected or sacred. Check the rules before you visit, and never collect without permission."
+      },
+      {
+        "heading": "Sources",
+        "text": "Facts checked in December 2026 against Wikipedia. Boundaries from Natural Earth. Period colours follow the International Chronostratigraphic Chart. Opening times and rules change, so check locally before you visit."
+      },
+      {
+        "heading": "Photos",
+        "text": "Every photo comes from Wikimedia Commons under a free licence, and each one is credited where it appears."
+      }
+    ],
+    "highlights": [
+      {
+        "siteId": "uluru",
+        "img": "https://geohive.i-gymyouth.org/api/media/public/public/sl/2026-12/702ceac6957e-au-feature-uluru.webp",
+        "alt": "Uluru glowing red above the desert grassland",
+        "imgWidth": 1600,
+        "imgHeight": 1200,
+        "eyebrow": "Northern Territory · Inselberg",
+        "title": "Uluru",
+        "text": "Layers of arkose sandstone were tilted almost upright, and the land around them wore away. Uluru is sacred to the Anangu, its traditional owners.",
+        "statNum": "348",
+        "statUnit": "m",
+        "statLabel": "Height above the plain",
+        "creditSiteId": "uluru"
+      },
+      {
+        "siteId": "bungle-bungle",
+        "img": "https://geohive.i-gymyouth.org/api/media/public/public/sl/2026-12/a55ddec91c7f-au-feature-bungle-bungle.webp",
+        "alt": "Aerial view of the striped beehive domes of the Bungle Bungle Range",
+        "imgWidth": 1600,
+        "imgHeight": 900,
+        "eyebrow": "Western Australia · Sandstone domes",
+        "title": "Bungle Bungle Range",
+        "text": "Orange and black bands wrap these sandstone domes. The dark bands are crusts of cyanobacteria, and the orange bands are stained by iron oxide.",
+        "statNum": "",
+        "statUnit": "",
+        "statLabel": "",
+        "creditSiteId": "bungle-bungle"
+      },
+      {
+        "siteId": "twelve-apostles",
+        "img": "https://geohive.i-gymyouth.org/api/media/public/public/sl/2026-12/35bf55767541-au-feature-twelve-apostles.webp",
+        "alt": "Limestone stacks standing in the surf below cliffs on the Great Ocean Road",
+        "imgWidth": 1600,
+        "imgHeight": 1066,
+        "eyebrow": "Victoria · Sea stacks",
+        "title": "Twelve Apostles",
+        "text": "Waves of the Southern Ocean wore back the limestone cliffs and left these stacks standing. Over time the waves will bring them down too.",
+        "statNum": "",
+        "statUnit": "",
+        "statLabel": "",
+        "creditSiteId": "twelve-apostles"
+      },
+      {
+        "siteId": "wave-rock",
+        "img": "https://geohive.i-gymyouth.org/api/media/public/public/sl/2026-12/f352fdde0056-au-feature-wave-rock.webp",
+        "alt": "The curved, streaked face of Wave Rock",
+        "imgWidth": 1600,
+        "imgHeight": 1200,
+        "eyebrow": "Western Australia · Granite cliff",
+        "title": "Wave Rock",
+        "text": "A granite cliff curved like a breaking wave. Weathering under the soil shaped the curve before the ground around it wore away.",
+        "statNum": "15",
+        "statUnit": "m",
+        "statLabel": "Height of the wave",
+        "creditSiteId": "wave-rock"
+      },
+      {
+        "siteId": "karlu-karlu",
+        "img": "https://geohive.i-gymyouth.org/api/media/public/public/sl/2026-12/10daf92995b8-au-feature-karlu-karlu.webp",
+        "alt": "Two rounded granite boulders on a rock platform",
+        "imgWidth": 500,
+        "imgHeight": 333,
+        "eyebrow": "Northern Territory · Granite boulders",
+        "title": "Karlu Karlu / Devils Marbles",
+        "text": "Granite weathered along its cracks and its corners wore away, leaving rounded boulders, some balanced on top of others. The site is sacred to the traditional owners.",
+        "statNum": "",
+        "statUnit": "",
+        "statLabel": "",
+        "creditSiteId": "karlu-karlu"
+      }
+    ]
+  },
+  "de": {
+    "code": "de",
+    "basemapUrl": "/geomaps/de-basemap.json",
+    "legacyHtml": "/de/geological-sites-of-germany.html",
+    "legacyCsv": "/de/geological-sites-of-germany.csv",
+    "legacyCredits": "/de/photo-credits.txt",
+    "standalonePath": "/de/geological-sites",
+    "projection": {
+      "type": "geoConicConformal",
+      "parallels": [
+        48.0,
+        54.0
+      ],
+      "rotate": [
+        -10.4,
+        0.0
+      ]
+    },
+    "graticule": {
+      "extent": [
+        [
+          3.0,
+          46.0
+        ],
+        [
+          18.0,
+          56.0001
+        ]
+      ],
+      "step": [
+        1.0,
+        1.0
+      ]
+    },
+    "projectionLabel": "Lambert Conformal Conic · Natural Earth",
+    "brandSub": "German Chapter",
+    "provinces": [
+      [
+        "SH",
+        "Schleswig-Holstein"
+      ],
+      [
+        "HH",
+        "Hamburg"
+      ],
+      [
+        "MV",
+        "Mecklenburg-Western Pomerania"
+      ],
+      [
+        "HB",
+        "Bremen"
+      ],
+      [
+        "NI",
+        "Lower Saxony"
+      ],
+      [
+        "BE",
+        "Berlin"
+      ],
+      [
+        "BB",
+        "Brandenburg"
+      ],
+      [
+        "ST",
+        "Saxony-Anhalt"
+      ],
+      [
+        "NW",
+        "North Rhine-Westphalia"
+      ],
+      [
+        "HE",
+        "Hesse"
+      ],
+      [
+        "TH",
+        "Thuringia"
+      ],
+      [
+        "SN",
+        "Saxony"
+      ],
+      [
+        "RP",
+        "Rhineland-Palatinate"
+      ],
+      [
+        "SL",
+        "Saarland"
+      ],
+      [
+        "BW",
+        "Baden-Württemberg"
+      ],
+      [
+        "BY",
+        "Bavaria"
+      ]
+    ],
+    "labels": {
+      "provinces": [
+        [
+          "SH",
+          9.83,
+          54.18,
+          0
+        ],
+        [
+          "HH",
+          10.03,
+          53.54,
+          3.2
+        ],
+        [
+          "MV",
+          12.52,
+          53.75,
+          0
+        ],
+        [
+          "HB",
+          8.8,
+          53.12,
+          3.2
+        ],
+        [
+          "NI",
+          9.15,
+          52.76,
+          0
+        ],
+        [
+          "BE",
+          13.4,
+          52.5,
+          3.2
+        ],
+        [
+          "BB",
+          12.68,
+          52.45,
+          0
+        ],
+        [
+          "ST",
+          11.7,
+          52.0,
+          0
+        ],
+        [
+          "NW",
+          7.55,
+          51.47,
+          0
+        ],
+        [
+          "HE",
+          9.04,
+          50.6,
+          0
+        ],
+        [
+          "TH",
+          11.02,
+          50.9,
+          0
+        ],
+        [
+          "SN",
+          13.35,
+          51.04,
+          0
+        ],
+        [
+          "RP",
+          7.44,
+          49.91,
+          0
+        ],
+        [
+          "SL",
+          6.94,
+          49.38,
+          3.2
+        ],
+        [
+          "BW",
+          9.05,
+          48.54,
+          0
+        ],
+        [
+          "BY",
+          11.41,
+          48.94,
+          0
+        ]
+      ],
+      "water": [
+        [
+          "North Sea",
+          7.0,
+          54.4
+        ],
+        [
+          "Baltic Sea",
+          12.6,
+          54.75
+        ]
+      ],
+      "nation": [
+        [
+          "Denmark",
+          9.6,
+          55.4
+        ],
+        [
+          "Poland",
+          15.6,
+          52.4
+        ],
+        [
+          "Czechia",
+          14.2,
+          49.9
+        ],
+        [
+          "Austria",
+          13.6,
+          47.6
+        ],
+        [
+          "Switzerland",
+          8.2,
+          47.15
+        ],
+        [
+          "France",
+          6.3,
+          48.6
+        ],
+        [
+          "Luxembourg",
+          5.95,
+          49.75
+        ],
+        [
+          "Belgium",
+          5.4,
+          50.45
+        ],
+        [
+          "Netherlands",
+          5.6,
+          52.3
+        ]
+      ]
+    },
+    "hero": {
+      "title": "Geological Sites of Germany",
+      "lede": "Fossil sites, rock and mineral sites, landforms and museums from the North Sea coast to the Alps. Select a site on the map or open the index to read why it matters and how to visit.",
+      "stats": [
+        {
+          "num": "45",
+          "label": "Sites"
+        },
+        {
+          "num": "13",
+          "label": "States",
+          "id": "stat-provs"
+        },
+        {
+          "num": "2,962",
+          "label": "Highest peak (m)"
+        }
+      ]
+    },
+    "highlightsIntro": {
+      "title": "Highlights",
+      "text": "Five sites from the map, from an Eocene crater lake to the chalk cliffs of Rügen."
+    },
+    "hasToTop": true,
+    "toTopLabel": "Back to the map",
+    "footerSections": [
+      {
+        "heading": "Visiting",
+        "text": "Fossil sites are pinned at a nearby town, park or visitor centre, never at the fossil beds. Many sites are protected or sacred. Check the rules before you visit, and never collect without permission."
+      },
+      {
+        "heading": "Sources",
+        "text": "Facts checked in December 2026 against Wikipedia. Boundaries from Natural Earth. Period colours follow the International Chronostratigraphic Chart. Opening times and rules change, so check locally before you visit."
+      },
+      {
+        "heading": "Photos",
+        "text": "Every photo comes from Wikimedia Commons under a free licence, and each one is credited where it appears."
+      }
+    ],
+    "highlights": [
+      {
+        "siteId": "messel-pit",
+        "img": "https://geohive.i-gymyouth.org/api/media/public/public/sl/2026-12/10be74f8f64e-de-feature-messel-pit.webp",
+        "alt": "Dark layers of oil shale exposed at the Messel Pit",
+        "imgWidth": 1200,
+        "imgHeight": 898,
+        "eyebrow": "Hesse · Fossil site",
+        "title": "Messel Pit",
+        "text": "Animals that sank into a deep crater lake 47 million years ago were preserved in astonishing detail, sometimes with skin, feathers and their last meal.",
+        "statNum": "47",
+        "statUnit": "million years",
+        "statLabel": "Age of the fossils",
+        "creditSiteId": "messel-pit"
+      },
+      {
+        "siteId": "ries",
+        "img": "https://geohive.i-gymyouth.org/api/media/public/public/sl/2026-12/7f61feefe20c-de-feature-ries.webp",
+        "alt": "The round Ries basin around the town of Nördlingen",
+        "imgWidth": 960,
+        "imgHeight": 721,
+        "eyebrow": "Bavaria · Impact crater",
+        "title": "Nördlinger Ries",
+        "text": "An asteroid impact blasted out a basin about 24 km wide. The town of Nördlingen is built partly from rock melted and shattered by the impact.",
+        "statNum": "24",
+        "statUnit": "km",
+        "statLabel": "Width of the crater",
+        "creditSiteId": "ries"
+      },
+      {
+        "siteId": "solnhofen",
+        "img": "https://geohive.i-gymyouth.org/api/media/public/public/sl/2026-12/5e8c67d197fb-de-feature-solnhofen.webp",
+        "alt": "A fossil in thin layers of pale Solnhofen limestone",
+        "imgWidth": 1600,
+        "imgHeight": 1067,
+        "eyebrow": "Bavaria · Fossil site",
+        "title": "Solnhofen Limestone",
+        "text": "Fine limestone from Jurassic lagoons preserves jellyfish, insects and Archaeopteryx, the famous feathered dinosaur.",
+        "statNum": "",
+        "statUnit": "",
+        "statLabel": "",
+        "creditSiteId": "solnhofen"
+      },
+      {
+        "siteId": "laacher-see",
+        "img": "https://geohive.i-gymyouth.org/api/media/public/public/sl/2026-12/fa57fe1ab2b4-de-feature-laacher-see.webp",
+        "alt": "Laacher See lake in its wooded crater",
+        "imgWidth": 1600,
+        "imgHeight": 905,
+        "eyebrow": "Rhineland-Palatinate · Volcano",
+        "title": "Laacher See",
+        "text": "A violent eruption about 13,000 years ago spread ash as far as Sweden and Italy. Volcanic gas still bubbles up through the lake.",
+        "statNum": "13,000",
+        "statUnit": "years",
+        "statLabel": "Since the eruption",
+        "creditSiteId": "laacher-see"
+      },
+      {
+        "siteId": "jasmund",
+        "img": "https://geohive.i-gymyouth.org/api/media/public/public/sl/2026-12/2be9e00f6cea-de-feature-jasmund.webp",
+        "alt": "White chalk cliffs above the Baltic Sea on Rügen",
+        "imgWidth": 1600,
+        "imgHeight": 1104,
+        "eyebrow": "Mecklenburg-Western Pomerania · Chalk cliffs",
+        "title": "Jasmund Chalk Cliffs",
+        "text": "The chalk is made of the shells of tiny sea algae. Ice Age glaciers pushed it up into cliffs that rise 118 m above the Baltic.",
+        "statNum": "118",
+        "statUnit": "m",
+        "statLabel": "Königsstuhl",
+        "creditSiteId": "jasmund"
+      }
+    ]
+  },
+  "fr": {
+    "code": "fr",
+    "basemapUrl": "/geomaps/fr-basemap.json",
+    "legacyHtml": "/fr/geological-sites-of-france.html",
+    "legacyCsv": "/fr/geological-sites-of-france.csv",
+    "legacyCredits": "/fr/photo-credits.txt",
+    "standalonePath": "/fr/geological-sites",
+    "projection": {
+      "type": "geoConicConformal",
+      "parallels": [
+        44.0,
+        49.0
+      ],
+      "rotate": [
+        -2.5,
+        0.0
+      ]
+    },
+    "graticule": {
+      "extent": [
+        [
+          -7.0,
+          40.0
+        ],
+        [
+          11.0,
+          52.0001
+        ]
+      ],
+      "step": [
+        2.0,
+        2.0
+      ]
+    },
+    "projectionLabel": "Lambert Conformal Conic · Natural Earth",
+    "brandSub": "French Chapter",
+    "provinces": [
+      [
+        "HDF",
+        "Hauts-de-France"
+      ],
+      [
+        "NOR",
+        "Normandy"
+      ],
+      [
+        "IDF",
+        "Île-de-France"
+      ],
+      [
+        "GES",
+        "Grand Est"
+      ],
+      [
+        "BRE",
+        "Brittany"
+      ],
+      [
+        "PDL",
+        "Pays de la Loire"
+      ],
+      [
+        "CVL",
+        "Centre-Val de Loire"
+      ],
+      [
+        "BFC",
+        "Bourgogne-Franche-Comté"
+      ],
+      [
+        "NAQ",
+        "Nouvelle-Aquitaine"
+      ],
+      [
+        "ARA",
+        "Auvergne-Rhône-Alpes"
+      ],
+      [
+        "OCC",
+        "Occitanie"
+      ],
+      [
+        "PAC",
+        "Provence-Alpes-Côte d'Azur"
+      ],
+      [
+        "COR",
+        "Corsica"
+      ]
+    ],
+    "labels": {
+      "provinces": [
+        [
+          "HDF",
+          2.76,
+          49.96,
+          0
+        ],
+        [
+          "NOR",
+          0.1,
+          49.12,
+          0
+        ],
+        [
+          "IDF",
+          2.5,
+          48.7,
+          3.2
+        ],
+        [
+          "GES",
+          5.6,
+          48.68,
+          0
+        ],
+        [
+          "BRE",
+          -2.84,
+          48.19,
+          0
+        ],
+        [
+          "PDL",
+          -0.8,
+          47.49,
+          0
+        ],
+        [
+          "CVL",
+          1.68,
+          47.48,
+          0
+        ],
+        [
+          "BFC",
+          4.8,
+          47.23,
+          0
+        ],
+        [
+          "NAQ",
+          0.21,
+          45.2,
+          0
+        ],
+        [
+          "ARA",
+          4.53,
+          45.51,
+          0
+        ],
+        [
+          "OCC",
+          2.15,
+          43.7,
+          0
+        ],
+        [
+          "PAC",
+          6.06,
+          43.95,
+          0
+        ],
+        [
+          "COR",
+          9.1,
+          42.16,
+          0
+        ]
+      ],
+      "water": [
+        [
+          "Atlantic Ocean",
+          -4.6,
+          46.0
+        ],
+        [
+          "Mediterranean Sea",
+          6.0,
+          42.4
+        ],
+        [
+          "English Channel",
+          -1.8,
+          50.0
+        ]
+      ],
+      "nation": [
+        [
+          "United Kingdom",
+          0.2,
+          51.4
+        ],
+        [
+          "Belgium",
+          4.6,
+          50.6
+        ],
+        [
+          "Germany",
+          8.4,
+          50.1
+        ],
+        [
+          "Switzerland",
+          7.8,
+          46.75
+        ],
+        [
+          "Italy",
+          8.6,
+          44.9
+        ],
+        [
+          "Spain",
+          -2.8,
+          42.4
+        ],
+        [
+          "Luxembourg",
+          6.1,
+          49.75
+        ]
+      ]
+    },
+    "hero": {
+      "title": "Geological Sites of France",
+      "lede": "Fossil sites, rock and mineral sites, landforms and museums across the thirteen regions of metropolitan France. Select a site on the map or open the index to read why it matters and how to visit.",
+      "stats": [
+        {
+          "num": "41",
+          "label": "Sites"
+        },
+        {
+          "num": "13",
+          "label": "Regions",
+          "id": "stat-provs"
+        },
+        {
+          "num": "4,806",
+          "label": "Highest peak (m)"
+        }
+      ]
+    },
+    "highlightsIntro": {
+      "title": "Highlights",
+      "text": "Five sites from the map, from Europe's tallest dune to a chain of young volcanoes."
+    },
+    "hasToTop": true,
+    "toTopLabel": "Back to the map",
+    "footerSections": [
+      {
+        "heading": "Visiting",
+        "text": "Fossil sites are pinned at a nearby town, park or visitor centre, never at the fossil beds. Many sites are protected or sacred. Check the rules before you visit, and never collect without permission."
+      },
+      {
+        "heading": "Sources",
+        "text": "Facts checked in December 2026 against Wikipedia. Boundaries from Natural Earth. Period colours follow the International Chronostratigraphic Chart. Opening times and rules change, so check locally before you visit."
+      },
+      {
+        "heading": "Photos",
+        "text": "Every photo comes from Wikimedia Commons under a free licence, and each one is credited where it appears."
+      }
+    ],
+    "highlights": [
+      {
+        "siteId": "chaine-des-puys",
+        "img": "https://geohive.i-gymyouth.org/api/media/public/public/sl/2026-12/13f1ca95d97c-fr-feature-chaine-des-puys.webp",
+        "alt": "A line of rounded volcanic cones covered in grass and forest",
+        "imgWidth": 1600,
+        "imgHeight": 624,
+        "eyebrow": "Auvergne-Rhône-Alpes · Volcanoes",
+        "title": "Chaîne des Puys",
+        "text": "About 80 cones, domes and craters line up beside a rift in the Massif Central. The youngest erupted only about 8,000 years ago.",
+        "statNum": "80",
+        "statUnit": "volcanoes",
+        "statLabel": "In the chain",
+        "creditSiteId": "chaine-des-puys"
+      },
+      {
+        "siteId": "verdon-gorge",
+        "img": "https://geohive.i-gymyouth.org/api/media/public/public/sl/2026-12/6e876febccc7-fr-feature-verdon-gorge.webp",
+        "alt": "The turquoise Verdon river deep between limestone cliffs",
+        "imgWidth": 1600,
+        "imgHeight": 1067,
+        "eyebrow": "Provence · Canyon",
+        "title": "Verdon Gorge",
+        "text": "The Verdon has cut a canyon up to 700 m deep into Jurassic limestone, one of the deepest in Europe.",
+        "statNum": "700",
+        "statUnit": "m",
+        "statLabel": "Greatest depth",
+        "creditSiteId": "verdon-gorge"
+      },
+      {
+        "siteId": "pilat",
+        "img": "https://geohive.i-gymyouth.org/api/media/public/public/sl/2026-12/b6237db3030c-fr-feature-pilat.webp",
+        "alt": "The huge sand dune of Pilat between the pine forest and the sea",
+        "imgWidth": 1600,
+        "imgHeight": 1200,
+        "eyebrow": "Nouvelle-Aquitaine · Sand dune",
+        "title": "Dune of Pilat",
+        "text": "Europe's tallest dune rises about 100 m above the Atlantic and creeps inland over the forest every year.",
+        "statNum": "100",
+        "statUnit": "m",
+        "statLabel": "Height",
+        "creditSiteId": "pilat"
+      },
+      {
+        "siteId": "rochechouart",
+        "img": "https://geohive.i-gymyouth.org/api/media/public/public/sl/2026-12/7d7b79c8f3a7-fr-feature-rochechouart.webp",
+        "alt": "Rochechouart castle built of impact breccia",
+        "imgWidth": 960,
+        "imgHeight": 896,
+        "eyebrow": "Nouvelle-Aquitaine · Impact",
+        "title": "Rochechouart Impact",
+        "text": "The crater of a 207-million-year-old asteroid impact has worn away, but its shattered rocks remain and were used to build the town.",
+        "statNum": "",
+        "statUnit": "",
+        "statLabel": "",
+        "creditSiteId": "rochechouart"
+      },
+      {
+        "siteId": "etretat",
+        "img": "https://geohive.i-gymyouth.org/api/media/public/public/sl/2026-12/d4e5dcf188e1-fr-feature-etretat.webp",
+        "alt": "White chalk cliffs with a natural arch and a needle in the sea",
+        "imgWidth": 1600,
+        "imgHeight": 602,
+        "eyebrow": "Normandy · Chalk cliffs",
+        "title": "Étretat Cliffs",
+        "text": "The sea has carved arches and a 70 m needle from chalk made of the shells of tiny algae.",
+        "statNum": "70",
+        "statUnit": "m",
+        "statLabel": "The needle",
+        "creditSiteId": "etretat"
+      }
+    ]
+  }
+}

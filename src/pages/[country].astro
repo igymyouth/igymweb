@@ -2,7 +2,9 @@
 export const prerender = false;
 import Layout from "../layouts/Layout.astro";
 import FaultLine from "../components/FaultLine.astro";
+import GeoMap from "../components/GeoMap.astro";
 import {
+  BESPOKE_ATLAS_CHAPTER_CODES,
   chaptersFromBundle,
   flagSrc,
   formatCoordinates,
@@ -10,6 +12,7 @@ import {
   isCspAllowedPhotoUrl,
   type Chapter,
 } from "../lib/chapters";
+import { getChapterGeoMapConfig } from "../lib/chapter-geomaps";
 import { getRuntimeEnv } from "../lib/cf-env";
 import {
   fetchGeoHiveChaptersBundle,
@@ -55,6 +58,11 @@ const chapterOutreach = chapter && bundle
   : [];
 
 const geohiveBase = getGeoHiveBaseUrl(runtimeEnv);
+// Hardcoded bespoke-atlas parameters for this chapter (basemap/projection/
+// labels/hero/highlights live in igymweb only; GeoHive carries site data).
+// Passed to the common GeoMap so configured chapters match their bespoke
+// standalone atlas feature-for-feature once migrated (see BESPOKE guard below).
+const chapterGeoMapConfig = chapter ? getChapterGeoMapConfig(chapter.code) : undefined;
 const members = chapter ? chapter.members : [];
 const hasMembers = members.length > 0;
 const memberLabel = members.length === 1 ? "Youth Leader" : "Youth Leaders";
@@ -231,6 +239,27 @@ function formatEventStart(startsAt: string, tz: string): string {
 
         {chapter.customHtml && (
           <div class="custom-section" set:html={chapter.customHtml} />
+        )}
+
+        {/* Bespoke-atlas exception (Canada operator-directed 2026-12-12; extended
+            2026-12-17 to lk/at/au/de/fr when PR #28 was synced with master):
+            chapters with a bespoke Geological Sites atlas above (custom_html or
+            the SHOWCASE_FALLBACK_HTML fallback) keep that instead of the common
+            GeoMap, so the atlas is not duplicated. Their sites still appear in
+            the homepage global map via GeoHive. */}
+        {chapter.geoMap && !BESPOKE_ATLAS_CHAPTER_CODES.has(chapter.code) && (
+          <GeoMap
+            mode="chapter"
+            code={chapter.code ?? undefined}
+            chapterName={chapter.name}
+            geohiveBase={geohiveBase}
+            eyebrow="Chapter Geo Map"
+            title={chapter.geoMap.title || `Field sites of the ${chapter.name} chapter`}
+            summary={chapter.geoMap.summary || undefined}
+            attribution={chapter.geoMap.attribution || undefined}
+            sites={chapter.geoMap.sites}
+            config={chapterGeoMapConfig}
+          />
         )}
 
         {(prevChapter || nextChapter) && (

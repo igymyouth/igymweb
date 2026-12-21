@@ -1,0 +1,125 @@
+---
+export const prerender = false;
+import Layout from "../../layouts/Layout.astro";
+import GeoMap from "../../components/GeoMap.astro";
+import { chaptersFromBundle, type Chapter } from "../../lib/chapters";
+import { getChapterGeoMapConfig } from "../../lib/chapter-geomaps";
+import { getRuntimeEnv } from "../../lib/cf-env";
+import { fetchGeoHiveChaptersBundle, getGeoHiveBaseUrl } from "../../lib/geohive";
+
+// Standalone per-chapter Geological Sites atlas page — the common GeoMap
+// engine in standalone mode with this chapter's hardcoded bespoke-atlas
+// parameters (admin-1 basemap, tuned projection, curated labels, hero,
+// highlights, footer). GeoHive supplies site data only; the page exists
+// only for chapters with a config AND a published geo map. This replaces
+// the legacy static pages at /<code>/geological-sites-of-<country>.html
+// once a chapter is migrated (301s added at retirement time).
+const rawCode = (Astro.params.country || "").trim().toLowerCase();
+const runtimeEnv = await getRuntimeEnv();
+const code = /^[a-z]{2}$/.test(rawCode) ? rawCode : null;
+const config = code ? getChapterGeoMapConfig(code) : undefined;
+
+const bundle = config ? await fetchGeoHiveChaptersBundle(runtimeEnv) : null;
+const allChapters = bundle
+  ? chaptersFromBundle(bundle, runtimeEnv).filter(
+      (c): c is Chapter & { code: string } => Boolean(c.code),
+    )
+  : [];
+const chapter = code ? (allChapters.find((c) => c.code === code) ?? null) : null;
+const geoMap = chapter?.geoMap;
+
+if (!config || (bundle && (!chapter || !geoMap))) {
+  Astro.response.status = 404;
+  Astro.response.headers.set("Cache-Control", "no-store");
+} else if (!bundle) {
+  // GeoHive outage: 503 (never a misleading 404 or phantom atlas).
+  Astro.response.status = 503;
+  Astro.response.headers.set("Cache-Control", "no-store");
+  Astro.response.headers.set("Retry-After", "60");
+} else {
+  Astro.response.headers.set(
+    "Cache-Control",
+    "public, max-age=60, s-maxage=300, stale-while-revalidate=600",
+  );
+}
+
+const pageTitle = config?.hero.title || (chapter ? `Geological Sites of ${chapter.name}` : "Geological Sites");
+const description =
+  geoMap?.summary ||
+  (chapter
+    ? `Explore the geological sites mapped by the I-GYM ${chapter.name} chapter — fossil sites, landforms, rock and mineral localities, and museums.`
+    : "An I-GYM chapter geological sites atlas.");
+---
+
+{chapter && geoMap && config ? (
+  <Layout title={pageTitle} description={description}>
+    <section class="atlas-page">
+      <div class="container">
+        <a href={`/${encodeURIComponent(chapter.code)}`} class="back-link">
+          <span aria-hidden="true">&larr;</span> {chapter.name} chapter
+        </a>
+        <GeoMap
+          mode="chapter"
+          standalone={true}
+          code={chapter.code ?? undefined}
+          chapterName={chapter.name}
+          geohiveBase={getGeoHiveBaseUrl(runtimeEnv)}
+          eyebrow="Chapter Geo Map"
+          title={geoMap.title || pageTitle}
+          summary={geoMap.summary || undefined}
+          attribution={geoMap.attribution || undefined}
+          sites={geoMap.sites}
+          config={config}
+        />
+      </div>
+    </section>
+  </Layout>
+) : (
+  <Layout
+    title={bundle ? "Page not found" : "Temporarily unavailable"}
+    description={bundle ? "This chapter atlas is not available." : "Chapter data is temporarily unavailable."}
+  >
+    <section class="intro">
+      <div class="container">
+        <p class="eyebrow">{bundle ? "404 — Off the Map" : "503 — Temporarily unavailable"}</p>
+        <h1>{bundle ? "This atlas isn't on the survey sheet." : "Chapter data is temporarily unavailable."}</h1>
+        <p class="lede">
+          {bundle
+            ? "This chapter has no published geological sites atlas yet. Head back to explore our chapters, upcoming programs, or join I-GYM."
+            : "Our chapter data service is briefly unreachable. Please try again in a minute."}
+        </p>
+        <div class="meta-tags">
+          <a href="/" class="btn btn-primary">Back to Home</a>
+          <a href="/youth-leaders" class="btn btn-ghost">Explore Chapters</a>
+          <a href="/geo-map" class="btn btn-ghost">Global Geo Map</a>
+        </div>
+      </div>
+    </section>
+  </Layout>
+)}
+
+<style>
+  .atlas-page { padding-block: clamp(1.5rem, 3vw, 2.5rem) 3rem; }
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    color: var(--ink-soft);
+    margin-bottom: 1rem;
+  }
+  .back-link:hover,
+  .back-link:focus-visible { color: var(--rust); }
+  .intro { padding-block: clamp(2.5rem, 6vw, 4.5rem); }
+  .intro .lede { font-size: var(--step-1); max-width: 58ch; }
+  .meta-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.25rem;
+  }
+</style>
