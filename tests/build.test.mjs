@@ -456,7 +456,7 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
               custom_html: "",
               members: 1,
               memberList: [
-                { id: "mem_in_1", slug: "in-aarav-sharma", name: "Aarav Sharma", role: "Youth Leader", institution: "IISER Pune" },
+                { id: "mem_in_1", slug: "in-aarav-sharma", name: "Aarav Sharma", role: "Youth Leader", institution: "IISER Pune", bio: "Mock youth leader bio." },
               ],
             },
             {
@@ -1025,6 +1025,10 @@ test("Workerd hybrid SSR renders GeoHive-backed chapters, members, events, outre
     assert.match(youthHtml, /Maya Lin/);
     assert.match(youthHtml, /tile-map tile-context/);
     assert.match(youthHtml, /class="ctx-land" d="M[0-9]/);
+    // Member bios are not shown on the Youth Leaders roster (they stay on
+    // each leader's own /members/<slug> page).
+    assert.doesNotMatch(youthHtml, /Mock youth leader bio/);
+    assert.doesNotMatch(youthHtml, /class="member-bio"/);
 
     // 8c. Signed draft preview: a valid token for the slug renders the
     // draft privately (no edge-cache HIT, noindex); invalid or slug-mismatched
